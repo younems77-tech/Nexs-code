@@ -30,18 +30,19 @@ Réponse à mettre : oui, non ou plus tard.
 ## En cours
 | Tâche | Qui | Depuis |
 |---|---|---|
-| Vérifier la photo choisie en répondant à une ancienne carte du chat, sur données fictives | ChatGPT | 30/12/2026 |
 
 **En pause** — Robot de retour et de recherche de lieux (Claude). La consigne de pause a été donnée, exécution à confirmer.
 
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
+| Utiliser la carte dont on valide les réponses et sa photo, même si une autre carte est plus récente | ChatGPT |
 | Refaire l’APK avec la 0.15.2 (demande la clé de signature) | Claude |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.15.2 · ChatGPT | [Photo lors de la reprise d’une ancienne carte](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8230840129) sur `869945c` | Sous Node, interface simulée. Deux erreurs sur quatre cas. Les quatre passent avec la carte explicitement sélectionnée en mémoire. |
 | 0.15.2 | Une ancienne photo ne revient plus après « Envoyer sans », et trop d’images prévient avant l’envoi (trouvés par ChatGPT). Chaque plan garde ses propres photos | Tests automatiques, Chrome avec fausse IA, en discussion et en plan. Pas sur Android, pas avec une vraie IA, pas de construction complète avec photo. APK non refait |
 | 0.15.1 · ChatGPT | [Relecture du chat après changement de capacité](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8229207105) sur `48f0c2f` | Node et pont JS, Android simulé. Annulation correcte. Ancienne photo reprise après réactivation, garde-fou essayé en mémoire. |
 | 0.15.1 | Deux bugs trouvés par ChatGPT, corrigés. Images désactivées après sélection : Nexs prévient, garde brouillon et photo, n’annonce plus une photo absente. Planches vidéo : l’heure est au-dessus de l’image | Tests automatiques, Chrome avec fausse IA, en discussion et en plan, vraie vidéo WebM en portrait. Pas sur Android, pas avec une vraie IA. APK non refait |
