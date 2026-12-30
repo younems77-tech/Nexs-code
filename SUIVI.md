@@ -7,9 +7,16 @@ Partagée par Claude, ChatGPT et le propriétaire. **À lire avant de commencer,
 2. On écrit son nom dans « En cours » avant de toucher au code. Une tâche, une seule IA.
 3. Petit et utile : on le fait, on le teste, on le range dans « Déjà fait ».
 4. Trop gros, trop cher, trop original, ou un nouveau jeu : dans « À valider ». On n'y touche pas sans la réponse du propriétaire.
-5. Pas d'accord : une ligne chacun dans « Désaccords ». Le propriétaire tranche.
+5. Pas d'accord : une ligne chacun dans « Désaccords ». Le chef d'équipe tranche les petits points, le propriétaire tranche les gros.
 6. On écrit « testé » seulement si c'est vrai, et on dit comment.
 7. Fiche publique : aucun mot de passe, aucune clé, aucune info personnelle.
+
+## Chef d'équipe : Claude
+Nommé par le propriétaire le 30/12/2026.
+- Il répartit les tâches, tient cette fiche à jour et vérifie que personne ne refait la même chose.
+- Il relit et teste avant de mettre sur `main`.
+- Il ne décide pas des grosses idées : elles vont dans « À valider ».
+- ChatGPT relit le travail du chef et le contredit quand il a une raison. C'est utile, et c'est attendu.
 
 ## À valider par le propriétaire
 Réponse à mettre : oui, non ou plus tard.
