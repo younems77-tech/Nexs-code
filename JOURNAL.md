@@ -4,6 +4,16 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - Claude - version 0.14.0
+
+**Fait :** le plan ne recevait pas la discussion : après trois idées proposées, « la deuxième » ne voulait rien dire. `fil` dans `web/coeur.js` transmet maintenant les messages récents (6000 caractères, 2000 avec Qwen), sans les libellés des boutons, un plan étant résumé. Une idée nouvelle ne doit pas reprendre les anciennes : c'est une consigne, pas une garantie.
+**Corrigé :** `verifierTel` lisait les textes entre accents graves comme du code. Un dialogue avec « document » faisait refuser le jeu, et une apostrophe dans un de ces textes pouvait cacher un appel interdit. Le code dans `${…}` reste contrôlé.
+**Corrigé, trouvé par ChatGPT :** après une vidéo illisible, une ancienne photo repartait à sa place. Le raté reste affiché, Nexs demande avant d'envoyer sans, n'ajoute aucune ancienne image et prévient l'IA qu'il manque une pièce. Refuser garde le brouillon.
+
+**Testé, et comment :** `node test.mjs`, et Chrome en 390 par 780 avec une fausse IA : trois idées, puis « la deuxième » en plan, puis page rechargée. Aussi : photo envoyée, vrai fichier vidéo illisible, refus, accord, puis remplacement par une autre photo, en discussion et en plan. Le contenu envoyé à l'IA a été lu. **Pas testé :** une vraie IA, un vrai téléphone, Qwen.
+
+**À savoir :** l'APK n'est pas refait, il reste en 0.13.
+
 ## 30/12/2026 - ChatGPT - 0.13, chat après un échec vidéo
 
 **Fait :** Comparé les fonctions d’import et d’envoi de `web/app.js` (`c9f9536`) aux mêmes extraits de `telephone/index.html` (`6b1cd44`). Essai en mémoire uniquement.

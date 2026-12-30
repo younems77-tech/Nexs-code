@@ -1,5 +1,13 @@
-NEXS CODE   /   0.13   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.14   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.14
+
+• Nexs fait son plan avec ce que vous venez de vous dire. Tu peux répondre « la deuxième » ou « celle-là ».
+• Il se souvient d’un plus long bout de la discussion, même après avoir rechargé la page. Sur PC, Qwen en garde moins.
+• Corrigé : un jeu pouvait être refusé parce qu’un dialogue contenait un mot comme « document » ou « parent ».
+• Corrigé : après une vidéo illisible, une ancienne photo partait à sa place. Nexs te demande maintenant avant d’envoyer sans.
+• Pour la page téléphone et le PC. L’appli Android reste en 0.13.
 
 NOUVEAU DANS LA 0.13
 

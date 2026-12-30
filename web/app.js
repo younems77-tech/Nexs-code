@@ -67,7 +67,7 @@ function post(txt,me=false,title='NEXS'){
  const e=node('div',undefined,'post'+(me?' me':''));e._d={txt,me,title};retenir();e.append(node('b',me?'TOI':title),me?node('div',txt):rich(txt));if(txt&&!me&&!txt.startsWith('Lecture de ')&&synth)e.append(action('Lire / Stop',()=>speak(txt)));$('feed').append(e);bottom();return e
 }
 // Photos et vidéos : seulement avec le cerveau Claude. Une vidéo devient deux planches de six images.
-let joints=[],imagesMax=0
+let joints=[],imagesMax=0,rates=[],perdu=false // rates : fichiers illisibles, perdu : aucune ancienne image à leur place
 const nomJ=l=>l.map(x=>x.info).join(' ; ')
 const versJpeg=c=>new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(Error('Image illisible.')),'image/jpeg',.85))
 const url64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(b)})
@@ -93,26 +93,28 @@ async function lireVideo(f){
  finally{v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}
 }
 function vignette(x,oter){const d=node('div',undefined,'joint'),i=node('img');i.src=x.vue;i.alt=x.type;d.append(i);if(x.type!=='photo')d.append(node('i','vidéo'));if(oter){const b=action('✕',oter);b.setAttribute('aria-label','Retirer');d.append(b)}return d}
-function voirJoints(){$('joints').replaceChildren(...joints.map(x=>vignette(x,()=>{joints=joints.filter(y=>y!==x);voirJoints()})))}
+function voirJoints(){$('joints').replaceChildren(...joints.map(x=>vignette(x,()=>{joints=joints.filter(y=>y!==x);voirJoints()})),...rates.map(n=>{const d=node('div',undefined,'joint rate');d.append(node('span','Illisible : '+n));const b=action('✕',()=>{rates=rates.filter(y=>y!==n);voirJoints()});b.setAttribute('aria-label','Retirer');d.append(b);return d}))}
 $('joindre').onclick=()=>{
  if(!nuage)return toast('Qwen, le cerveau de la version PC, ne voit pas les images. Ouvre la version téléphone de Nexs pour ça.')
  if(!imagesMax)return toast(sample?(appli?'Ce cerveau est réglé sans images. Tu peux changer ça dans Réglages.':'Les images ne sont pas disponibles ici.'):'Le cerveau n’est pas encore connecté.');$('medias').click()
 }
 async function joindre(l){
  if($('joindre').disabled)return toast('Attends que la pièce en cours soit prête.')
+ rates=[];perdu=false;voirJoints()
  for(const f of l){
   const vid=/^video\//.test(f.type)||/\.(mp4|mov|webm|m4v)$/i.test(f.name),prend=joints.reduce((n,x)=>n+x.blobs.length,0)
   if(prend+(vid?2:1)>Math.min(6,imagesMax)){toast('C’est le maximum pour un message.');break}
   $('joindre').disabled=true;$('joindre').textContent=vid?'Je regarde…':'…'
-  try{joints.push(vid?await lireVideo(f):await lirePhoto(f));voirJoints()}catch(e){toast(e.message)}finally{$('joindre').disabled=false;$('joindre').textContent='＋ Photo / vidéo'}
+  try{joints.push(vid?await lireVideo(f):await lirePhoto(f));voirJoints()}catch(e){toast(e.message);rates.push(f.name);perdu=true;voirJoints()}finally{$('joindre').disabled=false;$('joindre').textContent='＋ Photo / vidéo'}
  }
 }
 $('medias').onchange=e=>{const l=[...e.target.files];e.target.value='';joindre(l)}
 $('question').addEventListener('paste',e=>{const l=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(l.length&&nuage&&imagesMax){e.preventDefault();joindre(l)}})
 // Ce que la personne a joint maintenant, ou dans les derniers messages encore à l'écran.
-function prendre(){const l=joints;joints=[];voirJoints();return l}
+function prendre(){const l=joints;l.perdu=perdu;joints=[];rates=[];perdu=false;voirJoints();return l}
+function rendre(l){if(joints.length||perdu)return;joints=l;perdu=!!l.perdu;voirJoints()}
 const recents=()=>[...$('feed').children].slice(-6).reverse().find(n=>n._joints)?._joints||[]
-const envoiJ=l=>l.length?{images:l.flatMap(x=>x.blobs),jointes:'Images jointes : '+nomJ(l)+'.'}:{}
+const envoiJ=(l,manque)=>({...(l.length?{images:l.flatMap(x=>x.blobs)}:{}),...(l.length||manque?{jointes:(l.length?'Images jointes : '+nomJ(l)+'.':'')+(manque?' Une autre pièce jointe était illisible et n’est pas là : dis que tu ne l’as pas vue, ne devine pas son contenu.':'')}:{})})
 function moi(q,l){const m=post(q,true);if(l.length){m._joints=l;const d=node('div',undefined,'vues');d.append(...l.map(x=>vignette(x)));m.append(d);bottom()}return m}
 function bottom(){$('feed').scrollTop=$('feed').scrollHeight}
 function intro(){
@@ -331,7 +333,8 @@ $('jeu').onclick=()=>engine!=='ue'?command('','plan'):toast('Je crée des jeux R
 $('correct').onclick=()=>command('Corrige les problèmes concrets de ce fichier en préservant ses fonctionnalités. Indique les tests à réaliser.','edit')
 $('tests').onclick=()=>command('Propose des tests reproductibles pour ce fichier dans mon moteur, avec résultat attendu et limites.')
 $('weekly').onclick=()=>command('À partir de mes notes de projet, propose quatre mises à jour hebdomadaires réalistes. Pour chacune, donne un objectif, une tâche, un test et une métrique. Ne prétends pas avoir étudié le marché sans données.')
-const hist=()=>Array.from($('feed').children).slice(-6).map(n=>n.innerText).join('\n').slice(-2000)
+// Qwen a une mémoire plus courte, on lui en donne moins.
+const hist=()=>C.fil([...$('feed').children].map(n=>n._d).filter(Boolean),nuage?6000:2000)
 async function occupe(wait,fn){
  if(wait._d)wait._d.attente=true
  busy=true;controller=new AbortController();$('send').textContent='Arrêter'
@@ -344,30 +347,32 @@ async function ask(){
  if(!ready){setup();return}
  if($('joindre').disabled)return toast('Je prépare ta photo ou ta vidéo. Renvoie dans une seconde.')
  const q=$('question').value.trim()||(joints.length?'Regarde ça et dis-moi ce que t’en penses.':'');if(!q)return
+ if(rates.length&&!await oui((rates.length>1?'Je n’ai pas pu lire '+rates.length+' fichiers':'Je n’ai pas pu lire « '+rates[0]+' »')+'. J’envoie ton message quand même ?','Envoyer sans'))return
+ if(busy)return
  const f=doc,src=f.src,mode=$('mode').value
  if(mode==='plan')return planifier(q)
  if(mode==='edit'&&/\.(txt|json|uproject|uplugin)$/i.test(f.name))return toast('Ce fichier est une référence, je ne le modifie pas. Ouvre un fichier de code.')
  const history=hist(),pair=f.name.replace(/\.(cpp|h|hpp)$/i,'')
  const refs=docs.filter(d=>d!==f&&!d.demo).map(d=>d.name+(engine==='ue'&&d.name.replace(/\.(cpp|h|hpp)$/i,'')===pair?'\n'+d.src.slice(0,2000):'')).join('\n').slice(0,3000)
- const mis=prendre(),vus=mis.length?mis:recents();$('question').value='';view('chat');moi(q,mis);const wait=post(mode==='edit'?'Je lis '+f.name+'…':'…')
+ const mis=prendre(),vus=mis.length||mis.perdu?mis:recents();$('question').value='';view('chat');moi(q,mis);const wait=post(mode==='edit'?'Je lis '+f.name+'…':'…')
  const ok=await occupe(wait,async signal=>{
-  const r=await api('/chat',{engine,tone:tone(),project,name:f.name,source:f.demo&&mode==='chat'?'':src,history,memory:mem(),refs,ask:q,mode,...(engine==='tel'?{plan:{genre:estMonde(src)?'monde':/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'}}:{}),...envoiJ(vus),onText:mode==='chat'?t=>{wait.querySelector('div').textContent=t;bottom()}:undefined},signal)
+  const r=await api('/chat',{engine,tone:tone(),project,name:f.name,source:f.demo&&mode==='chat'?'':src,history,memory:mem(),refs,ask:q,mode,...(engine==='tel'?{plan:{genre:estMonde(src)?'monde':/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'}}:{}),...envoiJ(vus,mis.perdu),onText:mode==='chat'?t=>{wait.querySelector('div').textContent=t;bottom()}:undefined},signal)
   if(mode!=='edit'){wait.remove();signe(post(r.text));return true}
   const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep)
   wait.remove();const m=signe(post((rep.summary||'Voilà ma proposition.')+(rep.tests?'\n\n**À tester par toi :** '+rep.tests:'')))
   m.append(action('Voir les changements',()=>change(f,src,apres,rep.summary||''),'primary'));return true
  })
- if(!ok&&!$('question').value){$('question').value=q;if(!joints.length){joints=mis;voirJoints()}}
+ if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}
 }
 let planJoints=[]
 async function planifier(q){
- const mis=prendre();if(mis.length)planJoints=mis;else if(!plan)planJoints=recents();$('question').value='';view('chat');moi(q,mis);const wait=post('Je réfléchis à ton idée…')
+ const history=hist(),mis=prendre();if(mis.length)planJoints=mis;else if(!plan)planJoints=mis.perdu?[]:recents();$('question').value='';view('chat');moi(q,mis);const wait=post('Je réfléchis à ton idée…')
  const ok=await occupe(wait,async signal=>{
-  const r=await api('/chat',{engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan,...envoiJ(planJoints)},signal),x=C.lireJSON(r.text)
+  const r=await api('/chat',{engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan,history,...envoiJ(mis.perdu?mis:planJoints,mis.perdu)},signal),x=C.lireJSON(r.text)
   if(!x.titre||!Array.isArray(x.boucle))throw Error('Plan incomplet. Réessaie.')
   plan=x;wait.remove();const m=post(x.avis||'Voilà mon plan.',false,'NEXS / PLAN');cartePlan(m,x);signe(m);setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
  })
- if(!ok&&!$('question').value){$('question').value=q;if(!joints.length){joints=mis;voirJoints()}}
+ if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}
 }
 function cartePlan(m,x){
   m._d.plan=x;const c=node('div',undefined,'plan')

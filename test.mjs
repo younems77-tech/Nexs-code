@@ -138,6 +138,11 @@ for(const [,f] of S.KITTEL.matchAll(/\bj\.(\w+)\(/g))assert(new RegExp('\\bj\\.'
 assert.deepEqual(C.verifierTel(readFileSync(new URL('exemple/Marche.jeu.js',import.meta.url),'utf8')),[]);assert.deepEqual(C.verifierTel(readFileSync(new URL('exemple/Antenne.jeu.js',import.meta.url),'utf8')),[])
 for(const m of ['const jeu={maj(){fetch("x")}}','const jeu={maj(){window.x=1}}','const jeu={maj(){this.constructor}}','let a=1'])assert(C.verifierTel(m).length,m)
 assert.deepEqual(C.verifierTel('const jeu={regle:"touche la window",maj(j){j.top=1}}'),[])
+for(const t of ["`Le document n'est plus là`","`l'aide des parents ${n} et « window »`"])assert.deepEqual(C.verifierTel('const jeu={t:'+t+'}'),[],t)
+for(const t of ["`${window.x}`","`l'eau`,f(){fetch('x')},u:`d'or`","`a ${`b ${{a:1}.a+fetch('x')}`}`","`fin`,/* ` */f(){fetch('x')}"])assert(C.verifierTel('const jeu={t:'+t+'}').length,t)
+{const l=[{txt:'Trois idées',me:true},{txt:'1. Un phare. 2. Un ascenseur. 3. Un cirque.'},{txt:'…',attente:true},{txt:'Mon avis',plan:{titre:'Le phare',pitch:'Garder la lumière.',boucle:['a','b']}}],h=C.fil(l,6000)
+ assert.equal(h,'Joueur : Trois idées\nNexs : 1. Un phare. 2. Un ascenseur. 3. Un cirque.\nNexs : Mon avis\n[Plan proposé : « Le phare ». Garder la lumière. a → b]');assert(C.fil(Array(50).fill({txt:'x'.repeat(5000)}),6000).length<=6000);assert.equal(C.fil([],10),'')
+ const u=C.messages({mode:'plan',engine:'tel',ask:'la deuxième',history:h})[1].content;assert(u.includes('Un ascenseur')&&u.includes('regle_discussion'));assert(!C.messages({mode:'plan',engine:'tel',ask:'x'})[1].content.includes('discussion'))}
 const st=(mode)=>C.messages({mode,ask:'un blob',engine:'tel',target:'jeu',plan:{titre:'x'}})[0].content
 assert(st('plan').includes('60 premières secondes')&&st('file').includes('j.heros(')&&!st('file').includes('NexsKit')&&!st('plan').includes('Luau'));assert(st('file').length*.36+5400<24576)
 {const {moteur}=await import('./moteur.mjs'),N=Function(moteur()+';return NexsTel')(),faux=new Proxy({},{get:(o,k)=>k in o?o[k]:()=>faux,set:(o,k,v)=>(o[k]=v,true)}),s={},opt={H:640,alea:Math.random,calme:true,lire:(k,d)=>k in s?s[k]:d,garder:(k,v)=>s[k]=v,son(){},vibre(){},fin(){}}
