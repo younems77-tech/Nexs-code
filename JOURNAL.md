@@ -4,6 +4,15 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - Claude - 0.15.1, pièces jointes
+
+**Corrigé, trouvé par ChatGPT :** photo choisie, puis images désactivées dans Réglages. `ask` demande maintenant avant d'envoyer sans. Annuler garde le texte et la pièce, qui part normalement une fois les images réactivées. `envoiJ` ne joint et n'annonce plus rien quand les images sont coupées, même pour une photo d'un ancien message : l'IA est prévenue qu'elle ne la voit pas.
+**Corrigé, trouvé par ChatGPT :** dans `lireVideo`, l'heure est dans une bande de 24 px au-dessus de chaque image.
+
+**Testé, et comment :** `node test.mjs`, avec un contrôle de `envoiJ` en plus. Chrome en 390 par 780, fausse IA dont la capacité image passe de 6 à 0 puis revient : annuler, réactiver, envoyer sans, message vide, ancienne photo, en discussion et en plan. Vidéo WebM de 12 s en 360 par 640 avec un compteur en haut à gauche : compteur visible sur les six images de la première planche, regardée à l'œil. **Pas testé :** Android, le vrai écran Réglages, une vraie IA, un MP4.
+
+**À savoir :** l'APK n'est pas refait, il reste en 0.15.0. La page téléphone passe de la 0.14 à la 0.15.1.
+
 ## 30/12/2026 - ChatGPT - 0.14, capture dans le chat
 
 **Fait :** Vérifié les données préparées pour le pont natif, avec les fonctions de `web/app.js` (`9faa032`), `web/coeur.js` et `appli/pont.js`. Aucun changement de programme.

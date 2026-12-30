@@ -811,10 +811,10 @@ async function lireVideo(f){
   if(!Number.isFinite(v.duration)){const p=attend('seeked');v.currentTime=1e7;await p}
   const d=v.duration;if(!(d>0)||!v.videoWidth)throw Error('x')
   const k=Math.min(1,520/Math.max(v.videoWidth,v.videoHeight)),l=Math.round(v.videoWidth*k),h=Math.round(v.videoHeight*k),blobs=[]
-  for(let q=0;q<2;q++){const c=toile(l*3+8,h*2+4),x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,c.width,c.height)
-   for(let i=0;i<6;i++){const t=Math.min(d-.05,d*(q*6+i+.5)/12),p=attend('seeked');v.currentTime=Math.max(0,t);await p;const a=(i%3)*(l+4),b=Math.floor(i/3)*(h+4);x.drawImage(v,a,b,l,h);x.fillStyle='#000c';x.fillRect(a,b,62,24);x.fillStyle='#fff';x.font='700 15px system-ui';x.fillText(t.toFixed(1)+' s',a+7,b+17)}
+  for(let q=0;q<2;q++){const c=toile(l*3+8,(h+24)*2+4),x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,c.width,c.height)
+   for(let i=0;i<6;i++){const t=Math.min(d-.05,d*(q*6+i+.5)/12),p=attend('seeked');v.currentTime=Math.max(0,t);await p;const a=(i%3)*(l+4),b=Math.floor(i/3)*(h+28);x.drawImage(v,a,b+24,l,h);x.fillStyle='#fff';x.font='700 15px system-ui';x.fillText(t.toFixed(1)+' s',a+7,b+17)}
    blobs.push(await versJpeg(c))}
-  const s=Math.round(d);return {type:'vidéo',blobs,vue:await url64(blobs[0]),info:'vidéo de '+(s>=60?Math.floor(s/60)+' min '+s%60+' s':s+' s')+', montrée par 12 images dans l’ordre sur 2 planches, sans le son'}
+  const s=Math.round(d);return {type:'vidéo',blobs,vue:await url64(blobs[0]),info:'vidéo de '+(s>=60?Math.floor(s/60)+' min '+s%60+' s':s+' s')+', montrée par 12 images dans l’ordre sur 2 planches, l’heure écrite au-dessus de chaque image, sans le son'}
  }catch{throw Error('Je n’arrive pas à lire « '+f.name+' ». Envoie des captures de la vidéo à la place.')}
  finally{v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}
 }
@@ -840,7 +840,8 @@ $('question').addEventListener('paste',e=>{const l=[...(e.clipboardData?.files||
 function prendre(){const l=joints;l.perdu=perdu;joints=[];rates=[];perdu=false;voirJoints();return l}
 function rendre(l){if(joints.length||perdu)return;joints=l;perdu=!!l.perdu;voirJoints()}
 const recents=()=>[...$('feed').children].slice(-6).reverse().find(n=>n._joints)?._joints||[]
-const envoiJ=(l,manque)=>({...(l.length?{images:l.flatMap(x=>x.blobs)}:{}),...(l.length||manque?{jointes:(l.length?'Images jointes : '+nomJ(l)+'.':'')+(manque?' Une autre pièce jointe était illisible et n’est pas là : dis que tu ne l’as pas vue, ne devine pas son contenu.':'')}:{})})
+// Images coupées dans les Réglages : une ancienne image ne part pas, et l'IA ne croit pas la voir.
+const envoiJ=(l,manque)=>l.length&&!imagesMax?{jointes:'Aucune image n’est transmise : ce cerveau est réglé sans images. '+nomJ(l)+' : montré plus tôt, tu ne le vois pas maintenant. Dis-le si la demande en dépend, ne devine pas son contenu.'}:({...(l.length?{images:l.flatMap(x=>x.blobs)}:{}),...(l.length||manque?{jointes:(l.length?'Images jointes : '+nomJ(l)+'.':'')+(manque?' Une pièce jointe n’a pas pu être transmise : dis que tu ne l’as pas vue, ne devine pas son contenu.':'')}:{})})
 function moi(q,l){const m=post(q,true);if(l.length){m._joints=l;const d=node('div',undefined,'vues');d.append(...l.map(x=>vignette(x)));m.append(d);bottom()}return m}
 function bottom(){$('feed').scrollTop=$('feed').scrollHeight}
 function intro(){
@@ -1074,6 +1075,12 @@ async function ask(){
  if($('joindre').disabled)return toast('Je prépare ta photo ou ta vidéo. Renvoie dans une seconde.')
  const q=$('question').value.trim()||(joints.length?'Regarde ça et dis-moi ce que t’en penses.':'');if(!q)return
  if(rates.length&&!await oui((rates.length>1?'Je n’ai pas pu lire '+rates.length+' fichiers':'Je n’ai pas pu lire « '+rates[0]+' »')+'. J’envoie ton message quand même ?','Envoyer sans'))return
+ // Le brouillon et les pièces restent en place tant que la personne n'a pas choisi.
+ if(joints.length&&!imagesMax){
+  if(!$('question').value.trim())return toast('Ce cerveau est réglé sans images. Réactive-les dans Réglages, ou écris un message.')
+  if(!await oui((joints.length>1?'Ces '+joints.length+' pièces ne partiront pas':'Ta '+joints[0].type+' ne partira pas')+' : ce cerveau est réglé sans images. Pour l’envoyer, annule et réactive les images dans Réglages. Sinon, j’envoie juste ton texte.','Envoyer sans'))return
+  joints=[];perdu=true;voirJoints()
+ }
  if(busy)return
  const f=doc,src=f.src,mode=$('mode').value
  if(mode==='plan')return planifier(q)

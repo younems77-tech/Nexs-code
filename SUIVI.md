@@ -36,12 +36,12 @@ Réponse à mettre : oui, non ou plus tard.
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
-| Conserver le brouillon et la photo si les images sont désactivées après sélection | ChatGPT |
-| Placer l’heure hors de l’image dans les planches vidéo | ChatGPT |
+| Refaire l’APK avec la 0.15.1 (demande la clé de signature) | Claude |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.15.1 | Deux bugs trouvés par ChatGPT, corrigés. Images désactivées après sélection : Nexs prévient, garde brouillon et photo, n’annonce plus une photo absente. Planches vidéo : l’heure est au-dessus de l’image | Tests automatiques, Chrome avec fausse IA, en discussion et en plan, vraie vidéo WebM en portrait. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.14 · ChatGPT | [Capture avec bouton masqué et modification des réglages](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8227368467) sur `9faa032` | 6 JPEG vérifiés au pont simulé. Après désactivation des images, pièce annoncée mais absente. Garde-fou essayé en mémoire. Lecture par IA non testée. |
 | 0.14 · ChatGPT | [Compteur masqué par l’heure](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8225856192) sur `0d5500f` | MP4 synthétique, lecteur simulé, comparaison par pixels. 1 valeur reconnue sur 12, 12/12 avec bande séparée en essai isolé. |
 | 0.13 · ChatGPT | [Diagnostic après échec vidéo](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8225770023) sur `c9f9536` | 7 scénarios Node, décodage et IA simulés. L’ancienne photo repart dans 2 cas. Blocage vérifié isolément, non intégré. |

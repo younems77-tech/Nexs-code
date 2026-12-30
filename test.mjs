@@ -164,6 +164,9 @@ console.log('OK • monde en 3D : histoire vérifiée, erreurs trouvées.')
 for(const e of ['tel','rb'])assert(C.messages({mode:'plan',engine:e,ask:'x'})[0].content.includes('"questions"'))
 console.log('OK • histoires : liens, impasses, reprise et fins.')
 console.log('OK • téléphone : moteur, exemple et interdits.')
+{const {readFileSync:rf}=await import('node:fs'),l=rf(new URL('web/app.js',import.meta.url),'utf8').split('\n'),f=n=>l.find(x=>x.startsWith('const '+n+'=')),E=max=>Function('imagesMax',f('nomJ')+'\n'+f('envoiJ')+';return envoiJ')(max),ph=[{blobs:['b'],info:'photo'}]
+ assert.deepEqual(E(6)(ph,false),{images:['b'],jointes:'Images jointes : photo.'});assert.deepEqual(E(6)([],false),{});const z=E(0)(ph,false);assert(!z.images&&z.jointes.includes('Aucune image n’est transmise')&&!z.jointes.includes('Images jointes'));assert(E(0)([],true).jointes.includes('pas pu être transmise'))}
+console.log('OK • pièces jointes : rien d’annoncé qui ne parte pas.')
 const cr=C.messages({mode:'critique',engine:'tel',plan:{titre:'x'},memory:'Goût • Rebond : Trop dur',done:[{code:'const jeu={}'}],essais:[{nom:'hasard',score:3}]})
 assert(cr[0].content.includes('tu es le critique')&&cr[1].content.includes('Trop dur')&&cr[1].content.includes('hasard'))
 assert(C.messages({mode:'ameliore',engine:'tel',done:[{code:'a'}],critique:{problemes:[{quoi:'lent',correction:'x2'}]}})[1].content.includes('lent'))

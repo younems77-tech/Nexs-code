@@ -1,5 +1,11 @@
-NEXS CODE   /   0.15   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.15.1   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.15.1
+
+• Vidéos : l’heure est écrite au-dessus de chaque image. Elle ne cache plus le score ou le compteur en haut à gauche.
+• Si le cerveau est réglé sans images alors qu’une photo est prête, Nexs te prévient et garde ton message. Avant, la photo était annoncée mais ne partait pas.
+• Pour la page téléphone. L’appli Android reste en 0.15 jusqu’à sa prochaine fabrication.
 
 NOUVEAU DANS LA 0.15 (appli Android)
 
