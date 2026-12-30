@@ -698,6 +698,7 @@ $('joindre').onclick=()=>{
  if(!imagesMax)return toast(sample?'Les images ne sont pas disponibles ici.':'Le cerveau n’est pas encore connecté.');$('medias').click()
 }
 async function joindre(l){
+ if($('joindre').disabled)return toast('Attends que la pièce en cours soit prête.')
  for(const f of l){
   const vid=/^video\//.test(f.type)||/\.(mp4|mov|webm|m4v)$/i.test(f.name),prend=joints.reduce((n,x)=>n+x.blobs.length,0)
   if(prend+(vid?2:1)>Math.min(6,imagesMax)){toast('C’est le maximum pour un message.');break}
@@ -937,6 +938,7 @@ async function occupe(wait,fn){
 async function ask(){
  if(busy){controller.abort();return}
  if(!ready){setup();return}
+ if($('joindre').disabled)return toast('Je prépare ta photo ou ta vidéo. Renvoie dans une seconde.')
  const q=$('question').value.trim()||(joints.length?'Regarde ça et dis-moi ce que t’en penses.':'');if(!q)return
  const f=doc,src=f.src,mode=$('mode').value
  if(mode==='plan')return planifier(q)
