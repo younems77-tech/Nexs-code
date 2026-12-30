@@ -156,6 +156,7 @@ assert(st('plan').includes('60 premières secondes')&&st('file').includes('j.her
  const cas=[[x=>x.missions[0].etapes[2].lieu='nulle',/lieu inconnu/],[x=>x.missions[1].si='jamais',/jamais donné/],[x=>x.missions[0].etapes.pop(),/reste dans la voiture/],[x=>x.fins=[x.fins[0]],/sans tomber sur aucune fin/],[x=>x.missions[0].etapes[0].texte=[{qui:'zz',dit:'a'}],/sans être dans personnages/],[x=>x.missions[2].etapes[0].type='voler',/type inconnu/],[x=>x.missions[4].si='refus',null]];for(const [f,q] of cas){const x=W();f(x);const p=K(x).join(' ');q?assert(q.test(p),q+' / '+p):assert.equal(p,'')}
  assert.deepEqual(C.verifierTel(rf(new URL('exemple/Nuit.monde.js',import.meta.url),'utf8')),[]);const z=C.messages({mode:'file',engine:'tel',target:'jeu',plan:{genre:'monde'},ask:''})[0].content;assert(z.includes('const monde =')&&!z.includes('j.heros('))}
 console.log('OK • monde en 3D : histoire vérifiée, erreurs trouvées.')
+for(const e of ['tel','rb'])assert(C.messages({mode:'plan',engine:e,ask:'x'})[0].content.includes('"questions"'))
 console.log('OK • histoires : liens, impasses, reprise et fins.')
 console.log('OK • téléphone : moteur, exemple et interdits.')
 const cr=C.messages({mode:'critique',engine:'tel',plan:{titre:'x'},memory:'Goût • Rebond : Trop dur',done:[{code:'const jeu={}'}],essais:[{nom:'hasard',score:3}]})

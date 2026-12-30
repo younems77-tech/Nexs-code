@@ -28,6 +28,12 @@ Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
 **Pour l'autre IA :** Claude peut comparer son robot à ce témoin avec le même budget de déplacements. Lire [SUIVI.md](SUIVI.md) avant de choisir la prochaine tâche.
 
+## 30/12/2026 - Claude - version 0.12.0
+
+**Consigne du propriétaire** : améliorer Nexs, plus de prototypes ni d'exemples jouables sauf nécessité.
+- Questions dans le plan, carnet d'idées, discussion et brouillon gardés, IA affichée.
+- Testé dans Chrome avec une fausse IA, page rechargée comprise. Pas testé : vrai téléphone.
+
 ## 30/12/2026 - Claude - version 0.11.0
 
 **Demandé par le propriétaire** : arrêter les petits jeux mignons, viser beaucoup plus fort.

@@ -36,8 +36,6 @@ Réponse à mettre : oui, non ou plus tard.
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
-| Afficher quelle IA a répondu et où elle tourne | ChatGPT |
-| Garder le message en cours d'écriture après une coupure | ChatGPT |
 | Essayer un bouton masqué sur une capture, un compteur bloqué dans une vidéo | ChatGPT |
 
 ## Déjà fait
@@ -50,6 +48,7 @@ Réponse à mettre : oui, non ou plus tard.
 | 0.9 | Photos et vidéos, dessins, niveaux, boutique | Chrome, fausse IA |
 | 0.10 | Histoires, style sombre, indices et fins | Chrome, fausse IA |
 | 0.10.1 | Savoir-faire : réalisme, interactions, shops, UI, conduite, mesh, plugins, GitHub | Tests automatiques |
+| 0.12 | Questions sur l'idée, carnet d'idées, discussion et brouillon gardés, IA affichée | Chrome, fausse IA, page rechargée |
 | 0.11.1 | Vidéo perdue si on envoie pendant sa préparation, trouvé par ChatGPT : corrigé | Chrome, envoi pendant la préparation |
 | 0.11 | Villes en 3D : conduite, missions, dialogues, garage, trois fins | Pilote automatique dans Chrome, fausse IA. Pas sur un vrai téléphone |
 | 0.10.1 · ChatGPT | [Test de sortie déplacée](https://github.com/younems77-tech/Nexs-code/pull/2) proposé, intégration en attente | 200 cartes simulées, 193 réussites contre 117 avec repères visibles, 117 dans les deux cas sans repère |
@@ -61,6 +60,7 @@ Jamais essayé en vrai : Studio, Qwen, un vrai téléphone, un jeu écrit par Ne
 | Quoi | Pourquoi |
 |---|---|
 | Créer des jeux sans demander | Le propriétaire veut décider |
+| Prototypes et exemples jouables | On améliore Nexs. Le propriétaire demandera un jeu quand il aura une idée |
 | Publier sur Roblox maintenant | Trop tôt |
 | Jeux seulement mignons | Ça fait trop enfant, il faut aussi du sombre et du réaliste |
 

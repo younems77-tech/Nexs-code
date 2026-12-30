@@ -1,5 +1,13 @@
-NEXS CODE   /   0.11   /   Windows
+NEXS CODE   /   0.12   /   Windows
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.12
+
+• Nexs pose jusqu’à trois questions sur ton idée. Tu touches tes réponses, il refait le plan.
+• « Mes idées » : garde un plan pour plus tard et reprends-le quand tu veux.
+• La discussion, le plan et le message en cours reviennent si tu fermes la page. Tout reste sur l’appareil. « Effacer le fil » efface la discussion.
+• Sous chaque réponse : quelle IA a répondu, et où.
+• L’accueil part de ton idée. Plus de jeux d’exemple en avant.
 
 NOUVEAU DANS LA 0.11
 
@@ -139,7 +147,7 @@ Le serveur attend tes demandes. NEXS demande à Ollama de décharger Qwen après
 
 ÉTAT DES ESSAIS
 
-Interface essayée sur exemples. Les tests Node utilisent des réponses simulées pour Ollama et Studio. Les outils n’ont pas été validés sur ton installation Windows avec les deux moteurs, ton GPU ou ton modèle. NEXS Code 0.11 fonctionne indépendamment du plugin NEXS de ChatGPT. Aucun abonnement Claude nécessaire pour le lancer. Aucune promesse de performance équivalente.
+Interface essayée sur exemples. Les tests Node utilisent des réponses simulées pour Ollama et Studio. Les outils n’ont pas été validés sur ton installation Windows avec les deux moteurs, ton GPU ou ton modèle. NEXS Code 0.12 fonctionne indépendamment du plugin NEXS de ChatGPT. Aucun abonnement Claude nécessaire pour le lancer. Aucune promesse de performance équivalente.
 
 Documentation
 https://create.roblox.com/docs/studio/mcp

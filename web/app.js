@@ -58,8 +58,13 @@ $('dismiss').onclick=closePop
 const p=t=>node('p',t)
 function view(tab){document.body.dataset.view=tab;for(const [id,name]of Object.entries({showFiles:'files',showAssist:'chat',showEditor:'editor'}))$(id).classList.toggle('active',name===tab)}
 $('showFiles').onclick=()=>view('files');$('showAssist').onclick=()=>view('chat');$('showEditor').onclick=()=>view('editor')
+const IA=()=>nuage?'Claude, sur les serveurs de Claude':offline?'Aperçu sans IA':'Qwen, sur ton PC'
+const signe=m=>{m._d&&(m._d.ia=IA());m.append(node('small','Réponse de '+IA(),'ia'));retenir();return m}
+// La discussion revient après une coupure ou une page fermée. Rien ne sort de cet appareil.
+function retenir(){clearTimeout(retenir.t);retenir.t=setTimeout(()=>{const l=[...$('feed').children].filter(e=>e._d?.txt&&!e._d.attente).slice(-30).map(e=>({...e._d,txt:e._d.txt.slice(0,6000)}));try{l.length?localStorage.setItem(key()+'/fil',JSON.stringify(l)):localStorage.removeItem(key()+'/fil')}catch{}},300)}
+function reprendreFil(){let l=[];try{l=JSON.parse(localStorage.getItem(key()+'/fil')||'[]')}catch{}if(!Array.isArray(l))return 0;for(const d of l){if(!d||typeof d.txt!=='string')continue;const m=post(d.txt,!!d.me,typeof d.title==='string'?d.title:'NEXS');if(d.plan?.titre&&Array.isArray(d.plan.boucle)){plan=d.plan;cartePlan(m,d.plan)}if(d.ia){m._d.ia=d.ia;m.append(node('small','Réponse de '+d.ia,'ia'))}}return l.length}
 function post(txt,me=false,title='NEXS'){
- const e=node('div',undefined,'post'+(me?' me':''));e.append(node('b',me?'TOI':title),me?node('div',txt):rich(txt));if(txt&&!me&&!txt.startsWith('Lecture de ')&&synth)e.append(action('Lire / Stop',()=>speak(txt)));$('feed').append(e);bottom();return e
+ const e=node('div',undefined,'post'+(me?' me':''));e._d={txt,me,title};retenir();e.append(node('b',me?'TOI':title),me?node('div',txt):rich(txt));if(txt&&!me&&!txt.startsWith('Lecture de ')&&synth)e.append(action('Lire / Stop',()=>speak(txt)));$('feed').append(e);bottom();return e
 }
 // Photos et vidéos : seulement avec le cerveau Claude. Une vidéo devient deux planches de six images.
 let joints=[],imagesMax=0
@@ -113,7 +118,7 @@ function bottom(){$('feed').scrollTop=$('feed').scrollHeight}
 function intro(){
  $('feed').replaceChildren()
  const v=post('',false,'NEXS')
- if(engine==='tel'){v.append(node('h2','Jeu de poche. T’as quoi en tête\u00a0?'),p('Donne-moi une idée ou une photo. Je peux faire une ville en 3D où tu conduis, une enquête, ou un jeu rapide au doigt. Tu joues direct ici.'),action('Jouer : Le dernier client (3D)',()=>jouer(docs.find(f=>f.name==='Nuit.monde.js')||doc),'primary'),action('Créer un jeu',()=>command('','plan')),action('Jouer à Garde l’antenne',()=>jouer(docs.find(f=>f.name.startsWith('Garde'))||doc)),action('Jouer au Petit marché',()=>jouer(docs.find(f=>f.name==='Marche.jeu.js')||doc)));const w=node('div',undefined,'idees');for(const x of ['Un blob qui saute de nuage en nuage','Couper des fruits volants sans toucher les bombes','Un livreur de nuit qui découvre ce qu’il transporte'])w.append(action(x,()=>command(x,'plan')));v.append(w);if(offline)v.append(node('small','Aperçu sans IA. Seul l’exemple se joue ici.'));return}
+ if(engine==='tel'){v.append(node('h2','T’as une idée\u00a0? Balance.'),p('Même trois mots, une photo ou une vidéo. Je te donne mon avis, je te pose deux ou trois questions, et je construis seulement quand tu dis oui. Ville en 3D, enquête ou jeu rapide au doigt.'),action('Donner mon idée',()=>command('','plan'),'primary'),action('Mes idées gardées',idees));const w=node('div',undefined,'idees');for(const [i,x] of ['J’ai juste une ambiance en tête, aide-moi','J’ai un personnage, trouve-lui une histoire','Propose-moi trois idées que personne n’a faites'].entries())w.append(action(x,()=>command(x,i===2?'chat':'plan')));v.append(w);if(offline)v.append(node('small','Aperçu sans IA. Seul l’exemple se joue ici.'));return}
  v.append(node('h2',engine==='rb'?'Wesh, moi c’est Nexs. On construit quoi ?':'Ok, Unreal. T’as du code à me montrer ?'),
  p(engine==='rb'?'Donne-moi une idée de jeu, même en trois mots. Je te dis cash si ça tient, je te sors un plan, et si ça te va je code.':'Colle ton C++ ou les nœuds d’un Blueprint. Pour Unreal, je relis et je corrige. Créer un jeu entier, je ne le fais que sur Roblox pour l’instant.'))
  if(engine==='rb')v.append(action('Créer un jeu',()=>command('','plan'),'primary'))
@@ -160,9 +165,9 @@ function workspace(next,name){
   if(next==='tel'){add('Nuit.monde.js',globalThis.NexsNuit,true);add('Garde l’antenne.jeu.js',globalThis.NexsAntenne,true)}
   const vieux=reprendre();const d=add({rb:'Compteur.server.luau',ue:'Compteur.cpp',tel:'Marche.jeu.js'}[next],$({rb:'demoRB',ue:'demoUE',tel:'demoTEL'}[next]).content.textContent,true);let der=d
   for(const f of vieux){const la=docs.find(z=>z.demo&&z.name===f.name);if(la){la.src=f.src;continue}der=add(f.name,f.src);if(typeof f.base==='string')der.base=f.base;der.jeu=f.jeu}
-  select(der);intro();if(vieux.length)post('J’ai retrouvé '+vieux.length+' fichier(s) de la dernière fois dans « Sources ».')
+  select(der);intro();if(!reprendreFil()&&vieux.length)post('J’ai retrouvé '+vieux.length+' fichier(s) de la dernière fois dans « Sources ».')
  }
- $('question').value=cached?.draft||'';view('chat');if(cached)bottom();else $('feed').scrollTop=0
+ let br='';try{br=localStorage.getItem(key()+'/brouillon')||''}catch{}$('question').value=cached?.draft||br;view('chat');if(cached||$('feed').children.length>1)bottom();else $('feed').scrollTop=0
 }
 for(const id of ['rb','tel','ue'])$(id).onclick=()=>workspace(id,names[id])
 $('project').onclick=()=>{
@@ -176,7 +181,7 @@ $('memo').onclick=()=>{
  const f=node('textarea');f.value=mem();f.maxLength=1100;f.placeholder='Version du moteur, style de réponse, conventions, décisions…'
  modal('Mémoire • '+project,p('Ces notes sont conservées dans ce navigateur et jointes aux demandes locales. N’y mets aucun secret.'),f,action('Enregistrer',()=>{if(saveMem(f.value))closePop();else toast('Stockage local indisponible.')},'primary'))
 }
-$('clear').onclick=async()=>{if(!busy&&await oui('Effacer la conversation de cet espace ?','Effacer'))intro()}
+$('clear').onclick=async()=>{if(!busy&&await oui('Effacer la conversation de cet espace ?','Effacer')){plan=null;intro();retenir()}}
 $('create').onclick=()=>{
  const f=node('input');f.value={rb:'Nouveau.server.luau',ue:'Nouveau.cpp',tel:'Nouveau.jeu.js'}[engine]
  modal('Créer un fichier',f,action('Créer dans l’atelier',()=>{const name=f.value.trim();if(!ext().test(name)||/[\\/:*?"<>|]/.test(name))return toast('Vérifie le nom et son extension.');select(add(name));closePop();$('mode').value='edit'},'primary'))
@@ -326,10 +331,11 @@ $('tests').onclick=()=>command('Propose des tests reproductibles pour ce fichier
 $('weekly').onclick=()=>command('À partir de mes notes de projet, propose quatre mises à jour hebdomadaires réalistes. Pour chacune, donne un objectif, une tâche, un test et une métrique. Ne prétends pas avoir étudié le marché sans données.')
 const hist=()=>Array.from($('feed').children).slice(-6).map(n=>n.innerText).join('\n').slice(-2000)
 async function occupe(wait,fn){
+ if(wait._d)wait._d.attente=true
  busy=true;controller=new AbortController();$('send').textContent='Arrêter'
  try{return await fn(controller.signal)}
  catch(e){wait.remove();post(e.name==='AbortError'?'Ok, j’arrête.':e.message);return null}
- finally{busy=false;$('send').textContent='Envoyer ↑';bottom()}
+ finally{busy=false;$('send').textContent='Envoyer ↑';bottom();retenir()}
 }
 async function ask(){
  if(busy){controller.abort();return}
@@ -344,9 +350,9 @@ async function ask(){
  const mis=prendre(),vus=mis.length?mis:recents();$('question').value='';view('chat');moi(q,mis);const wait=post(mode==='edit'?'Je lis '+f.name+'…':'…')
  const ok=await occupe(wait,async signal=>{
   const r=await api('/chat',{engine,tone:tone(),project,name:f.name,source:f.demo&&mode==='chat'?'':src,history,memory:mem(),refs,ask:q,mode,...(engine==='tel'?{plan:{genre:estMonde(src)?'monde':/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'}}:{}),...envoiJ(vus),onText:mode==='chat'?t=>{wait.querySelector('div').textContent=t;bottom()}:undefined},signal)
-  if(mode!=='edit'){wait.remove();post(r.text);return true}
+  if(mode!=='edit'){wait.remove();signe(post(r.text));return true}
   const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep)
-  wait.remove();const m=post((rep.summary||'Voilà ma proposition.')+(rep.tests?'\n\n**À tester par toi :** '+rep.tests:''))
+  wait.remove();const m=signe(post((rep.summary||'Voilà ma proposition.')+(rep.tests?'\n\n**À tester par toi :** '+rep.tests:'')))
   m.append(action('Voir les changements',()=>change(f,src,apres,rep.summary||''),'primary'));return true
  })
  if(!ok&&!$('question').value){$('question').value=q;if(!joints.length){joints=mis;voirJoints()}}
@@ -357,14 +363,25 @@ async function planifier(q){
  const ok=await occupe(wait,async signal=>{
   const r=await api('/chat',{engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan,...envoiJ(planJoints)},signal),x=C.lireJSON(r.text)
   if(!x.titre||!Array.isArray(x.boucle))throw Error('Plan incomplet. Réessaie.')
-  plan=x;wait.remove();const m=post(x.avis||'',false,'NEXS / PLAN'),c=node('div',undefined,'plan')
-  c.append(node('h2',x.titre),p(x.pitch||''))
-  const l=node('ol');x.boucle.forEach(b=>l.append(node('li',b)));c.append(l)
-  for(const [a,b] of [['Gagner ou perdre',x.fin],['Genre',x.genre?({histoire:'Histoire à choix',monde:'Ville en 3D'}[x.genre]||'Action')+', style '+(x.style==='ambiance'?'sombre et réaliste':'mignon'):''],['Personnages',x.personnages],['Fins',(x.fins||[]).length?x.fins.length+' fins différentes':''],['Niveaux',engine==='tel'?(x.niveaux||[]).join(' · '):''],['Boutique',engine==='tel'?(x.boutique||[]).join(' · '):''],[engine==='tel'?'Ta première minute':'Tes 10 premières minutes',(x.debut||[]).join(' → ')],['Le truc satisfaisant',x.satisfaisant],['Thème',x.theme],['Pourquoi rejouer',x.revenir],['Inspiré de',x.inspire],['Pour plus tard',(x.exclu||[]).join(' · ')]])if(b){const d=node('p');d.append(node('strong',a+' : '),document.createTextNode(b));c.append(d)}
-  m.append(c,action('Construire ce jeu',()=>construire(x),'primary'),action('Changer un truc',()=>{command('','plan');$('question').placeholder='Dis-moi ce que tu veux changer…'}),action('Nouvelle idée',()=>{plan=null;command('','plan')}));setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
+  plan=x;wait.remove();const m=post(x.avis||'Voilà mon plan.',false,'NEXS / PLAN');cartePlan(m,x);signe(m);setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
  })
  if(!ok&&!$('question').value){$('question').value=q;if(!joints.length){joints=mis;voirJoints()}}
 }
+function cartePlan(m,x){
+  m._d.plan=x;const c=node('div',undefined,'plan')
+  c.append(node('h2',x.titre),p(x.pitch||''))
+  const l=node('ol');x.boucle.forEach(b=>l.append(node('li',b)));c.append(l)
+  for(const [a,b] of [['Gagner ou perdre',x.fin],['Genre',x.genre?({histoire:'Histoire à choix',monde:'Ville en 3D'}[x.genre]||'Action')+', style '+(x.style==='ambiance'?'sombre et réaliste':'mignon'):''],['Personnages',x.personnages],['Fins',(x.fins||[]).length?x.fins.length+' fins différentes':''],['Niveaux',engine==='tel'?(x.niveaux||[]).join(' · '):''],['Boutique',engine==='tel'?(x.boutique||[]).join(' · '):''],[engine==='tel'?'Ta première minute':'Tes 10 premières minutes',(x.debut||[]).join(' → ')],['Le truc satisfaisant',x.satisfaisant],['Thème',x.theme],['Pourquoi rejouer',x.revenir],['Inspiré de',x.inspire],['Pour plus tard',(x.exclu||[]).join(' · ')]])if(b){const d=node('p');d.append(node('strong',a+' : '),document.createTextNode(b));c.append(d)}
+  // Questions de Nexs : on touche les réponses, il refait le plan avec.
+  const qs=(Array.isArray(x.questions)?x.questions:[]).filter(q=>q?.q&&Array.isArray(q.choix)&&q.choix.length>1).slice(0,3),rep=new Map(),bq=node('div',undefined,'questions')
+  if(qs.length){bq.append(node('strong','Pour coller à ce que t’as en tête'));const ok=action('Refaire le plan avec mes réponses',()=>planifier('Mes réponses : '+[...rep].map(([q,r])=>q+' '+r).join(' / ')),'primary');ok.hidden=true;for(const q of qs){const l=node('div',undefined,'reps');for(const t of q.choix.slice(0,4).map(v=>String(v).slice(0,80))){const b=action(t,()=>{const deja=b.classList.contains('active');for(const o of l.children)o.classList.remove('active');if(deja)rep.delete(q.q);else{b.classList.add('active');rep.set(String(q.q).slice(0,160),t)}ok.hidden=!rep.size});l.append(b)}bq.append(p(q.q),l)}bq.append(ok)}
+  m.append(c,...(qs.length?[bq]:[]),action('Construire ce jeu',()=>construire(x),qs.length?'':'primary'),action('Changer un truc',()=>{plan=x;command('','plan');$('question').placeholder='Dis-moi ce que tu veux changer…'}),action('Garder l’idée',()=>garderIdee(x)),action('Nouvelle idée',()=>{plan=null;command('','plan')}))
+}
+// Carnet d'idées : des plans gardés pour plus tard, sur cet appareil.
+const lireIdees=()=>{try{const l=JSON.parse(localStorage.getItem('NEXS/idees/'+engine)||'[]');return Array.isArray(l)?l.filter(x=>x?.titre&&Array.isArray(x.boucle)):[]}catch{return []}}
+function ecrireIdees(l){try{localStorage.setItem('NEXS/idees/'+engine,JSON.stringify(l.slice(0,40)));return true}catch{return false}}
+function garderIdee(x){toast(ecrireIdees([x,...lireIdees().filter(y=>y.titre!==x.titre)])?'Idée gardée. Tu la retrouves dans « Mes idées ».':'Je n’ai pas pu la garder ici.')}
+function idees(){const l=lireIdees();modal('Mes idées',...(l.length?l.map(x=>{const d=node('div',undefined,'plan');d.append(node('strong',x.titre),p(x.pitch||''),action('Reprendre',()=>{closePop();view('chat');plan=x;const m=post(x.avis||'On reprend cette idée.',false,'NEXS / PLAN');cartePlan(m,x)},'primary'),action('Supprimer',async()=>{if(await oui('Supprimer « '+x.titre+' » ?','Supprimer')){ecrireIdees(lireIdees().filter(y=>y.titre!==x.titre));idees()}}));return d}):[p('Rien pour l’instant. Quand un plan te plaît mais que c’est pas le moment, touche « Garder l’idée ».')]))}
 // Bac à jeux : origine vide, sans accès à Nexs, aux comptes ni à Internet.
 const estMonde=c=>/\bconst\s+monde\s*=/.test(c)
 function bac(parent,recu,trois=false){
@@ -503,6 +520,9 @@ async function construire(x){
  })
 }
 $('send').onclick=ask
+const brouillon=()=>{try{const v=$('question').value;v?localStorage.setItem(key()+'/brouillon',v):localStorage.removeItem(key()+'/brouillon')}catch{}}
+$('question').addEventListener('input',brouillon);$('send').addEventListener('click',()=>setTimeout(brouillon,50));addEventListener('pagehide',brouillon)
+$('idees').onclick=idees
 $('question').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!busy)ask()}
 function bridge(){
  if(engine==='tel')return jouer(doc)
