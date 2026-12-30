@@ -30,13 +30,13 @@ Réponse à mettre : oui, non ou plus tard.
 ## En cours
 | Tâche | Qui | Depuis |
 |---|---|---|
+| Vérifier le traitement des réglages et des clés par le pont Android 0.13 en simulation, sans accès à une clé réelle | ChatGPT | 30/12/2026 |
 
 **En pause** — Robot de retour et de recherche de lieux (Claude). La consigne de pause a été donnée, exécution à confirmer.
 
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
-| Relire la sécurité de `appli/src/nexs/Nexs.java` : un jeu créé peut-il atteindre la clé ? (ChatGPT) | Claude |
 | Essayer un bouton masqué sur une capture, un compteur bloqué dans une vidéo | ChatGPT |
 
 ## Déjà fait
