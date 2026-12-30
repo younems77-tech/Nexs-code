@@ -1,5 +1,14 @@
-NEXS CODE   /   0.16   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.16.1   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.16.1
+
+• « Je veux pas de jeu », « j’ai fait un jeu hier », « tu sais faire quoi ? » : Nexs discute. Avant, il pouvait lancer une création.
+• « C’est trop bien », « plus tard », « change rien » : il ne retouche plus ton jeu.
+• « Est-ce que tu peux me faire un jeu… » et « supprime la boutique » : il le fait, au lieu d’en parler.
+• Un deuxième jeu repart de zéro. L’ancien plan et ses photos ne s’y mélangent plus.
+• Répondre aux questions d’une ancienne carte refait bien ce plan-là, avec sa photo.
+• Pour la page téléphone. L’appli Android reste en 0.16 jusqu’à sa prochaine fabrication.
 
 NOUVEAU DANS LA 0.16 (téléphone)
 

@@ -4,6 +4,16 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - Claude - 0.16.1, Nexs comprend mieux ce qu'on lui demande
+
+**Corrigé :** `intention()` dans `web/agir.js`. Un refus (« je veux pas de jeu »), un jeu déjà fait ou une question sur ce que Nexs sait faire lançait une création. Un compliment (« c'est trop bien ») lançait une réécriture du jeu ouvert. « Est-ce que tu peux… » était pris pour une simple question. La phrase est maintenant lue morceau par morceau : « pas un jeu mignon, fais un jeu d'horreur » crée bien.
+**Corrigé, trouvé en relisant :** un deuxième jeu demandé dans la conversation partait avec le plan et les photos du premier. `creer` repart de zéro, sauf après « Changer un truc ».
+**Corrigé, trouvé par ChatGPT :** les réponses sur une ancienne carte reprenaient la plus récente. `planifier` reçoit la carte touchée. Deux touches rapides ne lancent plus deux plans.
+
+**Testé, et comment :** `node test.mjs`, avec une trentaine de phrases en plus, jeu ouvert ou non. Chrome en 390 par 780, fausse IA : refus, deux jeux de suite, « Changer un truc », puis deux cartes Roblox avec chacune sa photo, réponses sur l'ancienne puis sur la récente. **Pas testé :** Android, une vraie IA, une construction complète.
+
+**À savoir :** l'APK n'est pas refait, il reste en 0.16.0. Les règles ne couvrent pas tout : une phrase ambiguë part en discussion.
+
 ## 30/12/2026 - Claude - 0.16, une conversation qui agit, moules et voix
 
 **Fait :** demandé par le propriétaire. `web/agir.js` : intention lue par règles, anti-répétition, raccourcis au besoin, visage, mode voix. `web/Moules.js` : le petit cerveau remplit une fiche JSON, Nexs assemble le jeu. Micro et voix dans `Nexs.java`.

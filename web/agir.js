@@ -4,19 +4,28 @@ function raccourcis(l=[]){$('raccourcis').replaceChildren(...l.filter(Boolean).s
 function envoyer(t){$('mode').value='chat';$('question').value=t;ask()}
 const jeuOuvert=()=>engine==='tel'&&doc&&!doc.demo&&/\bconst\s+(jeu|monde)\s*=/.test(doc.src)?doc:null
 let propose=''
-const R={faire:/\b(fai[st]?|faire|fabrique\w*|cree\w*|construi\w*|codes?|coder|developpe\w*|genere\w*|invente|j?veux?|veut|voudrais|voulais|aimerais?|envie)\b/,chose:/\b(jeux?|histoires?|enquetes?|villes?|mondes?|runner|visual novel)\b/,avis:/\b(idees?|propose\w*|conseils?|avis|penses?|recherche\w*)\b/,question:/^(comment|pourquoi|c est quoi|qu est|quel|quels|quelle|quelles|qui|combien|est ce|a quoi|ca veut)\b/,changer:/\b(change\w*|ajoute\w*|enleve\w*|retire\w*|remplace\w*|corrige\w*|repare\w*|modifie\w*|ameliore\w*|mets?|augmente\w*|baisse\w*|trop|plus|moins|bugs?|bugue|plante|marche pas|refais|renomme\w*)\b/,oui:/^(oui|ouais|ouai|yes|vas y|go|ok|okay|d accord|carrement|fais le|fait le|lance|c est bon|parfait|allez|chaud|grave)( (vas y|go|fais le|fait le|lance|oui|stp|la|ca|construis|cree))*$/}
+const R={faire:/\b(fai[st]?|faire|fabrique\w*|cree\w*|construi\w*|codes?|coder|developpe\w*|genere\w*|invente|j?veux?|veut|voudrais|voulais|aimerais?|envie)\b/,chose:/\b(jeux?|histoires?|enquetes?|villes?|mondes?|runner|visual novel)\b/,avis:/\b(idees?|propose\w*|conseils?|avis|penses?|recherche\w*)\b/,question:/^(comment|pourquoi|c est quoi|qu est|quel|quels|quelle|quelles|qui|combien|est ce|a quoi|ca veut)\b/,changer:/\b(change\w*|r?ajoute\w*|supprime\w*|vire|rends|rendre|mettre|diminue\w*|ralenti\w*|accelere\w*|enleve\w*|retire\w*|remplace\w*|corrige\w*|repare\w*|modifie\w*|ameliore\w*|mets?|augmente\w*|baisse\w*|trop|plus|moins|bugs?|bugue|plante|marche pas|refais|renomme\w*)\b/,oui:/^(oui|ouais|ouai|yes|vas y|go|ok|okay|d accord|carrement|fais le|fait le|lance|c est bon|parfait|allez|chaud|grave)( (vas y|go|fais le|fait le|lance|oui|stp|la|ca|construis|cree))*$/}
 // Règles simples plutôt que l'IA : c'est immédiat, et pareil avec tous les cerveaux.
+// Tournures qui contiennent un mot de changement sans rien demander : « trop bien », « plus tard », « change rien ».
+const CREUX=/\btrop (bien|cool|bon|content\w*|hate|fatigue\w*|creve\w*|marrant\w*|drole|beau|belle|style\w*|genial\w*)\b|\b(aime|adore|kiffe) trop\b|^(c est |t es )?trop forte?( merci)?$|\bc est (bien |beaucoup |deja )?(plus clair|mieux)\b|\bplus (tard|envie|besoin|rien|ou moins)\b|\b(au moins|en plus|non plus|moins envie|change\w* d avis)\b|\b(change\w*|touche|modifie\w*) (surtout )?(rien|pas)\b/g
+// Morceaux de phrase qui parlent d'un jeu sans en demander un : un refus, un jeu déjà fait, une question sur ce que Nexs sait faire.
+const CHOSE=R.chose.source.slice(2,-2)
+const SANSJEU=[RegExp('\\b(veux|voudrais|fai[st]|faire|faut|cree\\w*|construi\\w*|fabrique\\w*|genere\\w*|invente|envie|besoin) (surtout |vraiment |meme )?(pas|plus|jamais|aucun)\\b.{0,20}\\b'+CHOSE+'\\b'),RegExp('\\b(pas|plus|jamais) (envie|besoin)\\b|^(pas|plus) (de |d |un |une )'+CHOSE+'\\b|\\b(arrete|evite)\\b.{0,20}\\b'+CHOSE+'\\b'),/\b(j|tu|t|on|il|elle|ils|elles) (ai|as|a|ont) (deja |jamais |pas )?(fait|cree|construit|code|invente|genere|fabrique|developpe)\b|\bca (me |te )?fait\b/,RegExp('\\btu sais\\b|\\bquoi comme\\b|\\bfa(is|ire) quoi\\b|\\bc est quoi\\b|\\btu (fais|peux|pourrais)( me)?( faire| creer)? des '+CHOSE+'\\b')]
 function intention(q){
- const t=plat2(q),nu=t.replaceAll('?','').trim(),j=jeuOuvert(),ce=/\b(le|ce|mon|ton|notre|du|au) jeu\b/.test(t)
+ // « Est-ce que tu peux… » est une demande polie, pas une question.
+ const poli=t=>t.replace(/^((nexs|dis|stp|salut|yo|et|bon|alors) )*est ce que (?=(tu|on) (peux|peut|pourrais|pourrait)\b)/,'')
+ const t=poli(plat2(q)),nu=t.replaceAll('?','').trim(),j=jeuOuvert(),ce=/\b(le|ce|mon|ton|notre|du|au) jeu\b/.test(t)
  if(propose&&R.oui.test(nu))return 'oui'
- if(j&&R.changer.test(t)&&!R.question.test(t)&&(ce||!(R.faire.test(t)&&R.chose.test(t))))return 'change'
+ const reste=String(q).split(/[,.;:!\n]+|\s(?:mais|plutôt|plutot)\s/i).map(x=>poli(plat2(x))).filter(x=>x&&!SANSJEU.some(r=>r.test(x))).join(' '),veut=R.faire.test(reste)&&R.chose.test(reste)
+ if(j&&R.changer.test(nu.replace(CREUX,' '))&&!R.question.test(t)&&(ce||!veut))return 'change'
  if(R.question.test(t))return 'parle'
- if(/^(un|une|mon|le) (mini )?(jeu|histoire|enquete|ville|monde)\b/.test(t)&&t.split(' ').length>3)return 'cree'
+ if(/^(un|une) (mini |petite? |autre |nouveau |nouvelle )*(jeu|histoire|enquete|ville|monde)\b/.test(reste)&&reste.split(' ').length>3)return 'cree'
  if(/\b(j ai une idee|mon idee)\b/.test(t))return t.split(' ').length>8?'cree':'parle'
- if(R.faire.test(t)&&R.chose.test(t)&&!ce&&!R.avis.test(t.replace(/\b(tes|ta) (propres? )?recherches?\b/g,'')))return 'cree'
+ if(!j&&/^(tu peux |tu pourrais |peux tu )?(me )?(fai[st]|faire|cree|creer|invente)( moi)? (un truc|quelque chose)\b/.test(reste))return 'cree'
+ if(veut&&!ce&&!R.avis.test(t.replace(/\b(tes|ta) (propres? )?recherches?\b/g,'')))return 'cree'
  return 'parle'
 }
-const VIDE=new Set('un une des le la les de du d l a au en et ou que qui moi me m te t tu je j ca ce se s stp svp plait vraiment bien truc nouveau petit super bon cool jeu jeux nexs pour avec dans sur est peux pourrais mobile telephone wsh wesh yo salut'.split(' '))
+const VIDE=new Set('un une des le la les de du d l a au en et ou que qui moi me m te t tu je j ca ce se s stp svp plait vraiment bien truc nouveau autre petit super bon cool jeu jeux nexs pour avec dans sur est peux pourrais mobile telephone wsh wesh yo salut'.split(' '))
 const matiere=q=>plat2(q).split(' ').filter(m=>m&&m!=='?'&&!VIDE.has(m)&&!R.faire.test(m))
 // Marques cachées que le cerveau pose en fin de réponse.
 const sansMarques=t=>String(t).replace(/\n?\s*\[?\b(SUITE|CREER)\s*:[\s\S]*$/,'').replace(/\[\s*$/,'').trim()
@@ -40,11 +49,12 @@ async function discuter(q,mis,vus){
  visage.etat='repos';if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}
 }
 // Créer : une question seulement s'il n'y a rien à se mettre sous la dent.
-async function creer(q,dit=q,mis=[]){
+// Un jeu demandé repart de zéro : l'ancien plan et ses photos ne le suivent que si on a touché « Changer un truc ».
+async function creer(q,dit=q,mis=[],base=null){
  if(!versTel()||busy)return;propose='';raccourcis();view('chat')
  if(!matiere(q).length&&!mis.length){moi(dit,mis);const t='Je m’y mets direct. Juste, tu veux quoi ?';post(t);vocal.dit(t,true);raccourcis([['Une ville en 3D',()=>creer(auHasard('monde'),'Une ville en 3D')],['Une histoire',()=>creer(auHasard('histoire'),'Une histoire')],['Un jeu rapide',()=>creer(auHasard('action'),'Un jeu rapide')],['Surprends-moi',()=>creer(auHasard(),'Surprends-moi')]]);return}
  if(petit()){moi(dit,mis);return fabriquer(q,NM.genre(q))}
- $('question').value='';if(mis.length)joints=mis;const x=await planifier(q,dit);if(x){vocal.dit('Je le construis.',true);await construire(x);finJeu()}
+ $('question').value='';if(mis.length)joints=mis;const x=await planifier(q,dit,base);if(x){vocal.dit('Je le construis.',true);await construire(x);finJeu()}
 }
 function auHasard(g){const l=IDEES.filter(x=>!g||x.genre===g),x=l[Math.floor(Math.random()*l.length)];return x.titre+'. '+x.pitch+(x.genre==='monde'?' En ville, en voiture.':x.genre==='histoire'?' Une histoire à choix.':'')}
 function finJeu(){const f=jeuOuvert();if(!f)return;const a=!estMonde(f.src)&&!/histoire:\s*\{/.test(f.src);raccourcis([...(a?[['Plus dur','Rends-le plus dur'],['Plus facile','Rends-le plus facile']]:[['Refais les dialogues','Change les dialogues, plus naturels']])]);vocal.dit('C’est prêt. Tu peux jouer.',true)}

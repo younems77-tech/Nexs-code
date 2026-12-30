@@ -1330,7 +1330,7 @@ async function ask(){
  if(joints.reduce((n,x)=>n+x.blobs.length,0)>imagesMax)return toast('Ce cerveau accepte '+imagesMax+' image'+(imagesMax>1?'s':'')+' par message, une vidéo compte pour deux. Retire une pièce.')
  if(busy)return
  const f=doc,src=f.src,mode=$('mode').value
- if(nuage&&engine==='tel'){$('mode').value='chat';$('question').placeholder='Parle à Nexs…';const i=mode==='edit'&&jeuOuvert()?'change':mode==='plan'?'cree':intention(q),mis=prendre();$('question').value='';raccourcis();if(i==='oui')return creer(propose,q);if(i==='cree')return creer(q,q,mis);if(i==='change')return changer(q,mis);return discuter(q,mis,mis.length||mis.perdu?mis:recents())}
+ if(nuage&&engine==='tel'){$('mode').value='chat';$('question').placeholder='Parle à Nexs…';const i=mode==='edit'&&jeuOuvert()?'change':mode==='plan'?'cree':intention(q),mis=prendre();$('question').value='';raccourcis();if(i==='oui')return creer(propose,q);if(i==='cree')return creer(q,q,mis,mode==='plan'?plan:null);if(i==='change')return changer(q,mis);return discuter(q,mis,mis.length||mis.perdu?mis:recents())}
  if(mode==='plan')return planifier(q)
  if(mode==='edit'&&/\.(txt|json|uproject|uplugin)$/i.test(f.name))return toast('Ce fichier est une référence, je ne le modifie pas. Ouvre un fichier de code.')
  const history=hist(),pair=f.name.replace(/\.(cpp|h|hpp)$/i,'')
@@ -1348,12 +1348,15 @@ async function ask(){
 }
 // Chaque plan garde ses propres photos : celles d'une autre idée ne le suivent pas.
 const photosPlan=new WeakMap()
-async function planifier(q,dit){
+// « base » est la carte dont on part, même si une autre est plus récente.
+async function planifier(q,dit,base=plan){
+ if(busy)return toast('Je termine ce que je fais, puis tu me redis.')
+ if($('joindre').disabled)return toast('Je prépare ta photo ou ta vidéo. Renvoie dans une seconde.')
  let fait=null
- const history=hist(),mis=prendre(),avant=recents(),garde=mis.length?mis:plan?photosPlan.get(plan)||[]:mis.perdu?mis:avant,vus=mis.length||mis.perdu?mis:avant.perdu?avant:garde;$('question').value='';view('chat');moi(dit||q,mis);const wait=post('Je réfléchis à ton idée…')
+ const history=hist(),mis=prendre(),avant=recents(),garde=mis.length?mis:base?photosPlan.get(base)||[]:mis.perdu?mis:avant,vus=mis.length||mis.perdu?mis:avant.perdu&&base===plan?avant:garde;$('question').value='';view('chat');moi(dit||q,mis);const wait=post('Je réfléchis à ton idée…')
  const ok=await occupe(wait,async signal=>{
   const web=await recherche(q,history,wait,signal)
-  const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan,history,...envoiJ(vus,mis.perdu)},signal),x=C.lireJSON(r.text)
+  const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan:base,history,...envoiJ(vus,mis.perdu)},signal),x=C.lireJSON(r.text)
   if(!x.titre||!Array.isArray(x.boucle))throw Error('Plan incomplet. Réessaie.')
   plan=x;photosPlan.set(x,[...garde]);wait.remove();const m=post(x.avis||'Voilà mon plan.',false,'NEXS / PLAN');if(dit)carteSimple(m,x);else cartePlan(m,x);fait=x;signe(m);sourcesWeb(m,web);setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
  })
@@ -1369,7 +1372,7 @@ function cartePlan(m,x){
   for(const [a,b] of [['Gagner ou perdre',x.fin],['Genre',x.genre?({histoire:'Histoire à choix',monde:'Ville en 3D'}[x.genre]||'Action')+', style '+(x.style==='ambiance'?'sombre et réaliste':'mignon'):''],['Personnages',x.personnages],['Fins',(x.fins||[]).length?x.fins.length+' fins différentes':''],['Niveaux',engine==='tel'?(x.niveaux||[]).join(' · '):''],['Boutique',engine==='tel'?(x.boutique||[]).join(' · '):''],[engine==='tel'?'Ta première minute':'Tes 10 premières minutes',(x.debut||[]).join(' → ')],['Le truc satisfaisant',x.satisfaisant],['Thème',x.theme],['Pourquoi rejouer',x.revenir],['Inspiré de',x.inspire],['Pour plus tard',(x.exclu||[]).join(' · ')]])if(b){const d=node('p');d.append(node('strong',a+' : '),document.createTextNode(b));c.append(d)}
   // Questions de Nexs : on touche les réponses, il refait le plan avec.
   const qs=(Array.isArray(x.questions)?x.questions:[]).filter(q=>q?.q&&Array.isArray(q.choix)&&q.choix.length>1).slice(0,3),rep=new Map(),bq=node('div',undefined,'questions')
-  if(qs.length){bq.append(node('strong','Pour coller à ce que t’as en tête'));const ok=action('Refaire le plan avec mes réponses',()=>planifier('Mes réponses : '+[...rep].map(([q,r])=>q+' '+r).join(' / ')),'primary');ok.hidden=true;for(const q of qs){const l=node('div',undefined,'reps');for(const t of q.choix.slice(0,4).map(v=>String(v).slice(0,80))){const b=action(t,()=>{const deja=b.classList.contains('active');for(const o of l.children)o.classList.remove('active');if(deja)rep.delete(q.q);else{b.classList.add('active');rep.set(String(q.q).slice(0,160),t)}ok.hidden=!rep.size});l.append(b)}bq.append(p(q.q),l)}bq.append(ok)}
+  if(qs.length){bq.append(node('strong','Pour coller à ce que t’as en tête'));const ok=action('Refaire le plan avec mes réponses',()=>planifier('Mes réponses : '+[...rep].map(([q,r])=>q+' '+r).join(' / '),undefined,x),'primary');ok.hidden=true;for(const q of qs){const l=node('div',undefined,'reps');for(const t of q.choix.slice(0,4).map(v=>String(v).slice(0,80))){const b=action(t,()=>{const deja=b.classList.contains('active');for(const o of l.children)o.classList.remove('active');if(deja)rep.delete(q.q);else{b.classList.add('active');rep.set(String(q.q).slice(0,160),t)}ok.hidden=!rep.size});l.append(b)}bq.append(p(q.q),l)}bq.append(ok)}
   m.append(c,...(qs.length?[bq]:[]),action('Construire ce jeu',()=>construire(x),qs.length?'':'primary'),action('Changer un truc',()=>{plan=x;command('','plan');$('question').placeholder='Dis-moi ce que tu veux changer…'}),action('Garder l’idée',()=>garderIdee(x)),action('Nouvelle idée',()=>{plan=null;command('','plan')}))
 }
 // Carnet d'idées : des plans gardés pour plus tard, sur cet appareil.
@@ -1779,19 +1782,28 @@ function raccourcis(l=[]){$('raccourcis').replaceChildren(...l.filter(Boolean).s
 function envoyer(t){$('mode').value='chat';$('question').value=t;ask()}
 const jeuOuvert=()=>engine==='tel'&&doc&&!doc.demo&&/\bconst\s+(jeu|monde)\s*=/.test(doc.src)?doc:null
 let propose=''
-const R={faire:/\b(fai[st]?|faire|fabrique\w*|cree\w*|construi\w*|codes?|coder|developpe\w*|genere\w*|invente|j?veux?|veut|voudrais|voulais|aimerais?|envie)\b/,chose:/\b(jeux?|histoires?|enquetes?|villes?|mondes?|runner|visual novel)\b/,avis:/\b(idees?|propose\w*|conseils?|avis|penses?|recherche\w*)\b/,question:/^(comment|pourquoi|c est quoi|qu est|quel|quels|quelle|quelles|qui|combien|est ce|a quoi|ca veut)\b/,changer:/\b(change\w*|ajoute\w*|enleve\w*|retire\w*|remplace\w*|corrige\w*|repare\w*|modifie\w*|ameliore\w*|mets?|augmente\w*|baisse\w*|trop|plus|moins|bugs?|bugue|plante|marche pas|refais|renomme\w*)\b/,oui:/^(oui|ouais|ouai|yes|vas y|go|ok|okay|d accord|carrement|fais le|fait le|lance|c est bon|parfait|allez|chaud|grave)( (vas y|go|fais le|fait le|lance|oui|stp|la|ca|construis|cree))*$/}
+const R={faire:/\b(fai[st]?|faire|fabrique\w*|cree\w*|construi\w*|codes?|coder|developpe\w*|genere\w*|invente|j?veux?|veut|voudrais|voulais|aimerais?|envie)\b/,chose:/\b(jeux?|histoires?|enquetes?|villes?|mondes?|runner|visual novel)\b/,avis:/\b(idees?|propose\w*|conseils?|avis|penses?|recherche\w*)\b/,question:/^(comment|pourquoi|c est quoi|qu est|quel|quels|quelle|quelles|qui|combien|est ce|a quoi|ca veut)\b/,changer:/\b(change\w*|r?ajoute\w*|supprime\w*|vire|rends|rendre|mettre|diminue\w*|ralenti\w*|accelere\w*|enleve\w*|retire\w*|remplace\w*|corrige\w*|repare\w*|modifie\w*|ameliore\w*|mets?|augmente\w*|baisse\w*|trop|plus|moins|bugs?|bugue|plante|marche pas|refais|renomme\w*)\b/,oui:/^(oui|ouais|ouai|yes|vas y|go|ok|okay|d accord|carrement|fais le|fait le|lance|c est bon|parfait|allez|chaud|grave)( (vas y|go|fais le|fait le|lance|oui|stp|la|ca|construis|cree))*$/}
 // Règles simples plutôt que l'IA : c'est immédiat, et pareil avec tous les cerveaux.
+// Tournures qui contiennent un mot de changement sans rien demander : « trop bien », « plus tard », « change rien ».
+const CREUX=/\btrop (bien|cool|bon|content\w*|hate|fatigue\w*|creve\w*|marrant\w*|drole|beau|belle|style\w*|genial\w*)\b|\b(aime|adore|kiffe) trop\b|^(c est |t es )?trop forte?( merci)?$|\bc est (bien |beaucoup |deja )?(plus clair|mieux)\b|\bplus (tard|envie|besoin|rien|ou moins)\b|\b(au moins|en plus|non plus|moins envie|change\w* d avis)\b|\b(change\w*|touche|modifie\w*) (surtout )?(rien|pas)\b/g
+// Morceaux de phrase qui parlent d'un jeu sans en demander un : un refus, un jeu déjà fait, une question sur ce que Nexs sait faire.
+const CHOSE=R.chose.source.slice(2,-2)
+const SANSJEU=[RegExp('\\b(veux|voudrais|fai[st]|faire|faut|cree\\w*|construi\\w*|fabrique\\w*|genere\\w*|invente|envie|besoin) (surtout |vraiment |meme )?(pas|plus|jamais|aucun)\\b.{0,20}\\b'+CHOSE+'\\b'),RegExp('\\b(pas|plus|jamais) (envie|besoin)\\b|^(pas|plus) (de |d |un |une )'+CHOSE+'\\b|\\b(arrete|evite)\\b.{0,20}\\b'+CHOSE+'\\b'),/\b(j|tu|t|on|il|elle|ils|elles) (ai|as|a|ont) (deja |jamais |pas )?(fait|cree|construit|code|invente|genere|fabrique|developpe)\b|\bca (me |te )?fait\b/,RegExp('\\btu sais\\b|\\bquoi comme\\b|\\bfa(is|ire) quoi\\b|\\bc est quoi\\b|\\btu (fais|peux|pourrais)( me)?( faire| creer)? des '+CHOSE+'\\b')]
 function intention(q){
- const t=plat2(q),nu=t.replaceAll('?','').trim(),j=jeuOuvert(),ce=/\b(le|ce|mon|ton|notre|du|au) jeu\b/.test(t)
+ // « Est-ce que tu peux… » est une demande polie, pas une question.
+ const poli=t=>t.replace(/^((nexs|dis|stp|salut|yo|et|bon|alors) )*est ce que (?=(tu|on) (peux|peut|pourrais|pourrait)\b)/,'')
+ const t=poli(plat2(q)),nu=t.replaceAll('?','').trim(),j=jeuOuvert(),ce=/\b(le|ce|mon|ton|notre|du|au) jeu\b/.test(t)
  if(propose&&R.oui.test(nu))return 'oui'
- if(j&&R.changer.test(t)&&!R.question.test(t)&&(ce||!(R.faire.test(t)&&R.chose.test(t))))return 'change'
+ const reste=String(q).split(/[,.;:!\n]+|\s(?:mais|plutôt|plutot)\s/i).map(x=>poli(plat2(x))).filter(x=>x&&!SANSJEU.some(r=>r.test(x))).join(' '),veut=R.faire.test(reste)&&R.chose.test(reste)
+ if(j&&R.changer.test(nu.replace(CREUX,' '))&&!R.question.test(t)&&(ce||!veut))return 'change'
  if(R.question.test(t))return 'parle'
- if(/^(un|une|mon|le) (mini )?(jeu|histoire|enquete|ville|monde)\b/.test(t)&&t.split(' ').length>3)return 'cree'
+ if(/^(un|une) (mini |petite? |autre |nouveau |nouvelle )*(jeu|histoire|enquete|ville|monde)\b/.test(reste)&&reste.split(' ').length>3)return 'cree'
  if(/\b(j ai une idee|mon idee)\b/.test(t))return t.split(' ').length>8?'cree':'parle'
- if(R.faire.test(t)&&R.chose.test(t)&&!ce&&!R.avis.test(t.replace(/\b(tes|ta) (propres? )?recherches?\b/g,'')))return 'cree'
+ if(!j&&/^(tu peux |tu pourrais |peux tu )?(me )?(fai[st]|faire|cree|creer|invente)( moi)? (un truc|quelque chose)\b/.test(reste))return 'cree'
+ if(veut&&!ce&&!R.avis.test(t.replace(/\b(tes|ta) (propres? )?recherches?\b/g,'')))return 'cree'
  return 'parle'
 }
-const VIDE=new Set('un une des le la les de du d l a au en et ou que qui moi me m te t tu je j ca ce se s stp svp plait vraiment bien truc nouveau petit super bon cool jeu jeux nexs pour avec dans sur est peux pourrais mobile telephone wsh wesh yo salut'.split(' '))
+const VIDE=new Set('un une des le la les de du d l a au en et ou que qui moi me m te t tu je j ca ce se s stp svp plait vraiment bien truc nouveau autre petit super bon cool jeu jeux nexs pour avec dans sur est peux pourrais mobile telephone wsh wesh yo salut'.split(' '))
 const matiere=q=>plat2(q).split(' ').filter(m=>m&&m!=='?'&&!VIDE.has(m)&&!R.faire.test(m))
 // Marques cachées que le cerveau pose en fin de réponse.
 const sansMarques=t=>String(t).replace(/\n?\s*\[?\b(SUITE|CREER)\s*:[\s\S]*$/,'').replace(/\[\s*$/,'').trim()
@@ -1815,11 +1827,12 @@ async function discuter(q,mis,vus){
  visage.etat='repos';if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}
 }
 // Créer : une question seulement s'il n'y a rien à se mettre sous la dent.
-async function creer(q,dit=q,mis=[]){
+// Un jeu demandé repart de zéro : l'ancien plan et ses photos ne le suivent que si on a touché « Changer un truc ».
+async function creer(q,dit=q,mis=[],base=null){
  if(!versTel()||busy)return;propose='';raccourcis();view('chat')
  if(!matiere(q).length&&!mis.length){moi(dit,mis);const t='Je m’y mets direct. Juste, tu veux quoi ?';post(t);vocal.dit(t,true);raccourcis([['Une ville en 3D',()=>creer(auHasard('monde'),'Une ville en 3D')],['Une histoire',()=>creer(auHasard('histoire'),'Une histoire')],['Un jeu rapide',()=>creer(auHasard('action'),'Un jeu rapide')],['Surprends-moi',()=>creer(auHasard(),'Surprends-moi')]]);return}
  if(petit()){moi(dit,mis);return fabriquer(q,NM.genre(q))}
- $('question').value='';if(mis.length)joints=mis;const x=await planifier(q,dit);if(x){vocal.dit('Je le construis.',true);await construire(x);finJeu()}
+ $('question').value='';if(mis.length)joints=mis;const x=await planifier(q,dit,base);if(x){vocal.dit('Je le construis.',true);await construire(x);finJeu()}
 }
 function auHasard(g){const l=IDEES.filter(x=>!g||x.genre===g),x=l[Math.floor(Math.random()*l.length)];return x.titre+'. '+x.pitch+(x.genre==='monde'?' En ville, en voiture.':x.genre==='histoire'?' Une histoire à choix.':'')}
 function finJeu(){const f=jeuOuvert();if(!f)return;const a=!estMonde(f.src)&&!/histoire:\s*\{/.test(f.src);raccourcis([...(a?[['Plus dur','Rends-le plus dur'],['Plus facile','Rends-le plus facile']]:[['Refais les dialogues','Change les dialogues, plus naturels']])]);vocal.dit('C’est prêt. Tu peux jouer.',true)}

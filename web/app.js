@@ -362,7 +362,7 @@ async function ask(){
  if(joints.reduce((n,x)=>n+x.blobs.length,0)>imagesMax)return toast('Ce cerveau accepte '+imagesMax+' image'+(imagesMax>1?'s':'')+' par message, une vidéo compte pour deux. Retire une pièce.')
  if(busy)return
  const f=doc,src=f.src,mode=$('mode').value
- if(nuage&&engine==='tel'){$('mode').value='chat';$('question').placeholder='Parle à Nexs…';const i=mode==='edit'&&jeuOuvert()?'change':mode==='plan'?'cree':intention(q),mis=prendre();$('question').value='';raccourcis();if(i==='oui')return creer(propose,q);if(i==='cree')return creer(q,q,mis);if(i==='change')return changer(q,mis);return discuter(q,mis,mis.length||mis.perdu?mis:recents())}
+ if(nuage&&engine==='tel'){$('mode').value='chat';$('question').placeholder='Parle à Nexs…';const i=mode==='edit'&&jeuOuvert()?'change':mode==='plan'?'cree':intention(q),mis=prendre();$('question').value='';raccourcis();if(i==='oui')return creer(propose,q);if(i==='cree')return creer(q,q,mis,mode==='plan'?plan:null);if(i==='change')return changer(q,mis);return discuter(q,mis,mis.length||mis.perdu?mis:recents())}
  if(mode==='plan')return planifier(q)
  if(mode==='edit'&&/\.(txt|json|uproject|uplugin)$/i.test(f.name))return toast('Ce fichier est une référence, je ne le modifie pas. Ouvre un fichier de code.')
  const history=hist(),pair=f.name.replace(/\.(cpp|h|hpp)$/i,'')
@@ -380,12 +380,15 @@ async function ask(){
 }
 // Chaque plan garde ses propres photos : celles d'une autre idée ne le suivent pas.
 const photosPlan=new WeakMap()
-async function planifier(q,dit){
+// « base » est la carte dont on part, même si une autre est plus récente.
+async function planifier(q,dit,base=plan){
+ if(busy)return toast('Je termine ce que je fais, puis tu me redis.')
+ if($('joindre').disabled)return toast('Je prépare ta photo ou ta vidéo. Renvoie dans une seconde.')
  let fait=null
- const history=hist(),mis=prendre(),avant=recents(),garde=mis.length?mis:plan?photosPlan.get(plan)||[]:mis.perdu?mis:avant,vus=mis.length||mis.perdu?mis:avant.perdu?avant:garde;$('question').value='';view('chat');moi(dit||q,mis);const wait=post('Je réfléchis à ton idée…')
+ const history=hist(),mis=prendre(),avant=recents(),garde=mis.length?mis:base?photosPlan.get(base)||[]:mis.perdu?mis:avant,vus=mis.length||mis.perdu?mis:avant.perdu&&base===plan?avant:garde;$('question').value='';view('chat');moi(dit||q,mis);const wait=post('Je réfléchis à ton idée…')
  const ok=await occupe(wait,async signal=>{
   const web=await recherche(q,history,wait,signal)
-  const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan,history,...envoiJ(vus,mis.perdu)},signal),x=C.lireJSON(r.text)
+  const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan:base,history,...envoiJ(vus,mis.perdu)},signal),x=C.lireJSON(r.text)
   if(!x.titre||!Array.isArray(x.boucle))throw Error('Plan incomplet. Réessaie.')
   plan=x;photosPlan.set(x,[...garde]);wait.remove();const m=post(x.avis||'Voilà mon plan.',false,'NEXS / PLAN');if(dit)carteSimple(m,x);else cartePlan(m,x);fait=x;signe(m);sourcesWeb(m,web);setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
  })
@@ -401,7 +404,7 @@ function cartePlan(m,x){
   for(const [a,b] of [['Gagner ou perdre',x.fin],['Genre',x.genre?({histoire:'Histoire à choix',monde:'Ville en 3D'}[x.genre]||'Action')+', style '+(x.style==='ambiance'?'sombre et réaliste':'mignon'):''],['Personnages',x.personnages],['Fins',(x.fins||[]).length?x.fins.length+' fins différentes':''],['Niveaux',engine==='tel'?(x.niveaux||[]).join(' · '):''],['Boutique',engine==='tel'?(x.boutique||[]).join(' · '):''],[engine==='tel'?'Ta première minute':'Tes 10 premières minutes',(x.debut||[]).join(' → ')],['Le truc satisfaisant',x.satisfaisant],['Thème',x.theme],['Pourquoi rejouer',x.revenir],['Inspiré de',x.inspire],['Pour plus tard',(x.exclu||[]).join(' · ')]])if(b){const d=node('p');d.append(node('strong',a+' : '),document.createTextNode(b));c.append(d)}
   // Questions de Nexs : on touche les réponses, il refait le plan avec.
   const qs=(Array.isArray(x.questions)?x.questions:[]).filter(q=>q?.q&&Array.isArray(q.choix)&&q.choix.length>1).slice(0,3),rep=new Map(),bq=node('div',undefined,'questions')
-  if(qs.length){bq.append(node('strong','Pour coller à ce que t’as en tête'));const ok=action('Refaire le plan avec mes réponses',()=>planifier('Mes réponses : '+[...rep].map(([q,r])=>q+' '+r).join(' / ')),'primary');ok.hidden=true;for(const q of qs){const l=node('div',undefined,'reps');for(const t of q.choix.slice(0,4).map(v=>String(v).slice(0,80))){const b=action(t,()=>{const deja=b.classList.contains('active');for(const o of l.children)o.classList.remove('active');if(deja)rep.delete(q.q);else{b.classList.add('active');rep.set(String(q.q).slice(0,160),t)}ok.hidden=!rep.size});l.append(b)}bq.append(p(q.q),l)}bq.append(ok)}
+  if(qs.length){bq.append(node('strong','Pour coller à ce que t’as en tête'));const ok=action('Refaire le plan avec mes réponses',()=>planifier('Mes réponses : '+[...rep].map(([q,r])=>q+' '+r).join(' / '),undefined,x),'primary');ok.hidden=true;for(const q of qs){const l=node('div',undefined,'reps');for(const t of q.choix.slice(0,4).map(v=>String(v).slice(0,80))){const b=action(t,()=>{const deja=b.classList.contains('active');for(const o of l.children)o.classList.remove('active');if(deja)rep.delete(q.q);else{b.classList.add('active');rep.set(String(q.q).slice(0,160),t)}ok.hidden=!rep.size});l.append(b)}bq.append(p(q.q),l)}bq.append(ok)}
   m.append(c,...(qs.length?[bq]:[]),action('Construire ce jeu',()=>construire(x),qs.length?'':'primary'),action('Changer un truc',()=>{plan=x;command('','plan');$('question').placeholder='Dis-moi ce que tu veux changer…'}),action('Garder l’idée',()=>garderIdee(x)),action('Nouvelle idée',()=>{plan=null;command('','plan')}))
 }
 // Carnet d'idées : des plans gardés pour plus tard, sur cet appareil.
