@@ -1,4 +1,4 @@
-import {moteur} from './moteur.mjs'
+import {moteur,moteur3d} from './moteur.mjs'
 import http from 'node:http'
 import {readFileSync} from 'node:fs'
 import {randomBytes} from 'node:crypto'
@@ -74,8 +74,12 @@ export function application(backend='http://127.0.0.1:11434',ouvrir=localStudio)
       if(req.url==='/')return send(200,shell.replace('@@TOKEN@@',nonce),'text/html')
       if(req.url==='/app.js')return send(200,read('web/app.js'),'text/javascript')
       if(req.url==='/savoir.js')return send(200,read('web/savoir.js'),'text/javascript')
-      if(req.url==='/kit.js')return send(200,'globalThis.NexsKitSource='+JSON.stringify(C.KIT)+';globalThis.NexsExempleTel='+JSON.stringify(read('exemple/Marche.jeu.js'))+';globalThis.NexsAntenne='+JSON.stringify(read('exemple/Antenne.jeu.js'))+';globalThis.NexsBac='+JSON.stringify(read('web/bac.html').replace('@@KIT@@',moteur)),'text/javascript')
+      if(req.url==='/kit.js')return send(200,'globalThis.NexsKitSource='+JSON.stringify(C.KIT)+';globalThis.NexsExempleTel='+JSON.stringify(read('exemple/Marche.jeu.js'))+';globalThis.NexsNuit='+JSON.stringify(read('exemple/Nuit.monde.js'))+';globalThis.NexsBac3D='+JSON.stringify(read('web/bac3d.html').replace('@@KIT@@',moteur3d))+';globalThis.NexsAntenne='+JSON.stringify(read('exemple/Antenne.jeu.js'))+';globalThis.NexsBac='+JSON.stringify(read('web/bac.html').replace('@@KIT@@',moteur)),'text/javascript')
       if(req.url==='/coeur.js')return send(200,read('web/coeur.js'),'text/javascript')
+      if(req.url==='/bac3d'){
+        res.setHeader('Content-Security-Policy',"sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; frame-ancestors 'self'")
+        return send(200,read('web/bac3d.html').replace('@@KIT@@',moteur3d).replace('@@SEUL@@',''),'text/html')
+      }
       if(req.url==='/bac'){
         // Le jeu tourne dans une origine vide : aucun accès à Nexs, à Studio ni à Internet.
         res.setHeader('Content-Security-Policy',"sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; frame-ancestors 'self'")

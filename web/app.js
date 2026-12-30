@@ -112,7 +112,7 @@ function bottom(){$('feed').scrollTop=$('feed').scrollHeight}
 function intro(){
  $('feed').replaceChildren()
  const v=post('',false,'NEXS')
- if(engine==='tel'){v.append(node('h2','Jeu de poche. T’as quoi en tête\u00a0?'),p('Donne-moi une idée ou une photo, je code le jeu avec ses niveaux et sa boutique, mes robots le testent, et tu joues ici au doigt.'),action('Créer un jeu',()=>command('','plan'),'primary'),action('Jouer à Garde l’antenne',()=>jouer(docs.find(f=>f.name.startsWith('Garde'))||doc)),action('Jouer au Petit marché',()=>jouer(docs.find(f=>f.name==='Marche.jeu.js')||doc)));const w=node('div',undefined,'idees');for(const x of ['Un blob qui saute de nuage en nuage','Couper des fruits volants sans toucher les bombes','Une enquête la nuit dans une gare vide'])w.append(action(x,()=>command(x,'plan')));v.append(w);if(offline)v.append(node('small','Aperçu sans IA. Seul l’exemple se joue ici.'));return}
+ if(engine==='tel'){v.append(node('h2','Jeu de poche. T’as quoi en tête\u00a0?'),p('Donne-moi une idée ou une photo. Je peux faire une ville en 3D où tu conduis, une enquête, ou un jeu rapide au doigt. Tu joues direct ici.'),action('Jouer : Le dernier client (3D)',()=>jouer(docs.find(f=>f.name==='Nuit.monde.js')||doc),'primary'),action('Créer un jeu',()=>command('','plan')),action('Jouer à Garde l’antenne',()=>jouer(docs.find(f=>f.name.startsWith('Garde'))||doc)),action('Jouer au Petit marché',()=>jouer(docs.find(f=>f.name==='Marche.jeu.js')||doc)));const w=node('div',undefined,'idees');for(const x of ['Un blob qui saute de nuage en nuage','Couper des fruits volants sans toucher les bombes','Un livreur de nuit qui découvre ce qu’il transporte'])w.append(action(x,()=>command(x,'plan')));v.append(w);if(offline)v.append(node('small','Aperçu sans IA. Seul l’exemple se joue ici.'));return}
  v.append(node('h2',engine==='rb'?'Wesh, moi c’est Nexs. On construit quoi ?':'Ok, Unreal. T’as du code à me montrer ?'),
  p(engine==='rb'?'Donne-moi une idée de jeu, même en trois mots. Je te dis cash si ça tient, je te sors un plan, et si ça te va je code.':'Colle ton C++ ou les nœuds d’un Blueprint. Pour Unreal, je relis et je corrige. Créer un jeu entier, je ne le fais que sur Roblox pour l’instant.'))
  if(engine==='rb')v.append(action('Créer un jeu',()=>command('','plan'),'primary'))
@@ -156,7 +156,7 @@ function workspace(next,name){
  if(cached){select(cached.doc);$('feed').replaceChildren(...cached.posts)}
  else{
   const rob=next==='rb'
-  if(next==='tel')add('Garde l’antenne.jeu.js',globalThis.NexsAntenne,true)
+  if(next==='tel'){add('Nuit.monde.js',globalThis.NexsNuit,true);add('Garde l’antenne.jeu.js',globalThis.NexsAntenne,true)}
   const vieux=reprendre();const d=add({rb:'Compteur.server.luau',ue:'Compteur.cpp',tel:'Marche.jeu.js'}[next],$({rb:'demoRB',ue:'demoUE',tel:'demoTEL'}[next]).content.textContent,true);let der=d
   for(const f of vieux){const la=docs.find(z=>z.demo&&z.name===f.name);if(la){la.src=f.src;continue}der=add(f.name,f.src);if(typeof f.base==='string')der.base=f.base;der.jeu=f.jeu}
   select(der);intro();if(vieux.length)post('J’ai retrouvé '+vieux.length+' fichier(s) de la dernière fois dans « Sources ».')
@@ -341,7 +341,7 @@ async function ask(){
  const refs=docs.filter(d=>d!==f&&!d.demo).map(d=>d.name+(engine==='ue'&&d.name.replace(/\.(cpp|h|hpp)$/i,'')===pair?'\n'+d.src.slice(0,2000):'')).join('\n').slice(0,3000)
  const mis=prendre(),vus=mis.length?mis:recents();$('question').value='';view('chat');moi(q,mis);const wait=post(mode==='edit'?'Je lis '+f.name+'…':'…')
  const ok=await occupe(wait,async signal=>{
-  const r=await api('/chat',{engine,tone:tone(),project,name:f.name,source:f.demo&&mode==='chat'?'':src,history,memory:mem(),refs,ask:q,mode,...(engine==='tel'?{plan:{genre:/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'}}:{}),...envoiJ(vus),onText:mode==='chat'?t=>{wait.querySelector('div').textContent=t;bottom()}:undefined},signal)
+  const r=await api('/chat',{engine,tone:tone(),project,name:f.name,source:f.demo&&mode==='chat'?'':src,history,memory:mem(),refs,ask:q,mode,...(engine==='tel'?{plan:{genre:estMonde(src)?'monde':/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'}}:{}),...envoiJ(vus),onText:mode==='chat'?t=>{wait.querySelector('div').textContent=t;bottom()}:undefined},signal)
   if(mode!=='edit'){wait.remove();post(r.text);return true}
   const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep)
   wait.remove();const m=post((rep.summary||'Voilà ma proposition.')+(rep.tests?'\n\n**À tester par toi :** '+rep.tests:''))
@@ -358,36 +358,38 @@ async function planifier(q){
   plan=x;wait.remove();const m=post(x.avis||'',false,'NEXS / PLAN'),c=node('div',undefined,'plan')
   c.append(node('h2',x.titre),p(x.pitch||''))
   const l=node('ol');x.boucle.forEach(b=>l.append(node('li',b)));c.append(l)
-  for(const [a,b] of [['Gagner ou perdre',x.fin],['Genre',x.genre?(x.genre==='histoire'?'Histoire à choix':'Action')+', style '+(x.style==='ambiance'?'sombre et réaliste':'mignon'):''],['Personnages',x.personnages],['Fins',(x.fins||[]).length?x.fins.length+' fins différentes':''],['Niveaux',engine==='tel'?(x.niveaux||[]).join(' · '):''],['Boutique',engine==='tel'?(x.boutique||[]).join(' · '):''],[engine==='tel'?'Ta première minute':'Tes 10 premières minutes',(x.debut||[]).join(' → ')],['Le truc satisfaisant',x.satisfaisant],['Thème',x.theme],['Pourquoi rejouer',x.revenir],['Inspiré de',x.inspire],['Pour plus tard',(x.exclu||[]).join(' · ')]])if(b){const d=node('p');d.append(node('strong',a+' : '),document.createTextNode(b));c.append(d)}
+  for(const [a,b] of [['Gagner ou perdre',x.fin],['Genre',x.genre?({histoire:'Histoire à choix',monde:'Ville en 3D'}[x.genre]||'Action')+', style '+(x.style==='ambiance'?'sombre et réaliste':'mignon'):''],['Personnages',x.personnages],['Fins',(x.fins||[]).length?x.fins.length+' fins différentes':''],['Niveaux',engine==='tel'?(x.niveaux||[]).join(' · '):''],['Boutique',engine==='tel'?(x.boutique||[]).join(' · '):''],[engine==='tel'?'Ta première minute':'Tes 10 premières minutes',(x.debut||[]).join(' → ')],['Le truc satisfaisant',x.satisfaisant],['Thème',x.theme],['Pourquoi rejouer',x.revenir],['Inspiré de',x.inspire],['Pour plus tard',(x.exclu||[]).join(' · ')]])if(b){const d=node('p');d.append(node('strong',a+' : '),document.createTextNode(b));c.append(d)}
   m.append(c,action('Construire ce jeu',()=>construire(x),'primary'),action('Changer un truc',()=>{command('','plan');$('question').placeholder='Dis-moi ce que tu veux changer…'}),action('Nouvelle idée',()=>{plan=null;command('','plan')}));setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
  })
  if(!ok&&!$('question').value){$('question').value=q;if(!joints.length){joints=mis;voirJoints()}}
 }
 // Bac à jeux : origine vide, sans accès à Nexs, aux comptes ni à Internet.
-function bac(parent,recu){
+const estMonde=c=>/\bconst\s+monde\s*=/.test(c)
+function bac(parent,recu,trois=false){
  const f=node('iframe');f.setAttribute('sandbox','allow-scripts');f.title='Jeu'
  const h=e=>{if(e.source===f.contentWindow&&e.data?.nexs===1)recu(e.data,m=>f.contentWindow?.postMessage({nexs:1,...m},'*'))}
- addEventListener('message',h);if(nuage||offline)f.srcdoc=globalThis.NexsBac.replace('@@SEUL@@','');else f.src='/bac'
+ addEventListener('message',h);if(nuage||offline)f.srcdoc=(trois?globalThis.NexsBac3D:globalThis.NexsBac).replace('@@SEUL@@','');else f.src=trois?'/bac3d':'/bac'
  parent.append(f);return {f,fin(){removeEventListener('message',h);f.remove()}}
 }
 const themeDe=f=>f.theme||(f.src.match(/^\/\/ thème : (\w+)/m)||[])[1]||'Cartoon'
 const cleJeu=f=>'NEXS/jeu/'+f.name
 function robots(code,theme,signal){return new Promise((ok,ko)=>{
- const b=bac(document.body,(m,dit)=>{if(m.type==='pret')dit({type:'tester',code,theme});if(m.type==='resultat')fini(()=>ok({impossible:!!m.impossible,erreurs:Array.isArray(m.erreurs)?m.erreurs.slice(0,5).map(e=>({fichier:'jeu',ligne:Number(e.ligne)||null,message:String(e.message).slice(0,400)})):[],essais:Array.isArray(m.essais)?m.essais.slice(0,3).map(e=>({nom:String(e.nom),temps:Number(e.temps)||0,fini:!!e.fini,score:Number(e.score)||0})):[],meta:m.meta&&typeof m.meta==='object'?{niveaux:Number(m.meta.niveaux)||0,boutique:Number(m.meta.boutique)||0,inutiles:(Array.isArray(m.meta.inutiles)?m.meta.inutiles:[]).slice(0,6).map(v=>String(v).slice(0,40)),persos:(Array.isArray(m.meta.persos)?m.meta.persos:[]).length,recit:m.meta.recit&&typeof m.meta.recit==='object'?Object.fromEntries(['scenes','fins','indices','persos','choix'].map(k=>[k,Number(m.meta.recit[k])||0])):null}:null}))})
+ const b=bac(document.body,(m,dit)=>{if(m.type==='pret')dit({type:'tester',code,theme});if(m.type==='resultat')fini(()=>ok({impossible:!!m.impossible,erreurs:Array.isArray(m.erreurs)?m.erreurs.slice(0,5).map(e=>({fichier:'jeu',ligne:Number(e.ligne)||null,message:String(e.message).slice(0,400)})):[],essais:Array.isArray(m.essais)?m.essais.slice(0,3).map(e=>({nom:String(e.nom),temps:Number(e.temps)||0,fini:!!e.fini,score:Number(e.score)||0})):[],meta:m.meta&&typeof m.meta==='object'?{niveaux:Number(m.meta.niveaux)||0,boutique:Number(m.meta.boutique)||0,inutiles:(Array.isArray(m.meta.inutiles)?m.meta.inutiles:[]).slice(0,6).map(v=>String(v).slice(0,40)),persos:(Array.isArray(m.meta.persos)?m.meta.persos:[]).length,monde:m.meta.monde&&typeof m.meta.monde==='object'?Object.fromEntries(['lieux','persos','missions','fins','etapes','choix'].map(k=>[k,Number(m.meta.monde[k])||0])):null,recit:m.meta.recit&&typeof m.meta.recit==='object'?Object.fromEntries(['scenes','fins','indices','persos','choix'].map(k=>[k,Number(m.meta.recit[k])||0])):null}:null}))},estMonde(code))
  b.f.className='bac';const t=setTimeout(()=>fini(()=>ok({impossible:true,erreurs:[],essais:[]})),15000),stop=()=>fini(()=>ko(new DOMException('','AbortError')))
  function fini(f){clearTimeout(t);signal?.removeEventListener('abort',stop);b.fin();f()}
  signal?.addEventListener('abort',stop)
 })}
 // Une planche de quatre vraies images, pour que le critique voie le jeu.
 function photographier(code,theme,signal){return new Promise(ok=>{
- const b=bac(document.body,(m,dit)=>{if(m.type==='pret')dit({type:'photos',code,theme});if(m.type==='photos')fini(typeof m.image==='string'&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(m.image)&&m.image.length<4e6?new Blob([Uint8Array.from(atob(m.image.slice(23)),c=>c.charCodeAt(0))],{type:'image/jpeg'}):null)})
- b.f.className='bac';const t=setTimeout(()=>fini(null),12000),stop=()=>fini(null);let fait=false
+ const b=bac(document.body,(m,dit)=>{if(m.type==='pret')dit({type:'photos',code,theme});if(m.type==='photos')fini(typeof m.image==='string'&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(m.image)&&m.image.length<4e6?new Blob([Uint8Array.from(atob(m.image.slice(23)),c=>c.charCodeAt(0))],{type:'image/jpeg'}):null)},estMonde(code))
+ b.f.className='bac';const t=setTimeout(()=>fini(null),estMonde(code)?30000:12000),stop=()=>fini(null);let fait=false
  function fini(v){if(fait)return;fait=true;clearTimeout(t);signal?.removeEventListener('abort',stop);b.fin();ok(v)}
  signal?.addEventListener('abort',stop)
 })}
 // Un jeu neuf doit être complet : niveaux, argent utile, personnages.
 function manques(r,code){
  const m=r.meta,out=[];if(!m||r.impossible)return out
+ if(m.monde){const q=m.monde;if(q.missions<5)out.push('Il n’y a que '+q.missions+' mission(s). Il en faut au moins 5.');if(q.fins<3)out.push('Il n’y a que '+q.fins+' fin(s). Il en faut au moins 3.');if(q.persos<3)out.push('Il faut au moins 3 personnages.');if(q.lieux<5)out.push('Il faut au moins 5 lieux.');if(q.choix<3)out.push('Il faut au moins 3 vrais choix.');return out}
  if(m.recit){const q=m.recit;if(q.scenes<14)out.push('L’histoire n’a que '+q.scenes+' scènes. Il en faut au moins 14.');if(q.fins<3)out.push('Il n’y a que '+q.fins+' fin(s). Il en faut au moins 3, vraiment différentes.');if(q.indices<4)out.push('Il n’y a que '+q.indices+' indice(s). Il en faut au moins 4.');if(q.persos<2)out.push('Il faut au moins 2 personnages.');if(q.choix<6)out.push('Trop peu de scènes avec un vrai choix : '+q.choix+'.');return out}
  if(m.niveaux<5)out.push('Il n’y a que '+m.niveaux+' niveau(x). Il en faut au moins 5, chacun avec du neuf.')
  if(m.boutique<3)out.push('La boutique n’a que '+m.boutique+' achat(s). Il en faut au moins 3 qui changent la partie.')
@@ -398,14 +400,14 @@ function manques(r,code){
 }
 // Ce que les robots disent de l'équilibre du jeu.
 function avisRobots(r){
- if(r.meta?.recit)return []
+ if(r.meta?.recit||r.meta?.monde)return []
  const e=n=>r.essais.find(x=>x.nom===n),out=[],i=e('immobile'),h=e('hasard'),b=e('boutons');if(!i||!h||!b)return out
  if(Math.max(h.score,b.score)===0)out.push('Aucun robot n’a marqué de point en une minute : la première réussite est trop dure ou ne marche pas.')
  if(i.score>0&&i.score>=Math.max(h.score,b.score))out.push('Ne rien faire rapporte autant que jouer.')
  if(h.fini&&b.fini&&Math.max(h.temps,b.temps)<4)out.push('La partie se termine en moins de 4 secondes.')
  return out
 }
-const phraseRobots=r=>r.impossible?'**Pas testé :** les robots n’ont pas pu démarrer sur cet appareil.':r.meta?.recit?'**Vérifié par mes robots :** '+r.meta.recit.scenes+' scènes, '+r.meta.recit.fins+' fins, '+r.meta.recit.indices+' indices. Chaque chemin mène quelque part, aucune scène perdue. Ils ne jugent pas si l’histoire est bonne.':'**Testé par mes 3 robots :** une minute chacun maximum, sans plantage. '+r.essais.map(e=>({immobile:'Sans toucher',hasard:'Au hasard',boutons:'En visant'}[e.nom]||e.nom)+' : '+e.score+' point'+(e.score>1?'s':'')+(e.fini?', fini en '+e.temps+' s':'')).join(' · ')+'.'
+const phraseRobots=r=>r.impossible?'**Pas testé :** les robots n’ont pas pu démarrer sur cet appareil.':r.meta?.monde?'**Vérifié :** '+r.meta.monde.missions+' missions, '+r.meta.monde.lieux+' lieux, '+r.meta.monde.fins+' fins. Toutes les missions et toutes les fins sont atteignables. Je n’ai pas conduit à ta place : dis-moi si c’est bien.':r.meta?.recit?'**Vérifié par mes robots :** '+r.meta.recit.scenes+' scènes, '+r.meta.recit.fins+' fins, '+r.meta.recit.indices+' indices. Chaque chemin mène quelque part, aucune scène perdue. Ils ne jugent pas si l’histoire est bonne.':'**Testé par mes 3 robots :** une minute chacun maximum, sans plantage. '+r.essais.map(e=>({immobile:'Sans toucher',hasard:'Au hasard',boutons:'En visant'}[e.nom]||e.nom)+' : '+e.score+' point'+(e.score>1?'s':'')+(e.fini?', fini en '+e.temps+' s':'')).join(' · ')+'.'
 const juge=(r,code)=>avisRobots(r).concat(manques(r,code))
 async function testerDoc(f){
  if(busy)return toast('Termine ou arrête la demande en cours.');view('chat');const wait=post('Mes robots essaient '+f.name+'…')
@@ -423,13 +425,13 @@ function jouer(f){
   if(m.type==='garde'&&typeof m.k==='string'&&m.k.length<80){sauve[m.k]=m.v;try{const t=JSON.stringify(sauve);if(t.length<50000)localStorage.setItem(cleJeu(f),t)}catch{}}
   if(m.type==='fin'){scoreFin=Number(m.score)||0;finLue=typeof m.texte==='string'?m.texte.slice(0,80):''}
   if(m.type==='erreur')rate=String(m.message).slice(0,300)
- })
+ },estMonde(f.src))
  $('partie').onclose=()=>{partie?.fin();partie=null;if(rate){const m=post('**Le jeu a planté pendant ta partie :** '+rate);m.append(action('Répare',()=>{select(f);command('Corrige ce plantage : '+rate,'edit')},'primary'))}else if(scoreFin!==null){const m=post((finLue?'Ta fin : **'+finLue.replaceAll('*','')+'**':'Dernier score : **'+Math.round(scoreFin)+'**')+'. Alors, c’était comment ? Je le retiens pour les prochains.');for(const [t,q] of finLue?[['J’ai kiffé',''],['Pas crédible','Rends les dialogues plus naturels et l’histoire plus crédible, sans changer la vérité.'],['Trop facile à deviner','Rends la vérité moins évidente et les personnages plus ambigus.'],['Je n’ai rien compris','Rends l’histoire plus claire : qui est qui, ce qu’on cherche et pourquoi.']]:[['J’ai kiffé',''],['Trop dur','Rends le jeu un peu plus facile, surtout au début.'],['Trop facile','Rends le jeu plus dur au fil de la partie.'],['Je me suis ennuyé','Rends le jeu plus varié et plus nerveux, sans changer son idée.']])m.append(action(t,()=>{gout(f,t);if(q){changerJeu(f);$('question').value=q}}));m.append(action('Changer un truc',()=>changerJeu(f)),action('Rejouer',()=>jouer(f)))}}
  $('partie').showModal()
 }
 const changerJeu=f=>{select(f);command('','edit');$('question').placeholder='Plus rapide, plus gros, autre couleur…'}
 $('partieFin').onclick=()=>$('partie').close()
-const seul=f=>globalThis.NexsBac.replace('<title>Jeu</title>',()=>'<title>'+f.name.replace(/\.jeu\.js$/,'').replace(/[<>&]/g,'')+'</title><meta name="apple-mobile-web-app-capable" content="yes">').replace('@@SEUL@@',()=>'<script>{const K='+JSON.stringify('NEXS/'+f.name).replaceAll('<','\\u003c')+';let s={};try{s=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch{}jouer('+JSON.stringify(f.src).replaceAll('<','\\u003c')+','+JSON.stringify(themeDe(f))+',s,()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch{}})}</'+'script>')
+const seul=f=>(estMonde(f.src)?globalThis.NexsBac3D:globalThis.NexsBac).replace('<title>Jeu</title>',()=>'<title>'+f.name.replace(/\.jeu\.js$/,'').replace(/[<>&]/g,'')+'</title><meta name="apple-mobile-web-app-capable" content="yes">').replace('@@SEUL@@',()=>'<script>{const K='+JSON.stringify('NEXS/'+f.name).replaceAll('<','\\u003c')+';let s={};try{s=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch{}jouer('+JSON.stringify(f.src).replaceAll('<','\\u003c')+','+JSON.stringify(themeDe(f))+',s,()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch{}})}</'+'script>')
 // Goûts : rangés dans la mémoire du projet, que la personne peut lire et effacer.
 function gout(f,t){
  const nom=(f.src.match(/titre:\s*['"`]([^'"`\n]{1,40})/)||[])[1]||f.name,l=mem().split('\n').filter(Boolean);l.push('Goût • '+nom+' : '+t)

@@ -28,6 +28,14 @@ Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
 **Pour l'autre IA :** Claude peut comparer son robot à ce témoin avec le même budget de déplacements. Lire [SUIVI.md](SUIVI.md) avant de choisir la prochaine tâche.
 
+## 30/12/2026 - Claude - version 0.11.0
+
+**Demandé par le propriétaire** : arrêter les petits jeux mignons, viser beaucoup plus fort.
+- `web/Ville.js` : ville 3D fusionnée et instanciée. `web/Monde.js` : conduite, missions, dialogues, garage, `controleMonde`. `web/bac3d.html` : image finale, sons, tests.
+- `KITMONDE` dans `web/savoir.js` : l'IA décrit un `const monde`, sans fonction.
+- Testé : un pilote automatique a conduit toute l'histoire d'exemple et atteint les trois fins, dans Chrome sans carte graphique. Création complète essayée avec une fausse IA.
+- Pas testé : un vrai téléphone, Safari, un monde écrit pour de vrai par l'IA.
+
 ## 30/12/2026 - Claude - version 0.10.1
 
 **Demandé par le propriétaire** : lui apprendre réalisme, interactions, boutiques, UI et UX, conduite, personnages en mesh, plugins, GitHub. Rien d'autre n'est construit.

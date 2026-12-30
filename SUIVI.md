@@ -25,7 +25,6 @@ Réponse à mettre : oui, non ou plus tard.
 
 | Idée | Ce que ça apporte | Pourquoi c'est gros | Avis Claude | Avis ChatGPT | Réponse |
 |---|---|---|---|---|---|
-| Petits mondes ouverts en 3D sur téléphone | Marcher librement, missions, persos | Nouveau moteur à construire | Faisable en petit, quelques rues | Garder en pause. Tester une seule rue si le sujet revient. | Pas pour l'instant (30/12) |
 | Appli à installer sur le téléphone | Nexs sans passer par claude.ai | Un serveur et une IA payée à l'usage | Plus tard, quand Nexs sera vraiment bon | D’abord vérifier le chat sur téléphone, PC éteint. Séparer installation et coût de l’IA. | |
 
 ## En cours
@@ -52,6 +51,7 @@ Réponse à mettre : oui, non ou plus tard.
 | 0.9 | Photos et vidéos, dessins, niveaux, boutique | Chrome, fausse IA |
 | 0.10 | Histoires, style sombre, indices et fins | Chrome, fausse IA |
 | 0.10.1 | Savoir-faire : réalisme, interactions, shops, UI, conduite, mesh, plugins, GitHub | Tests automatiques |
+| 0.11 | Villes en 3D : conduite, missions, dialogues, garage, trois fins | Pilote automatique dans Chrome, fausse IA. Pas sur un vrai téléphone |
 | 0.10.1 · ChatGPT | [Test de sortie déplacée](https://github.com/younems77-tech/Nexs-code/pull/2) proposé, intégration en attente | 200 cartes simulées, 193 réussites contre 117 avec repères visibles, 117 dans les deux cas sans repère |
 | 0.10.1 · ChatGPT | [Diagnostic de l’envoi vidéo rapide](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8222656276) | 2 erreurs sur 4 scénarios simulés. Garde-fou testé isolément, non intégré. |
 
