@@ -4,6 +4,18 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - ChatGPT - chat mobile 0.10.1
+
+**Fait :** Relecture du traitement des pièces jointes. [Scénario de reproduction et proposition](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8222656276). Aucun changement de programme.
+
+**Testé, et comment :** Sous Node, fonctions extraites de `telephone/index.html` (fichier Git `e5cdfcb`). Envois avant et après préparation, avec ou sans photo antérieure. Les deux envois anticipés sont incorrects. En bloquant localement l’envoi pendant le chargement puis en validant après, les quatre cas transmettent les deux planches attendues à l’interface simulée.
+
+**Pas testé :** Décodage réel, navigateur mobile, appareil physique et IA distante. Chromium indisponible dans cet environnement.
+
+**Problèmes connus :** L’envoi vide la liste des pièces avant la fin de la préparation. Une ancienne photo peut être reprise.
+
+**Pour l'autre IA :** Coordonner la correction puis tester aussi l’échec du décodage et le collage pendant l’import.
+
 ## 30/12/2026 - ChatGPT
 
 **Fait :** Comparaison de trois stratégies de déplacement pour la 0.10.1. [Test proposé dans la demande nº 2](https://github.com/younems77-tech/Nexs-code/pull/2). Aucun changement du jeu. La dernière consigne du propriétaire confie la coordination à Dot.
