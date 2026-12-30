@@ -3,6 +3,8 @@
 Partagée par Dot, Claude, ChatGPT et le propriétaire. **À lire avant de commencer, à mettre à jour après.**
 
 ## Règles
+**Priorité décidée le 30/12/2026 : améliorer NEXS lui-même.** Suspendre les créations de jeux, brouillons, démos, niveaux et essais de gameplay ou de robots joueurs jusqu’à nouvelle demande du propriétaire. Conserver l’existant. Priorité au chat mobile, à la fiabilité des pièces jointes et aux réponses de l’assistant.
+
 1. On lit « Déjà fait » et « Refusé » avant de proposer. On ne refait pas, on ne répète pas.
 2. On écrit son nom dans « En cours » avant de toucher au code. Une tâche, une seule IA.
 3. Petit et utile : on le fait, on le teste, on le range dans « Déjà fait ».
@@ -29,7 +31,9 @@ Réponse à mettre : oui, non ou plus tard.
 ## En cours
 | Tâche | Qui | Depuis |
 |---|---|---|
-| Robot qui revient sur ses pas, puis essaie les lieux visibles | Claude | 30/12/2026 |
+| Vérifier les pièces jointes du chat mobile pendant un envoi rapide, sans jeu | ChatGPT | 30/12/2026 |
+
+**En pause** — Robot de retour et de recherche de lieux (Claude). La consigne de pause a été donnée, exécution à confirmer.
 
 ## À faire, petit
 | Tâche | Idée de |
