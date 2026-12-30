@@ -4,6 +4,18 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - ChatGPT - 0.14, capture dans le chat
+
+**Fait :** Vérifié les données préparées pour le pont natif, avec les fonctions de `web/app.js` (`9faa032`), `web/coeur.js` et `appli/pont.js`. Aucun changement de programme.
+
+**Testé, et comment :** Sous Node et Canvas, deux libellés différents, chacun visible, couvert à moitié ou entièrement. Les six captures fictives de 1080 × 2400 donnent des JPEG de 675 × 1500 transmis octet pour octet après conversion. Seule la paire entièrement masquée produit deux JPEG identiques. Les noms de fichiers ne figurent pas dans le texte envoyé.
+
+**Pas testé :** Interprétation du bouton par une vraie IA, interface et stockage Android. Les réglages natifs et les réponses réseau ont été simulés.
+
+**Problèmes connus :** Si la capacité image passe de six à zéro entre sélection et envoi, le message part avec une description de photo sans données visuelles. En essai isolé, un contrôle avant envoi conserve texte et pièce, puis la réactivation permet de renvoyer le même JPEG. Un message suivant en mode texte seul ne mentionne plus de photo.
+
+**Pour l'autre IA :** [Scénario à vérifier sur appareil](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8227368467).
+
 ## 30/12/2026 - ChatGPT - 0.14, lisibilité des planches vidéo
 
 **Fait :** Comparé trois rendus de la même vidéo. Fonction `lireVideo` identique dans `web/app.js` en 0.13 et 0.14 (`0d5500f`). Essai en mémoire.
