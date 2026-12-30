@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="token" content="@@TOKEN@@"><title>NEXS Code • Atelier</title><link rel="stylesheet" href="/app.css"></head>
+<body>
+<header><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#bef489"/><path d="M7 23V9h3l12 14h3V9M13 23v-5m6-4V9" stroke="#101c16" stroke-width="3.3"/></svg>NEXS <i>Code</i></div><div class="engines"><button id="rb">Roblox</button><button id="tel">Téléphone</button><button id="ue">Unreal</button></div><button id="config"><span id="led"></span><span id="state">Réglages</span> ⚙</button></header>
+<main>
+<aside>
+<div class="cap">Espace local</div>
+<button id="project" title="Changer de projet"><span id="projectName"></span>⌄</button>
+<div class="nav"><button id="open">＋ Fichiers</button><button id="folder">Dossier</button></div>
+<button id="bridge"></button>
+<input id="picker" type="file" multiple hidden><input id="directory" type="file" webkitdirectory multiple hidden>
+<div class="bar"><span class="cap">Sources</span><button id="create">Nouveau</button></div>
+<input id="filter" type="search" placeholder="Filtrer par nom" aria-label="Filtrer les fichiers">
+<div id="files"></div><button id="persona">Personnalité et voix</button><button id="memo">Mémoire du projet</button></aside>
+<div class="right">
+<div class="mobile"><button id="showFiles">Sources</button><button id="showAssist">Nexs</button><button id="showEditor">Code</button></div>
+<div class="panes">
+<section id="editor"><div class="bar"><span id="fileName"></span><button id="paste">Coller</button></div>
+<div id="codeframe"><pre id="lines"></pre><textarea id="code" aria-label="Code source" spellcheck="false" wrap="off"></textarea></div>
+<div class="bar tools"><span id="count"></span><button id="undo">Annuler</button><button id="download">Exporter</button></div></section>
+<section id="ai"><div class="bar"><strong>Nexs</strong><button id="clear">Effacer le fil</button></div>
+<div id="feed" aria-live="polite"></div>
+<div class="commands"><button id="jeu">Créer un jeu</button><button id="scan">Diagnostic</button><button id="correct">Corriger</button><button id="tests">Tests</button><button id="weekly">Plan 4 sem.</button></div>
+<div class="composer"><div id="joints"></div><input id="medias" type="file" accept="image/*,video/*" multiple hidden><textarea id="question" placeholder="Que veux-tu construire ?" maxlength="1600" rows="3" aria-label="Ta demande"></textarea><div class="bar"><button id="joindre" aria-label="Ajouter une photo ou une vidéo">＋ Photo / vidéo</button><select id="mode" aria-label="Mode"><option value="chat">Discuter</option><option value="edit">Corriger ce fichier</option><option value="plan">Créer un jeu</option></select><button class="primary" id="send">Envoyer ↑</button></div></div>
+<div class="foot" id="foot"></div></section></div></div></main>
+<dialog id="pop"><div class="bar"><strong id="topic"></strong><button id="dismiss" aria-label="Fermer">✕</button></div><div id="body"></div></dialog>
+<dialog id="partie"><div class="bar"><strong id="partieNom"></strong><button id="partieFin">Fermer ✕</button></div><div id="ecran"></div></dialog><dialog id="oui"><p id="ouiq"></p><div class="bar"><button id="ouino">Annuler</button><button id="ouiok" class="primary"></button></div></dialog><div id="toast" role="status" hidden></div>
+<template id="demoRB">@@EXAMPLE@@</template><template id="demoTEL">@@TEL@@</template><template id="demoUE">@@CPP@@</template>
+<script src="/savoir.js"></script><script src="/kit.js"></script><script src="/coeur.js"></script><script src="/app.js"></script></body></html>

@@ -1,0 +1,166 @@
+import {application} from './nexs.mjs'
+import {connect} from './studio.mjs'
+import {strict as assert} from 'node:assert'
+import {PassThrough} from 'node:stream'
+import {EventEmitter} from 'node:events'
+import http from 'node:http'
+const fake=new EventEmitter()
+fake.stdin=new PassThrough()
+fake.stdout=new PassThrough()
+fake.kill=()=>{}
+fake.stdin.on('data',chunk=>{
+ const req=JSON.parse(String(chunk))
+ if(!req.id)return
+ let result=req.method==='tools/list'?{tools:['script_read','execute_luau','multi_edit','list_roblox_studios'].map(name=>({name,inputSchema:{properties:{studio_id:{type:'string'}}}}))}:req.method==='initialize'?{protocolVersion:'2025-06-18'}:{content:[{type:'text',text:'return 42'}]}
+ fake.stdout.write(JSON.stringify({jsonrpc:'2.0',id:req.id,result})+'\n')
+})
+const bridge=connect(fake)
+assert.deepEqual(Object.keys(await bridge.init()),['script_read','list_roblox_studios'])
+assert.equal(await bridge.call('script_read',{studio_id:'id'}),'return 42')
+await assert.rejects(bridge.call('multi_edit',{}));await assert.rejects(bridge.call('execute_luau',{}))
+bridge.close()
+const listen=s=>new Promise(ok=>s.listen(0,'127.0.0.1',()=>ok('http://127.0.0.1:'+s.address().port)))
+let last
+const backend=http.createServer(async(req,res)=>{
+ let raw='';for await(const part of req)raw+=part
+ const answer=req.url==='/api/tags'?{models:[{name:'qwen2.5-coder:7b'}]}:{message:{content:JSON.stringify({summary:'test',tests:'lance',edits:[{find:'print(1)',replace:'print(2)'}]})}}
+ if(raw)last=JSON.parse(raw)
+ res.end(JSON.stringify(answer))
+})
+const url=await listen(backend),app=application(url),start=await listen(app)
+try{
+const html=await(await fetch(start)).text()
+assert(!html.includes('@@'))
+const token=html.match(/name="token" content="(.+?)"/)[1]
+const post=(obj,origin=start)=>fetch(start+'/chat',{method:'POST',headers:{origin,'Content-Type':'application/json','X-Nexs':token},body:JSON.stringify(obj)})
+assert.equal((await post({},'https://example.org')).status,403)
+for(const engine of ['rb','ue']){
+ let ans=await(await post({engine,mode:'edit',source:'print(1)',ask:'test'})).json()
+ assert.equal(globalThis.NexsCoeur.appliquer('print(1)',globalThis.NexsCoeur.lireJSON(ans.text)),'print(2)')
+ assert(last.messages[0].content.includes('Tu es Nexs')&&last.messages[0].content.includes('pas testé'))
+ assert.equal(last.keep_alive,0);assert.equal(last.model,'qwen2.5-coder:7b')
+ assert(last.messages[0].content.includes(engine==='rb'?'Roblox':'Unreal'))
+}
+assert.equal((await post({source:'x'.repeat(30001)})).status,400)
+// La fenetre du modele doit toujours contenir la demande et la reponse
+await post({engine:'rb',mode:'edit',source:'a = 1\n'.repeat(2600),ask:'test'})
+assert(last.options.num_ctx>=12288,'fenetre '+last.options.num_ctx)
+console.log('OK • MCP simulé, lecture seule, Ollama simulé, validation locale et modes moteurs.')
+}finally{app.close();backend.close()}
+
+const {readFileSync}=await import('node:fs')
+const js=readFileSync(new URL('web/app.js',import.meta.url),'utf8')
+const check=Function("return ("+js.split(String.fromCharCode(10)).find(l=>l.startsWith("function canApply"))+")")()
+const f={src:'initial'}
+assert(check(f,'initial',[f]))
+f.src='modifié'
+assert(!check(f,'initial',[f]))
+assert(!check(f,'modifié',[]))
+console.log('OK • protection contre les propositions périmées.')
+
+const C=globalThis.NexsCoeur,F=(s,e)=>()=>C.appliquer(s,{edits:e})
+assert.equal(C.appliquer('a\nb\nc',{edits:[{find:'c',replace:'C'},{find:'a',replace:'A'}]}),'A\nb\nC')
+assert.throws(F('a a',[{find:'a',replace:'b'}]),/plusieurs/);assert.throws(F('abc',[{find:'z',replace:'b'}]),/introuvable/)
+assert.throws(F('abcd',[{find:'abc',replace:'x'},{find:'bcd',replace:'y'}]),/chevauchent/);assert.throws(F('x',[]),/aucun/)
+assert.equal(C.appliquer('prix = 1',{edits:[{find:'prix = 1',replace:"prix = '$&'"}]}),"prix = '$&'")
+const bons=['for _, v in if d then d:GetChildren() else {} do print(v) end','local s = "a"; if s then print(s) end','if a then b() else local c = if d then 1 else if e then 2 else 3 end','local x = if a then 1 else 2\nif x then print(1) elseif y then print(2) else print(3) end','for i=1,3 do while a do task.wait() end end','repeat task.wait() until ok','local f = function(a: number): string return if a > 1 then "end" else `then {a}` end','--[[ if then ]] local t = {a = function() end, [1] = "do"}','return if a then if b then 1 else 2 else 3','if not (a and b) then return end\nlocal s = obj.end_ ~= nil','while true do task.wait(1) end','if a then x = 1 else if b then y = 2 end end','local v = if a then 1 elseif b then 2 else 3\nprint(v)']
+for(const b of bons)assert.deepEqual(C.verifier(b),[],b)
+for(const m of ['if a then print(1)','function f() print(1) end end','print((1)','while true do x += 1 end','wait(1)','-- TODO finir','require(1234567)'])assert(C.verifier(m).length,m)
+assert.equal(C.code('```luau\nprint(1)\n```'),'print(1)\n')
+assert(C.rbxmx('A & <B>',C.FICHIERS.map(f=>({id:f.id,code:'if a < b then ]]> end'}))).includes('A &amp; &lt;B&gt;'))
+console.log('OK • morceaux exacts, relecture Luau, fichier Studio.')
+
+import {chantier,longue,lecture,ecriture,retour} from './construction.mjs'
+const bons3=C.FICHIERS.map(f=>({id:f.id,code:'print("'+f.id+'")\n'}))
+{ let horloge=0,envois=[],place={identite:'0/Vide/1',place:'Vide',placeId:0,objets:3,nouveaux:['a'],remplaces:[],bloques:[]}
+  const t=chantier(async(id,code)=>{envois.push(code);return 'NEXS:'+JSON.stringify(code.includes('local FICHIERS')?{fait:3,sauvegarde:'x'}:place)},()=>horloge)
+  const id='12345678-abcd',ecrits=()=>envois.filter(c=>c.includes('local FICHIERS')).length
+  await assert.rejects(t.valider({jeton:'x'}),/Pas de confirmation/);await assert.rejects(t.valider({}),/Pas de confirmation/)
+  let a=await t.preparer({studio_id:id,titre:'T',fichiers:bons3});assert.equal(ecrits(),0)
+  assert.equal((await t.valider(a)).fait,3);assert.equal(ecrits(),1);await assert.rejects(t.valider(a),/Pas de confirmation/)
+  a=await t.preparer({studio_id:id,fichiers:bons3});horloge+=300001;await assert.rejects(t.valider(a),/trop ancienne/)
+  a=await t.preparer({studio_id:id,fichiers:bons3});place={...place,identite:'0/Vide/2'};await assert.rejects(t.valider(a),/plus le même projet/)
+  place={...place,bloques:['ReplicatedStorage.Config']};assert.equal((await t.preparer({studio_id:id,fichiers:bons3})).jeton,null)
+  await assert.rejects(t.preparer({studio_id:id,fichiers:[{id:'config',code:'require(123456789)'},...bons3.slice(1)]}),/extérieur/)
+  await assert.rejects(t.preparer({studio_id:'"]] evil',fichiers:bons3}),/fenêtre/);await assert.rejects(t.annuler({studio_id:id}),/Confirmation/);assert.equal(ecrits(),1)
+}
+for(const s of ['a]=]b',']=',']==]x]=]'])assert(!s.includes(longue(s).match(/\]=+\]$/)[0]))
+for(const l of [lecture(),ecriture('T',bons3),retour()])assert.deepEqual(C.verifier(l),[])
+console.log('OK • construction : aucun changement sans oui frais, projet vérifié, scripts étrangers protégés.')
+
+import {releve,trier} from './construction.mjs'
+{ let etat='Edit',journal=[],ecrits=0,arrets=0,place='Vide',remplaces=['a','b','c','d'],horloge=0,plante=false
+  const t=chantier(async(id,code,dm)=>{
+    if(code===releve()){assert.equal(etat,'Play');if(plante)throw Error('coupure');return 'NEXS:'+JSON.stringify(dm==='Server'?{cote:'serveur',joueurs:1,vivant:true,journal}:{cote:'joueur',joueurs:1,vivant:true,journal,textes:['Score : 0']})}
+    assert.equal(etat,'Edit');if(code.includes('local FICHIERS')){ecrits++;return 'NEXS:{"fait":3}'}
+    return 'NEXS:'+JSON.stringify({identite:'0/'+place+'/1',place,placeId:0,objets:3,nouveaux:[],remplaces,bloques:[]})
+  },()=>horloge,{mode:async()=>etat,jouer:async(id,v)=>{etat=v?'Play':'Edit';if(!v)arrets++},pause:async()=>{}})
+  const id='12345678-abcd'
+  await assert.rejects(t.lancer({}),/accord/);await assert.rejects(t.corriger({mandat:'x',fichiers:bons3}),/accord/);await assert.rejects(t.autoriser({studio_id:id}),/Confirmation/)
+  etat='Play';await assert.rejects(t.preparer({studio_id:id,fichiers:bons3}),/tourner/);await assert.rejects(t.annuler({studio_id:id,oui:true}),/tourner/);etat='Edit'
+  remplaces=['a'];await assert.rejects(t.autoriser({studio_id:id,oui:true}),/pas dans cette place/);remplaces=['a','b','c','d']
+  let {mandat}=await t.autoriser({studio_id:id,oui:true})
+  journal=['ServerScriptService.Jeu:12: attempt to index nil','Players.pseudo_prive.PlayerScripts.Interface:3: boum','cloud_123.Plugin:4: rien a voir']
+  let r=await t.lancer({mandat});assert.equal(etat,'Edit');assert.equal(arrets,1)
+  assert.deepEqual(r.erreurs.map(e=>[e.fichier,e.ligne]),[['serveur',12],['client',3]]);assert.equal(r.autres,1);assert(!JSON.stringify(r).includes('pseudo_prive'))
+  plante=true;await assert.rejects(t.lancer({mandat}),/coupure/);assert.equal(etat,'Edit');plante=false
+  for(let i=0;i<3;i++)await t.corriger({mandat,fichiers:bons3});await assert.rejects(t.corriger({mandat,fichiers:bons3}),/toutes les corrections/);assert.equal(ecrits,3)
+  await t.lancer({mandat});await t.lancer({mandat});await assert.rejects(t.lancer({mandat}),/tous les essais/)
+  mandat=(await t.autoriser({studio_id:id,oui:true})).mandat;place='Autre';await assert.rejects(t.corriger({mandat,fichiers:bons3}),/plus le même/);await assert.rejects(t.lancer({mandat}),/plus le même/)
+  horloge+=2700001;await assert.rejects(t.lancer({mandat}),/expiré/);assert.equal(ecrits,3)
+}
+assert.equal(trier([{cote:'serveur',joueurs:1,vivant:false,journal:[]},{cote:'joueur',textes:[]}]).erreurs.length,2)
+const trois=C.FICHIERS.map(f=>({id:f.id,nom:f.nom,code:'local a = 1\n'}))
+assert.equal(C.reparer(trois,{edits:[{fichier:'serveur',find:'a = 1',replace:'a = 2'}]})[1].code,'local a = 2\n')
+assert.throws(()=>C.reparer(trois,{edits:[{fichier:'autre',find:'a',replace:'b'}]}),/inconnu/);assert.throws(()=>C.reparer(trois,{edits:[{fichier:'client',find:'local a = 1',replace:'if a then'}]}),/refermés/)
+assert.deepEqual(C.verifier(releve()),[])
+console.log('OK • essai automatique : accord obligatoire, jeu toujours arrêté, limites respectées, pseudo retiré.')
+
+const S=globalThis.NexsSavoir
+for(const [idee,id] of [['Un volcan qui monte, il faut grimper','plusun'],['Un magasin de blobs à agrandir','recolte'],['Cache-cache dans une ville la nuit','manches'],['voler des oeufs à un gardien','ramener'],['lancer un canon très haut','geste']])assert(S.choisir(idee).some(f=>f.id===id),idee+' : '+S.choisir(idee).map(f=>f.id))
+const sys=(mode,ask,engine='rb')=>C.messages({mode,ask,engine,target:'serveur',plan:mode==='file'?{titre:'x'}:undefined})[0].content
+assert(sys('plan','volcan').includes('Chaque pas rapporte')&&sys('plan','volcan').includes('jamais un nom'));assert(sys('plan','zzz').includes('Familles possibles'))
+assert(sys('file','').includes('PlayerPresence'));assert(sys('chat','quels sont les meilleurs jeux ?').includes(S.DATE));assert(!sys('chat','corrige ma porte').includes(S.DATE));assert(!sys('plan','volcan','ue').includes(S.DATE))
+for(const m of ['plan','file'])assert(sys(m,'volcan').length*.36+1500+(m==='file'?5200:1100)<12288,m)
+for(const [q,id] of [['rends ma ville plus réaliste','realisme'],['ouvrir une porte','interaction'],['un shop avec des prix','shop'],['améliore mon ui ux','uiux'],['conduire une voiture','voiture'],['faire un perso en mesh','mesh'],['quel pluging installer','plugin'],['mettre mon projet sur git hub','github']])assert(S.metiers(q).some(m=>m.id===id),q+' : '+S.metiers(q).map(m=>m.id))
+assert.deepEqual(S.metiers('salut ça va'),[]);assert(sys('chat','conduire une voiture').includes('ThrottleFloat')&&!sys('chat','conduire une voiture').includes('ChaosVehicleWheel'));assert(sys('chat','conduire une voiture','ue').includes('ChaosVehicleWheel'));assert(C.messages({mode:'chat',engine:'tel',ask:'faire un perso en mesh'})[0].content.includes('en 2D'))
+for(const m of ['plan','file','chat'])for(const q of ['une ville réaliste avec voiture et shop','un perso en mesh et une boutique avec interface'])assert(sys(m,q).length*.36+1500+(m==='file'?5200:1100)<12288,m+' trop long : '+sys(m,q).length)
+console.log('OK • connaissances : bonne famille selon l’idée, date citée, taille raisonnable.')
+
+assert.equal(C.AECRIRE.length,3);assert(C.KIT.includes('Kit.demarrer'));assert.deepEqual(C.verifier(C.KIT),[])
+for(const [,f] of S.KIT.matchAll(/\bui\.(\w+)\(/g))assert(C.KIT.includes('function ui.'+f+'('),'kit sans '+f)
+{ let vu='';const t=chantier(async(id,c)=>{if(c.includes('local FICHIERS'))vu=c;return 'NEXS:'+JSON.stringify(c.includes('local FICHIERS')?{fait:4}:{identite:'0/V/1',place:'V',placeId:0,nouveaux:[],remplaces:[],bloques:[]})})
+  const a=await t.preparer({studio_id:'12345678-abcd',fichiers:[...bons3.filter(f=>f.id!=='kit'),{id:'kit',code:'print("faux kit")'}]});await t.valider(a);assert(vu.includes('function Kit.demarrer')&&!vu.includes('faux kit')) }
+assert(sys('plan','voler un oeuf').includes('trop juste'));assert(!sys('file','').includes('trop juste'))
+assert.throws(()=>C.reparer(trois,{edits:[{fichier:'kit',find:'local a = 1',replace:'x'}]}),/inconnu/)
+console.log('OK • kit : fonctions annoncées présentes, source imposée.')
+for(const [,f] of S.KITTEL.matchAll(/\bj\.(\w+)\(/g))assert(new RegExp('\\bj\\.'+f+'=').test(readFileSync(new URL('web/NexsTel.js',import.meta.url),'utf8')),'moteur sans '+f)
+assert.deepEqual(C.verifierTel(readFileSync(new URL('exemple/Marche.jeu.js',import.meta.url),'utf8')),[]);assert.deepEqual(C.verifierTel(readFileSync(new URL('exemple/Antenne.jeu.js',import.meta.url),'utf8')),[])
+for(const m of ['const jeu={maj(){fetch("x")}}','const jeu={maj(){window.x=1}}','const jeu={maj(){this.constructor}}','let a=1'])assert(C.verifierTel(m).length,m)
+assert.deepEqual(C.verifierTel('const jeu={regle:"touche la window",maj(j){j.top=1}}'),[])
+const st=(mode)=>C.messages({mode,ask:'un blob',engine:'tel',target:'jeu',plan:{titre:'x'}})[0].content
+assert(st('plan').includes('60 premières secondes')&&st('file').includes('j.heros(')&&!st('file').includes('NexsKit')&&!st('plan').includes('Luau'));assert(st('file').length*.36+5400<24576)
+{const {moteur}=await import('./moteur.mjs'),N=Function(moteur()+';return NexsTel')(),faux=new Proxy({},{get:(o,k)=>k in o?o[k]:()=>faux,set:(o,k,v)=>(o[k]=v,true)}),s={},opt={H:640,alea:Math.random,calme:true,lire:(k,d)=>k in s?s[k]:d,garder:(k,v)=>s[k]=v,son(){},vibre(){},fin(){}}
+ const A=S.KITTEL.match(/Types : ([^.]+)/)[1].split(', '),O=S.KITTEL.match(/Noms : ([^.]+)/)[1].split(', '),D=S.KITTEL.match(/Décors, animés : ([^.]+)/)[1].split(', ')
+ const essai=n=>({titre:'t',niveaux:[{nom:'a'},{nom:'b'}],boutique:[{id:'v',nom:'v',prix:[10,20]}],maj(j){this.v=j.niv('v')},dessine:n})
+ const m=N(faux,opt);m.charger(essai(j=>{A.forEach(t=>j.heros(t,1,1,50,{humeur:'joie'}));O.forEach(o=>j.objet(o,1,1,20));D.forEach(d=>j.decor(d))}));m.image();m.lancer();m.pas(1/60);m.image()
+ m.j.gagne(15);m.j.fin(true,'ok',3);assert.equal(s.ouvert,1);assert.equal(s.e_0,3);m.montre('boutique');m.image();const z=m.zones();m.appel('appuie',z[0].x+5,z[0].y+5);assert.equal(s.a_v,1);assert.equal(s.argent,5);m.image();m.appel('appuie',m.zones()[0].x+5,m.zones()[0].y+5);assert.equal(s.a_v,1,'achat sans argent');assert.deepEqual(m.meta().inutiles,[])
+ const R=Function(moteur()+';return controleRecit')(),L2=Function(moteur()+';return NexsSombre({},()=>0).LIEUX')();assert.deepEqual(S.KITRECIT.match(/\nlieu : ([^.]+)/)[1].split(', '),L2)
+ const sc=(x)=>({debut:'a',personnages:{p:{nom:'P'}},indices:{i:{nom:'I'}},scenes:{a:{texte:['x'],choix:[{dire:'1',va:'b',donne:'i'},{dire:'2',va:'c'}]},b:{texte:[{qui:'p',dit:'y'}],choix:[{dire:'3',va:'c',si:'i'},{dire:'4',va:'c'}]},c:{texte:['z'],fin:'F'},...x}})
+ assert.deepEqual(R(sc()),[]);for(const [x,m] of [[{b:{texte:['y']}},/impasse/],[{b:{texte:['y'],choix:[{dire:'3',va:'zz'}]}},/n’existe pas/],[{d:{texte:['q'],fin:'G'}},/jamais atteignables/],[{b:{texte:['y'],choix:[{dire:'3',va:'c',sauf:'i'}]}},/bloqué/],[{b:{texte:[{qui:'zed',dit:'y'}],choix:[{dire:'3',va:'c',si:'i'},{dire:'4',va:'c'}]}},/sans être dans/]])assert(m.test(R(sc(x)).join()),String(m)+R(sc(x)))
+ {const s2={},g=N(faux,{...opt,lire:(k,d)=>k in s2?s2[k]:d,garder:(k,v)=>s2[k]=JSON.parse(JSON.stringify(v))});g.charger({titre:'t',histoire:sc()});g.lancer();const va=()=>{for(let i=0;i<3;i++){g.appel('appuie',1,1);g.pas(1)}g.image()};va();assert.equal(g.etat(),'jeu');g.zones()[0].action();assert.deepEqual(s2.p_pos,{id:'b',a:['i']});g.montre('accueil');g.lancer();va();g.zones()[0].action();va();assert.equal(g.etat(),'fin');assert.deepEqual(s2.p_fins,['c']);assert.equal(s2.p_pos,null);g.pas(1);g.image()}
+ const k=N(faux,opt);k.charger(essai(j=>j.heros('dragon',1,1,50)));k.lancer();assert.throws(()=>k.image(),/Personnage inconnu/);assert.throws(()=>N(faux,opt).charger({...essai(()=>{}),boutique:[{nom:'x'}]}),/Boutique/)}
+{const q=C.messages({mode:'chat',engine:'tel',ask:'x',jointes:'Images jointes : photo.'})[1].content;assert(q.includes('pièces')||q.includes('pieces_jointes'))}
+{const f=(plan,mode='file')=>C.messages({mode,engine:'tel',target:'jeu',plan,ask:''})[0].content;assert(f({genre:'histoire'}).includes('histoire: {')&&!f({genre:'histoire'}).includes('j.heros('));assert(f({style:'ambiance'}).includes('j.portrait('));assert(f({genre:'histoire'},'critique').includes('Aucun faux choix'))}
+console.log('OK • histoires : liens, impasses, reprise et fins.')
+console.log('OK • téléphone : moteur, exemple et interdits.')
+const cr=C.messages({mode:'critique',engine:'tel',plan:{titre:'x'},memory:'Goût • Rebond : Trop dur',done:[{code:'const jeu={}'}],essais:[{nom:'hasard',score:3}]})
+assert(cr[0].content.includes('tu es le critique')&&cr[1].content.includes('Trop dur')&&cr[1].content.includes('hasard'))
+assert(C.messages({mode:'ameliore',engine:'tel',done:[{code:'a'}],critique:{problemes:[{quoi:'lent',correction:'x2'}]}})[1].content.includes('lent'))
+assert(C.messages({mode:'file',engine:'tel',target:'jeu',memory:'Trop dur'})[1].content.includes('Trop dur'))
+console.log('OK • critique, réponse du créateur et goûts transmis.')
+
+import {lecture as lec,ecriture as ecr} from './construction.mjs'
+assert(lec().includes('id == "config" or id == "kit" then return game:GetService("ReplicatedStorage")'))
+{const e=ecr('x',bons3,'0/Vide/1');assert(e.indexOf('identite() ~=')>0&&e.indexOf('identite() ~=')<e.indexOf('TryBeginRecording'));assert(e.includes('[=[\n0/Vide/1]=]'))}
+console.log('OK • identité de la place vérifiée avant et pendant l’écriture, kit au bon endroit.')

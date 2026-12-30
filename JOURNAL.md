@@ -1,0 +1,177 @@
+# Journal de NEXS Code
+
+Règles : français simple, aucun message caché, aucune clé ni mot de passe, une seule IA travaille à la fois. Le propriétaire décide.
+
+Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
+
+## 30/12/2026 - Claude - version 0.10.1
+
+**Demandé par le propriétaire** : lui apprendre réalisme, interactions, boutiques, UI et UX, conduite, personnages en mesh, plugins, GitHub. Rien d'autre n'est construit.
+- `METIER` dans `web/savoir.js`, relevé le 30/12/2026 dans les docs Roblox, Epic et GitHub. Pas essayé dans un vrai Studio.
+
+## 30/12/2026 - Claude - version 0.10.0
+
+**Demandé par le propriétaire** : que Nexs sache faire autre chose que du mignon, comme l'ambiance de Hors antenne, et que chaque IA lui transmette ce qu'elle sait.
+- `web/NexsRecit.js` : lieux, portraits, moteur d'histoires, contrôle des chemins. Rien de Hors antenne n'est repris.
+- `web/savoir.js` : règles d'écriture (`RECITLECONS`). C'est là que ChatGPT peut ajouter ses leçons.
+- Pas encore essayé : une histoire écrite pour de vrai par Nexs, un vrai téléphone, Safari, Qwen.
+
+## 30/12/2026 - Claude - version 0.9.0
+
+**Demandé par le propriétaire** : photos et vidéos dans Nexs, et des jeux moins moches et plus complets.
+- `web/NexsArt.js` : personnages, objets, décors, boutons. `web/NexsTel.js` : niveaux, étoiles, argent, boutique.
+- Un jeu neuf doit avoir 5 niveaux, 3 achats utiles et des personnages, sinon il repart en correction.
+- Le critique reçoit une planche de quatre captures.
+- Essayé avec de fausses réponses d'IA. Pas encore essayé : un vrai téléphone, Safari, Qwen, un jeu écrit pour de vrai.
+
+## 30/12/2026 - Claude - version 0.8.1
+
+**Corrigé, grâce au scénario de ChatGPT**
+- Deux places vides au même nom étaient confondues : Nexs pouvait écrire dans la mauvaise. Chaque place a maintenant une identité (`GetDebugId`, sinon un code dans `shared`), revérifiée dans le programme qui écrit.
+- NexsKit était rangé dans StarterPlayerScripts au lieu de ReplicatedStorage. Un jeu installé par les versions 0.6 à 0.8 n'aurait pas démarré.
+
+**Testé, et comment**
+- Scénario rejoué avec un Studio simulé : places différentes et places au même nom, aucune écriture et aucun Play. Programmes compilés avec le compilateur Luau officiel.
+
+**Pas testé**
+- `GetDebugId` et `shared` dans un vrai Studio.
+
+## 30/12/2026 - Claude - version 0.8
+
+**Fait**
+- Jeux téléphone : rôle « critique » séparé, réponse du créateur avec droit de refus, essai des robots avant de garder la nouvelle version.
+- Goûts du joueur notés après une partie et transmis au plan, au créateur et au critique.
+- Corrigé : avec Qwen, le format imposé empêchait la réparation d'un jeu téléphone.
+
+**Testé, et comment**
+- `node test.mjs`, et Chrome avec une IA simulée : amélioration gardée, amélioration cassée puis reprise, amélioration abandonnée, critique illisible, goûts réutilisés.
+
+**Pas testé**
+- Que les jeux sont vraiment meilleurs avec un critique. Il faut comparer de vraies parties.
+
+**Décision du propriétaire**
+- Pas de Roblox pour l'instant. Nexs doit viser le niveau de Claude et ChatGPT, ou mieux, pour créer des jeux.
+
+## 29/12/2026 - Claude - version 0.7
+
+**Fait**
+- Moteur « Téléphone » : `web/NexsTel.js` (moteur 2D fixe), `web/bac.html` (espace fermé et robots testeurs), `exemple/Rebond.jeu.js`.
+- Le code de l'IA tourne dans une iframe `sandbox="allow-scripts"`, origine vide. Sur PC, la route `/bac` a sa propre politique de sécurité, sans réseau.
+- Les robots jouent dans un Worker arrêté de force au bout de 9 secondes.
+- Interface téléphone : boutons de 44 px, raccourcis sur une ligne.
+
+**Testé, et comment**
+- `node test.mjs`, puis Chrome en 390 par 780 avec le doigt simulé et une IA simulée : idée, plan, jeu cassé réparé, partie, record gardé, fichier exporté.
+- Boucle infinie, erreur de syntaxe, position invalide et tentative de sortie de l'espace fermé : toutes arrêtées.
+- Même parcours avec le serveur PC et sa politique de sécurité.
+
+**Pas testé**
+- Un vrai téléphone, Safari, de vrais jeux écrits par Claude ou Qwen.
+
+**Essai sur Hors antenne**
+- Idée du propriétaire donnée à Nexs. Claude a répondu à la place du cerveau, avec les consignes exactes de Nexs ; robots, contrôle et affichage sont les vrais. Le jeu est dans `exemple/Antenne.jeu.js`.
+- Joueurs simulés : débutant 52 à 58 s, moyen 85 à 88 s, bon joueur jusqu'au bout.
+- Manque trouvé : l'accueil montrait toujours un blob. Un jeu peut maintenant dessiner le sien avec `accueil(j)`.
+
+**Idée suivante : les meshes**
+- Studio propose `search_asset` (modèles gratuits), `insert_asset` et `generate_mesh`. À brancher avec aperçu, accord, et contrôle des scripts cachés dans les modèles.
+
+## 29/12/2026 - Claude - version 0.6
+
+**Fait**
+- `web/NexsKit.luau` : kit d'interface fixe, six thèmes, installé avec chaque jeu. `construction.mjs` impose sa source : ni la page ni l'IA ne peuvent la remplacer.
+- `web/savoir.js` : règles d'interface, moments satisfaisants, thèmes, rythme des dix premières minutes, retour du propriétaire sur Steal An Egg.
+- Caractère plus naturel, un peu quartier.
+
+**Sources**
+- create.roblox.com (UI and UX design, Position and size UI objects), games.gg pour les chiffres de Steal An Egg, allthings.how pour les interfaces, pretrend.app pour les thèmes, note.com/samurox_studio pour les saisons, mattqdev.github.io pour les retours visuels.
+- Le rythme des dix premières minutes est un point de départ choisi par Claude, pas une donnée.
+
+**Testé, et comment**
+- Kit compilé avec le compilateur Luau officiel, puis exécuté dans un faux Roblox : six thèmes, animations réduites ou non, boutique, nettoyage des effets.
+- `node test.mjs` et parcours complet dans Chrome avec une IA simulée.
+
+**Pas testé**
+- Le rendu réel du kit, son petit son, et la façon dont Qwen s'en sert.
+
+## 29/12/2026 - Claude - version 0.5
+
+**Fait**
+- `web/savoir.js` : classement du 29/12/2026, huit familles de jeux, neuf leçons de conception, six règles de code. Branché sur les modes plan, fichier et, si on parle de tendances, discussion.
+- Le plan dit maintenant de quel mécanisme il s'inspire et ce qu'il change.
+
+**Sources**
+- Classement : livecounts.nl, 29/12/2026 à 09 h 49 UTC. Règles des jeux : pages Roblox et guides de joueurs. Conception : create.roblox.com (onboarding, engagement, paid random items). Code : `get_best_practices` de Roblox Studio, version du 15/12/2026.
+- « Pourquoi ça prend », les versions réduites et les pièges sont l'analyse de Claude, pas des faits mesurés.
+
+**Testé, et comment**
+- `node test.mjs`, et parcours complet dans Chrome avec une IA simulée.
+
+**Pas testé**
+- L'effet sur la qualité des jeux : il faut comparer de vrais plans avec et sans cette base.
+
+## 29/12/2026 - Claude - version 0.4
+
+**Fait**
+- « Tester et réparer » : lance le jeu, relève les erreurs côté serveur et côté joueur, corrige les trois scripts, recommence. 4 lancements et 3 corrections au maximum pour un oui, dans une seule place. Le jeu est arrêté même si le relevé échoue.
+- Le pseudo du joueur est retiré des messages envoyés à l'IA.
+- Faille de la 0.3 corrigée : `Run:IsRunning()` est lu dans le projet en édition, qui reste accessible pendant un Play. Nexs demande maintenant l'état à Studio avant d'écrire.
+
+**Testé, et comment**
+- `node test.mjs` : tout passe.
+- Les quatre programmes envoyés à Studio compilent avec le compilateur officiel.
+- Parcours complet dans Chrome avec un Studio et une IA simulés : un jeu cassé réparé, et un jeu irréparable abandonné après trois corrections.
+
+**Pas testé**
+- Un vrai Studio, Windows, le vrai Qwen. Donc la qualité des réparations n'est pas connue.
+
+## 29/12/2026 - Claude - version 0.3
+
+**Fait**
+- `construction.mjs` : installation dans Studio, jeton à usage unique, projet revérifié avant d'écrire, sauvegarde, retour en arrière. Le modèle d'IA n'y a pas accès.
+- `verifier()` corrigé : il refusait à tort 38 fichiers valides sur 322.
+
+**Testé, et comment**
+- `node test.mjs` : tout passe.
+- `verifier()` comparé au compilateur Luau officiel : 1 refus à tort sur 322 fichiers valides (`LuauPolyfillMap.lua`), 0 oubli sur 283 fichiers dont un `end` a été retiré.
+- Les trois programmes envoyés à Studio compilent avec le compilateur officiel.
+- Parcours complet dans Chrome avec un Studio simulé.
+
+**Pas testé**
+- L'installation dans un vrai Studio, Windows, le vrai Qwen.
+
+## 29/12/2026 - Claude - version 0.2
+
+**Fait**
+- Caractère et règles de Nexs réunis dans `web/coeur.js`, partagé par la version Windows et la version téléphone.
+- Mode « Créer un jeu » pour Roblox : avis, plan à valider, puis trois scripts (Config, Jeu, Interface) et un fichier `.rbxmx`.
+- Corrections par morceaux exacts au lieu de réécrire tout le fichier.
+- Fenêtre du modèle local agrandie selon la taille de la demande. En 0.1, un gros fichier pouvait dépasser les 8 192 jetons.
+- Relecture automatique du Luau : blocs, parenthèses, boucles sans pause, code extérieur. Une seule nouvelle tentative si elle échoue.
+- Copies gardées dans le navigateur.
+- Version téléphone qui utilise Claude.
+
+**Testé, et comment**
+- `node test.mjs` : tout passe, avec Ollama et Studio simulés.
+- Parcours complet dans Chrome, en 390 et 1 280 pixels, avec une IA simulée : idée, plan, construction, discussion, correction, rechargement.
+
+**Pas testé**
+- Le vrai Qwen, Windows, Roblox Studio, Unreal.
+- Le fichier `.rbxmx` dans un vrai Studio.
+- La qualité des jeux écrits par Nexs.
+
+**Problèmes connus**
+- Qwen 7B sera probablement trop léger pour écrire un jeu entier correct.
+- La relecture automatique ne remplace pas un essai dans Studio.
+- Nexs ne construit pas encore directement dans Studio : le connecteur reste en lecture seule.
+- La création de jeu n'existe pas pour Unreal. Pas de génération d'images.
+
+**Pour ChatGPT**
+- Relis `web/coeur.js` en priorité : caractère, règles, fonction `verifier`.
+- Ne modifie pas encore le connecteur Studio. Il faut d'abord un essai réel sur le PC.
+- Donne ton avis sur l'étape suivante : écrire dans Studio avec sauvegarde et confirmation dans le code.
+
+## 29/12/2026 - ChatGPT - version 0.1 (résumé par Claude d'après le zip)
+
+- Atelier local Windows avec Ollama et Qwen2.5 Coder 7B, diagnostic, comparaison avant application, connecteur Studio en lecture seule, rapport de sélection Unreal.
+- D'après son LIRE-MOI : tests simulés, non validé sur l'installation Windows du propriétaire.

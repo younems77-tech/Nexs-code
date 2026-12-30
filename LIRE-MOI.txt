@@ -1,0 +1,140 @@
+NEXS CODE   /   0.10.1   /   Windows
+Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.10.1
+
+• Huit savoir-faire de plus, pour Roblox et Unreal : réalisme, interactions, boutiques, interfaces, conduite, personnages en mesh, plugins, GitHub. Nexs s’en sert selon ta demande.
+• Ce sont des connaissances, pas de nouveaux outils : Nexs ne fabrique pas de mesh et ne se connecte pas à GitHub. Sources en tête de liste dans web/savoir.js.
+
+NOUVEAU DANS LA 0.10
+
+• Jeux d’histoire : enquête, mystère, dialogues à choix, carnet d’indices, plusieurs fins, reprise là où tu t’es arrêté.
+• Style sombre et réaliste : 10 lieux de nuit, portraits éclairés, pluie, brume, orage, boutons sobres. Il marche aussi pour les jeux d’action.
+• Nexs choisit le genre et le style selon ton idée. Le plan te les montre avant de construire.
+• Ses robots suivent les chemins : impasse, scène perdue, indice inutile. Ils ne jugent pas la qualité de l’histoire.
+
+NOUVEAU DANS LA 0.9
+
+• Photos et vidéos dans la discussion, version téléphone seulement. Une vidéo devient 12 images dans l’ordre, sans le son. Six images au maximum par message, une vidéo compte pour deux. Sur PC, Qwen ne voit pas les images.
+• Jeux téléphone plus beaux : 10 personnages avec des humeurs, 34 objets, 10 décors animés, nouvelle écriture, boutons et panneaux dessinés.
+• Jeux plus complets : au moins 5 niveaux avec étoiles, et une boutique où l’argent sert vraiment. Les robots signalent un achat sans effet et essaient aussi le dernier niveau.
+• Le critique regarde quatre vraies images du jeu avant de le juger, version téléphone seulement.
+• Nouvel exemple : Le petit marché. Il remplace Rebond.
+• Police Fredoka, licence libre dans web/police-LICENCE.txt.
+
+NOUVEAU DANS LA 0.8 (jeux téléphone)
+
+• Deux rôles pour chaque jeu : un créateur l’écrit, un critique le juge, le créateur corrige ou refuse en expliquant pourquoi. Tu vois leur échange.
+• La nouvelle version doit passer les robots. Sinon Nexs garde la première.
+• Après une partie, tu dis si tu as kiffé ou pas. Nexs le retient dans « Mémoire du projet », où tu peux tout lire et effacer.
+• Chaque jeu demande jusqu’à trois réponses de plus à l’IA.
+
+NOUVEAU DANS LA 0.7
+
+• Onglet Téléphone : donne une idée, Nexs fait un plan, code un petit jeu 2D au doigt, et tu joues tout de suite, sur PC comme sur téléphone.
+• Trois robots essaient chaque jeu avant toi, une minute chacun maximum. Ils trouvent les plantages, les blocages et les jeux où l’on gagne sans rien faire. Nexs corrige, trois fois maximum.
+• « Garde l’antenne », petit jeu tiré de Hors antenne, est rangé dans l’onglet Téléphone. Il ne dévoile rien de l’enquête.
+• « Garder le jeu » donne un seul fichier .html qui marche sans Internet. Ce n’est pas encore une application Play Store ou App Store.
+• Chaque jeu tourne dans un espace fermé, sans accès à Nexs, à Studio ni à Internet.
+• Boutons plus grands et écran mieux utilisé sur téléphone.
+• Limites : 2D seulement, un joueur, pas d’images. Les robots ne savent pas si c’est amusant.
+• Meshes : Nexs construit encore ses jeux Roblox avec des blocs. Il ne place pas de modèles 3D.
+
+NOUVEAU DANS LA 0.6
+
+• NexsKit, un quatrième script ajouté à chaque jeu : compteurs qui défilent, but en cours, gros bouton, gains qui montent, cartes de découverte, flèche, boutique et six thèmes. Il est écrit à la main, l’IA s’en sert mais ne le modifie pas.
+• Le plan montre les 10 premières minutes, le moment satisfaisant et le thème.
+• Nexs a appris des règles d’interface, ce qui rend un jeu satisfaisant, les thèmes du moment et l’avis d’un vrai joueur de Steal An Egg.
+• Nexs parle de façon plus naturelle, un peu quartier. Jamais dans le code ni dans les textes du jeu.
+• Le kit a été exécuté dans un faux Roblox, pas encore dans un vrai Studio. Son rendu et son petit son sont à vérifier là-bas.
+
+NOUVEAU DANS LA 0.5
+
+• Nexs connaît les jeux Roblox les plus joués au 29/12/2026, rangés en huit familles : la boucle, pourquoi ça prend, une version réduite faisable et le piège à éviter. Il s’en sert pour ses plans et dit de quoi il s’inspire.
+• Il reprend des mécanismes, jamais des noms, des personnages ou des cartes.
+• Pour le code, il suit des consignes officielles de Roblox de décembre 2026.
+• « Ce qui marche sur Roblox », sur l’accueil, montre tout ce qu’il sait. Le fichier est web/savoir.js.
+• Limite : il n’a joué à aucun de ces jeux et n’a pas vu leur code. Le classement ne se met pas à jour tout seul.
+
+NOUVEAU DANS LA 0.4
+
+• « Tester et réparer », après une installation dans Studio : Nexs lance le jeu, attend une douzaine de secondes, lit les erreurs, corrige ses trois scripts et recommence. Trois corrections maximum, puis il s’arrête et dit ce qui reste.
+• Un seul oui suffit, pour cette place seulement et pendant 45 minutes. Il ne touche qu’à ses propres scripts et garde une copie avant chaque correction. « Revenir en arrière » annule la dernière.
+• Il vérifie que le jeu démarre, que le personnage est en vie et que l’interface s’affiche. Il ne joue pas : à toi de voir si c’est amusant.
+• Nexs refuse d’écrire si le jeu tourne déjà. La 0.3 pouvait ne pas s’en rendre compte.
+• Pas encore essayé dans un vrai Studio.
+
+NOUVEAU DANS LA 0.3
+
+• « Mettre dans Studio » installe les trois scripts d’un jeu créé par Nexs dans la fenêtre que tu choisis. Utilise une place vide.
+• Rien n’est écrit sans ton oui. Une confirmation sert une seule fois et expire après cinq minutes.
+• Nexs refuse d’écraser un script qui ne vient pas de lui. Ses anciennes versions sont gardées dans ServerStorage > NEXS_Sauvegardes.
+• « Revenir en arrière » retire les scripts et remet la version d’avant.
+• Pas encore essayé dans un vrai Studio depuis Nexs.
+• La relecture du Luau est corrigée : la 0.2 refusait environ un fichier correct sur dix.
+
+NOUVEAU DANS LA 0.2
+
+• Créer un jeu (Roblox) : donne une idée, Nexs donne son avis et un plan. Si tu valides, il écrit trois scripts et un fichier .rbxmx à glisser dans Studio. Range ensuite chaque script dans le dossier indiqué. Pas encore essayé dans un vrai Studio.
+• Caractère et règles réunis dans web/coeur.js.
+• Corrections par petits morceaux, jusqu’à 30 000 caractères par fichier. Un morceau introuvable ou en double annule tout.
+• Tes copies sont gardées dans le navigateur, par projet et par moteur, dans la limite d’environ 1,5 Mo.
+• telephone/index.html est la version qui utilise Claude. Elle fonctionne seulement publiée sur claude.ai.
+• Après un changement dans web/, lance node construire.mjs puis node test.mjs.
+
+DÉMARRAGE
+
+1. Extrais le dossier complet du ZIP dans tes Documents. Aucun fichier de jeu n’est nécessaire pour commencer.
+2. Installe Node.js LTS (version 22 ou supérieure) depuis https://nodejs.org/fr/download
+3. Pour activer l’IA, installe et ouvre Ollama depuis https://ollama.com/download/windows
+4. Double-clique sur Lancer-NEXS.cmd. Garde sa fenêtre ouverte. L’adresse locale est http://127.0.0.1:42837/
+5. Clique sur la roue dentée. Vérifie Ollama puis, si nécessaire, télécharge Qwen2.5 Coder 7B. Le modèle seul occupe environ 4,7 Go. Prévois aussi de la place pour les logiciels et les fichiers temporaires.
+6. Quand « IA prête » apparaît, clique sur Corriger puis sur Envoyer. Vérifie le changement sur l’exemple, applique-le à sa copie et exporte-la si elle te convient. Aucune clé API payante ne sert à cette version.
+
+Si Windows ne trouve pas Node, ferme le lanceur et rouvre-le après installation.
+Pour un diagnostic manuel dans le dossier, exécute node test.mjs puis node nexs.mjs.
+Si Ollama est hors ligne, lance son application Windows et clique sur Vérifier Ollama.
+Si le téléchargement échoue, vérifie le réseau et l’espace disque. Tu peux aussi exécuter ollama pull qwen2.5-coder:7b.
+Pour fermer l’atelier, exporte tes changements puis ferme l’onglet et utilise Ctrl+C dans la fenêtre du lanceur.
+
+ESSAI HORS LIGNE
+
+NEXS-Code-Demo.html fonctionne séparément dans un navigateur moderne. Sur téléphone, télécharge le fichier et ouvre-le dans le navigateur si le lecteur de pièces jointes bloque les scripts. Tu peux tester Diagnostic, comparer les corrections préparées pour les exemples, basculer entre les moteurs et calculer la consommation. La conversation avec Qwen et la liaison Studio nécessitent la version Windows.
+
+UTILISATION
+
+• Les exemples sont fictifs et ne viennent pas de tes jeux. Blob Ranch est le nom de l’espace initial. Pour changer de projet, clique sur son nom.
+• Le bouton Fichiers ou Dossier ouvre des copies texte UTF-8. Les gros fichiers et dossiers générés sont ignorés. Limites par import de dossier : 300 sources, 8 Mo cumulés, 250 ko par fichier. Les dossiers Saved sont ignorés en lecture de dossier. Ouvre séparément le rapport Unreal.
+• Le diagnostic utilise quelques règles locales. Il peut se tromper ou rater une erreur. « Tests » propose une consigne pour rédiger des scénarios, sans lancer les jeux. « Plan 4 sem. » aide à rédiger une feuille de route avec tes notes. Aucun robot ne publie de jeu.
+• Le mode Discuter explique le fichier. Proposer du code demande une nouvelle version à vérifier. Lis l’intégralité de la différence et teste dans une copie du jeu. Annuler restaure une copie précédente dans cette session. Exporter télécharge le fichier. Les originaux ne sont pas écrasés par le logiciel.
+• Tes notes sont mémorisées dans le navigateur par nom de projet et moteur. Le ton et la voix sont communs. Les copies de code sont gardées dans ce navigateur, pas la conversation. Exporte quand même ton travail important. Une suppression des données du navigateur efface les préférences et la mémoire.
+• NEXS transmet à Ollama local le texte actif (maximum 30 000 caractères), les notes, une partie du fil, les noms de fichiers du projet et, si possible, un extrait du .h ou .cpp associé. Il ne comprend pas automatiquement le projet entier. Les longues demandes peuvent dépasser la fenêtre de contexte. Pour un gros fichier, travaille sur une fonction isolée et ne remplace jamais tout le fichier par cet extrait.
+• Personnalité et voix règle le style et propose les voix françaises déclarées locales par le navigateur. La lecture vocale est volontaire, limitée à 2 000 caractères et indisponible sur certains appareils.
+• Pour personnaliser NEXS, écris dans Mémoire du projet une règle validée, la version du moteur et un critère de réussite. Ces notes sont transmises à chaque demande sans modifier le modèle. Aucun apprentissage automatique de tes conversations.
+• Les données restent locales avec les composants fournis. Le téléchargement des logiciels et du modèle demande Internet. Tu peux désactiver les fonctions cloud d’Ollama dans ses réglages ou définir OLLAMA_NO_CLOUD=1 avant de redémarrer Ollama. N’importe pas de secrets. Garde les services sur l’adresse locale. Aucun accès à distance dans cette version.
+
+ROBLOX STUDIO
+
+Ouvre un fichier .lua ou .luau, ou colle son texte. Les lieux binaires .rbxl ne sont pas pris en charge.
+Pour le connecteur expérimental Windows, ouvre ta propre expérience dans Studio, Assistant, …, Manage MCP Servers, Enable Studio as MCP server. Dans NEXS, choisis Roblox Studio puis Interroger Studio sur ce PC. Liste les sessions et recopie le studio_id du bon projet pour lire un script. Le chemin complet ressemble à game.ServerScriptService.MonScript. Exporte la lecture comme référence texte. Pour proposer un changement, copie uniquement le code source dans un nouvel extrait Luau sans les éventuels numéros de ligne.
+Seuls list_roblox_studios, script_read, script_search et get_studio_state sont autorisés, selon la version installée de Studio. Ces lectures n’exécutent aucun Luau. « Mettre dans Studio » et « Tester et réparer » sont à part : ils envoient des programmes fixes et lancent le jeu, seulement après ton oui. Aucune publication.
+
+UNREAL ENGINE 5
+
+Ouvre le dossier Source ou les fichiers C++ pertinents ensemble. Pour un Blueprint, dans le graphe sélectionne les nœuds, Ctrl+C, puis Unreal Editor et Coller des nœuds Blueprint dans NEXS. L’extrait copié ne représente pas les parties non sélectionnées. L’app ne réécrit pas les .uasset.
+Pour documenter la scène, active Python Editor Script Plugin et Editor Scripting Utilities dans une copie du projet, redémarre l’éditeur, sélectionne quelques acteurs et ressources et exécute Selection_Unreal.py via Execute Python Script. Il écrit un nouveau rapport JSON dans Saved/NEXS. Ouvre le rapport dans NEXS. Les références dépendent de la version et des ressources enregistrées. Aucun changement de la scène, aucune compilation du projet.
+Le compteur C++ fourni est un extrait fictif avec dépendances absentes et n’est pas destiné à compiler seul.
+
+CONSOMMATION
+
+Le serveur attend tes demandes. NEXS demande à Ollama de décharger Qwen après chaque réponse pour réduire la concurrence avec Unreal. Cela ralentit la demande suivante. Les performances dépendent du pilote, du modèle et de la scène. Si ton éditeur ralentit, mets fin au calcul ou ferme une application lourde. Pour chiffrer le surcoût, entre dans Réglages la différence de puissance moyenne mesurée à la prise avec et sans l’IA, le temps de calcul et ton tarif. Ce calculateur ne mesure pas ton PC.
+
+ÉTAT DES ESSAIS
+
+Interface essayée sur exemples. Les tests Node utilisent des réponses simulées pour Ollama et Studio. Les outils n’ont pas été validés sur ton installation Windows avec les deux moteurs, ton GPU ou ton modèle. NEXS Code 0.10 fonctionne indépendamment du plugin NEXS de ChatGPT. Aucun abonnement Claude nécessaire pour le lancer. Aucune promesse de performance équivalente.
+
+Documentation
+https://create.roblox.com/docs/studio/mcp
+https://dev.epicgames.com/documentation/en-us/unreal-engine/scripting-the-unreal-editor-using-python
+https://ollama.com/library/qwen2.5-coder:7b
+https://docs.ollama.com/faq
