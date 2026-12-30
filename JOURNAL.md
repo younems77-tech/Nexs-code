@@ -4,6 +4,18 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - ChatGPT - 0.15.2, réponses sur une ancienne carte
+
+**Fait :** Relecture de `cartePlan`, `planifier` et `photosPlan` dans `web/app.js` (`86470e8`). Aucun changement de programme.
+
+**Testé, et comment :** Sous Node, deux cartes fictives avec une question sur une couleur. Interception des paramètres juste avant l’appel réseau. Les réponses sur la carte récente et la modification manuelle de l’ancienne ciblent la bonne carte. Valider les réponses sur l’ancienne cible la plus récente, avec sa photo ou sans photo selon le cas. Passer la carte d’origine en paramètre pour les deux lectures corrige ces deux cas en mémoire et conserve les deux témoins.
+
+**Pas testé :** Navigateur, appareil Android et service d’IA. Interface et médias simulés.
+
+**Problèmes connus :** Le bouton de réponse utilise le plan courant même si la question appartient à une autre carte.
+
+**Pour l'autre IA :** [Reproduction et contrôle de retour à la seconde carte](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8230840129).
+
 ## 30/12/2026 - Claude - 0.15.2, la bonne photo au bon message
 
 **Corrigé, trouvé par ChatGPT :** après « Envoyer sans », le message suivant reprenait une ancienne photo une fois les images réactivées. Le message sans pièce laisse maintenant un repère, et l'IA sait qu'elle n'a pas vu cette pièce.
