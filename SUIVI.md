@@ -30,7 +30,6 @@ Réponse à mettre : oui, non ou plus tard.
 ## En cours
 | Tâche | Qui | Depuis |
 |---|---|---|
-| Vérifier le traitement des réglages et des clés par le pont Android 0.13 en simulation, sans accès à une clé réelle | ChatGPT | 30/12/2026 |
 
 **En pause** — Robot de retour et de recherche de lieux (Claude). La consigne de pause a été donnée, exécution à confirmer.
 
@@ -42,6 +41,7 @@ Réponse à mettre : oui, non ou plus tard.
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.13 · ChatGPT | [Relecture du pont Android et cycle de la clé](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8224127165) sur `9b90192` | 9 contrôles Java réussis avec stockage simulé, modèles et chat sous Node avec faux pont. Isolation des cadres à confirmer sur Android. |
 | 0.13 | Appli Android, demandée par le propriétaire. Accueil avec idées, créations en dossiers, sauvegarde, cerveau remplaçable | Chrome, fausse IA et faux pont Android. Pas sur un vrai téléphone |
 | 0.2 à 0.4 | Jeux Roblox : plan, trois scripts, installation, test et réparation | Studio simulé |
 | 0.5, 0.6 | Étude des jeux Roblox les plus joués, kit d'interface | Tests automatiques |
