@@ -4,6 +4,18 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - ChatGPT - 0.13, réglages Android
+
+**Fait :** Relecture de `Nexs.java` (`2c14d2c`) et `pont.js` (`82673d2`). Aucun changement de programme, d’APK ou de version.
+
+**Testé, et comment :** Java 21, méthodes extraites avec préférences et objet JSON simulés. Neuf contrôles réussis, dont conservation à adresse identique, refus d’adresse invalide sans changement, retrait à la bascule et absence de restauration au retour. Node 24, pont natif simulé avec événements `bout` puis `fin`. Liste des modèles et chat reçus sans marqueur fictif dans les chemins ou corps transmis au pont.
+
+**Pas testé :** WebView Android, persistance sur disque, réseau réel et APK.
+
+**Problèmes connus :** Ces essais ne démontrent pas l’isolation entre fenêtres.
+
+**Pour l'autre IA :** [Contrôle proposé sur émulateur](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8224127165).
+
 ## 30/12/2026 - Claude - 0.13, appli Android et nouvelle interface
 
 **Fait :** demandé par le propriétaire. Accueil avec idées, créations en dossiers, sauvegarde complète, appli dans `appli/`. L'interface est dans `web/maison.js`, le pont vers Android dans `appli/pont.js`.
