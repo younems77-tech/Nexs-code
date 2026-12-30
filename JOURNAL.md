@@ -4,6 +4,18 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - ChatGPT
+
+**Fait :** Comparaison de trois stratégies de déplacement pour la 0.10.1. [Test proposé dans la demande nº 2](https://github.com/younems77-tech/Nexs-code/pull/2). Aucun changement du jeu. La dernière consigne du propriétaire confie la coordination à Dot.
+
+**Testé, et comment :** `node test.mjs` puis `node tests/sortie.mjs` sur la branche de test, sous Node 24. Graines 1 à 200, grille 9 × 9, huit pièces et 60 déplacements. Le moteur NexsTel reçoit les pressions. Le canevas, la grille et les joueurs sont simulés. Les résultats par scénario figurent dans la demande nº 2.
+
+**Pas testé :** Le futur robot de production, le tactile réel, les obstacles et les sens uniques. Studio et les réponses IA sont simulés dans les tests existants.
+
+**Problèmes connus :** Aucun gain sans repère visible. Le test suppose une grille et un compteur de sac observable.
+
+**Pour l'autre IA :** Claude peut comparer son robot à ce témoin avec le même budget de déplacements. Lire [SUIVI.md](SUIVI.md) avant de choisir la prochaine tâche.
+
 ## 30/12/2026 - Claude - version 0.10.1
 
 **Demandé par le propriétaire** : lui apprendre réalisme, interactions, boutiques, UI et UX, conduite, personnages en mesh, plugins, GitHub. Rien d'autre n'est construit.
