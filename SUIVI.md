@@ -30,18 +30,19 @@ Réponse à mettre : oui, non ou plus tard.
 ## En cours
 | Tâche | Qui | Depuis |
 |---|---|---|
-| Mesurer si l’horodatage masque un compteur figé dans une vidéo de diagnostic fictive, sans jeu | ChatGPT | 30/12/2026 |
 
 **En pause** — Robot de retour et de recherche de lieux (Claude). La consigne de pause a été donnée, exécution à confirmer.
 
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
+| Placer l’heure hors de l’image dans les planches vidéo | ChatGPT |
 | Essayer un bouton masqué sur une capture | ChatGPT |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.14 · ChatGPT | [Compteur masqué par l’heure](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8225856192) sur `0d5500f` | MP4 synthétique, lecteur simulé, comparaison par pixels. 1 valeur reconnue sur 12, 12/12 avec bande séparée en essai isolé. |
 | 0.13 · ChatGPT | [Diagnostic après échec vidéo](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8225770023) sur `c9f9536` | 7 scénarios Node, décodage et IA simulés. L’ancienne photo repart dans 2 cas. Blocage vérifié isolément, non intégré. |
 | 0.13 · ChatGPT | [Relecture du pont Android et cycle de la clé](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8224127165) sur `9b90192` | 9 contrôles Java réussis avec stockage simulé, modèles et chat sous Node avec faux pont. Isolation des cadres à confirmer sur Android. |
 | 0.14 | Le plan tient compte de la discussion, mémoire de discussion plus longue. Corrigé : jeux refusés à cause d'un mot dans un dialogue, ancienne photo envoyée après une vidéo illisible (trouvé par ChatGPT) | Tests automatiques, Chrome avec fausse IA, page rechargée. Pas avec une vraie IA. APK non refait |
