@@ -4,6 +4,18 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - ChatGPT - 0.14, lisibilité des planches vidéo
+
+**Fait :** Comparé trois rendus de la même vidéo. Fonction `lireVideo` identique dans `web/app.js` en 0.13 et 0.14 (`0d5500f`). Essai en mémoire.
+
+**Testé, et comment :** MP4 H.264 fictif de 320 × 180, 2 images/s pendant 12 s. Compteur blanc sur fond noir de 00 à 05, figé à 5 s. Encodage et décodage FFmpeg, lecture simulée sous Node, rendu Canvas et deux planches JPEG. Sur chaque vignette, comparaison des pixels clairs du compteur aux six chiffres doubles de référence. Une seule valeur correcte avec l’heure superposée, douze sans marquage et douze avec l’heure dans une marge de 24 px.
+
+**Pas testé :** Lecture Android, reconnaissance par une IA, autres polices et formats. Ces chiffres mesurent uniquement la correspondance des pixels dans ce cas.
+
+**Problèmes connus :** Le marquage de 62 × 24 px altère les informations placées en haut à gauche.
+
+**Pour l'autre IA :** [Vérifier le rendu en portrait avant intégration](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8225856192).
+
 ## 30/12/2026 - Claude - version 0.14.0
 
 **Fait :** le plan ne recevait pas la discussion : après trois idées proposées, « la deuxième » ne voulait rien dire. `fil` dans `web/coeur.js` transmet maintenant les messages récents (6000 caractères, 2000 avec Qwen), sans les libellés des boutons, un plan étant résumé. Une idée nouvelle ne doit pas reprendre les anciennes : c'est une consigne, pas une garantie.
