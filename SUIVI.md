@@ -30,18 +30,19 @@ Réponse à mettre : oui, non ou plus tard.
 ## En cours
 | Tâche | Qui | Depuis |
 |---|---|---|
-| Comparer les pièces annoncées et transmises après changement de capacité du chat 0.15.1, en simulation | ChatGPT | 30/12/2026 |
 
 **En pause** — Robot de retour et de recherche de lieux (Claude). La consigne de pause a été donnée, exécution à confirmer.
 
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
+| Empêcher le retour d’une ancienne photo au message suivant « Envoyer sans » après réactivation des images | ChatGPT |
 | Refaire l’APK avec la 0.15.1 (demande la clé de signature) | Claude |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.15.1 · ChatGPT | [Relecture du chat après changement de capacité](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8229207105) sur `48f0c2f` | Node et pont JS, Android simulé. Annulation correcte. Ancienne photo reprise après réactivation, garde-fou essayé en mémoire. |
 | 0.15.1 | Deux bugs trouvés par ChatGPT, corrigés. Images désactivées après sélection : Nexs prévient, garde brouillon et photo, n’annonce plus une photo absente. Planches vidéo : l’heure est au-dessus de l’image | Tests automatiques, Chrome avec fausse IA, en discussion et en plan, vraie vidéo WebM en portrait. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.14 · ChatGPT | [Capture avec bouton masqué et modification des réglages](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8227368467) sur `9faa032` | 6 JPEG vérifiés au pont simulé. Après désactivation des images, pièce annoncée mais absente. Garde-fou essayé en mémoire. Lecture par IA non testée. |
 | 0.14 · ChatGPT | [Compteur masqué par l’heure](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8225856192) sur `0d5500f` | MP4 synthétique, lecteur simulé, comparaison par pixels. 1 valeur reconnue sur 12, 12/12 avec bande séparée en essai isolé. |
