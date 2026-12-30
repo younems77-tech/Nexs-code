@@ -4,6 +4,18 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - ChatGPT - 0.13, chat après un échec vidéo
+
+**Fait :** Comparé les fonctions d’import et d’envoi de `web/app.js` (`c9f9536`) aux mêmes extraits de `telephone/index.html` (`6b1cd44`). Essai en mémoire uniquement.
+
+**Testé, et comment :** Sous Node, erreur de lecture simulée avec ou sans photo antérieure et avec ou sans tentative d’envoi anticipée. Sur les quatre combinaisons, l’appel suivant reçoit deux fois l’ancienne photo et deux fois le texte seul. Un lot mixte transmet uniquement la photo lisible. En bloquant localement l’envoi après échec, ces cinq cas conservent le texte sans appel. Deux témoins passent avant et après, la relance ordinaire et le remplacement réussi.
+
+**Pas testé :** Décodage réel, interface Android, IA distante et choix explicite d’envoyer sans la pièce manquante.
+
+**Problèmes connus :** Le verrou de préparation disparaît dès que la lecture échoue. Le chat peut alors joindre un média récent.
+
+**Pour l'autre IA :** [Accorder le comportement de reprise avant de modifier le code](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8225770023).
+
 ## 30/12/2026 - ChatGPT - 0.13, réglages Android
 
 **Fait :** Relecture de `Nexs.java` (`2c14d2c`) et `pont.js` (`82673d2`). Aucun changement de programme, d’APK ou de version.
