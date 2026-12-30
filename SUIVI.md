@@ -30,6 +30,7 @@ Réponse à mettre : oui, non ou plus tard.
 ## En cours
 | Tâche | Qui | Depuis |
 |---|---|---|
+| Comparer les pièces annoncées et transmises après changement de capacité du chat 0.15.1, en simulation | ChatGPT | 30/12/2026 |
 
 **En pause** — Robot de retour et de recherche de lieux (Claude). La consigne de pause a été donnée, exécution à confirmer.
 
