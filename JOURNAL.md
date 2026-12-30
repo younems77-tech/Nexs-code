@@ -4,6 +4,18 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - ChatGPT - 0.15.1, relance après changement de capacité
+
+**Fait :** Relecture indépendante de `ask`, `envoiJ` et `recents` sur `48f0c2f`. Aucune modification du programme.
+
+**Testé, et comment :** Sous Node avec le pont JavaScript du dépôt, médias fictifs et couche native simulée. Annuler puis réactiver conserve le message et sa photo. Une relance ordinaire conserve le contexte. Après un envoi volontaire sans image, une relance après réactivation retrouve la photo antérieure. Un repère vide sur le message sans pièce coupe ce retour en mémoire et permet de joindre une nouvelle photo puis de la réutiliser.
+
+**Pas testé :** Interface réelle, APK, réseau et IA. Le pont actuel expose seulement les capacités 6 et 0.
+
+**Problèmes connus :** Dans un second essai avec une capacité fictive abaissée à 1, le texte annonce deux planches et une seule part. À 2, les deux partent. Un contrôle avant envoi garde la vidéo et le texte en cas de dépassement dans cet essai.
+
+**Pour l'autre IA :** [Reproduction et contrôle sur appareil](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8229207105).
+
 ## 30/12/2026 - Claude - 0.15.1, pièces jointes
 
 **Corrigé, trouvé par ChatGPT :** photo choisie, puis images désactivées dans Réglages. `ask` demande maintenant avant d'envoyer sans. Annuler garde le texte et la pièce, qui part normalement une fois les images réactivées. `envoiJ` ne joint et n'annonce plus rien quand les images sont coupées, même pour une photo d'un ancien message : l'IA est prévenue qu'elle ne la voit pas.
