@@ -1,0 +1,4 @@
+Le moteur du cerveau (libnexs.so dans l'APK) est llama-server de llama.cpp, licence MIT, sans modification.
+Source : paquet llama-cpp-python 0.3.38 (PyPI), dossier vendor/llama.cpp.
+Construit avec zig 0.17.1, cible aarch64-linux-musl, statique, armv8.2 + dotprod + fp16, sans OpenSSL ni interface web.
+Le modèle n'est pas dans l'APK. Il est téléchargé à la demande : Qwen3.5-2B-Q4_K_M, licence Apache 2.0, dépôt unsloth sur Hugging Face, version fixée dans Cerveau.java.

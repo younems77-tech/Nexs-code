@@ -83,10 +83,42 @@ function accueil(){
 const rafraichir=()=>{const v=document.body.dataset.view;if(v==='accueil')accueil();if(v==='boite')boite()}
 $('bAccueil').onclick=()=>view('accueil');$('bBoite').onclick=()=>{dossier=null;view('boite')};$('bNexs').onclick=()=>view('chat');$('bCode').onclick=()=>view('editor')
 
-// Appli Android : le cerveau se choisit et se change ici. La clé reste dans le téléphone.
+// Recherche Wikipédia (appli seulement) : quand on la demande, avec une fiche gardée pour la prochaine fois.
+const VEUTCHERCHER=/recherch|renseigne|documente|wikip|sur (internet|le net|le web)|cherche (des infos|ce que|qui|quoi)/i
+const lireFiches=()=>{try{const l=JSON.parse(localStorage.getItem('NEXS/fiches')||'[]');return Array.isArray(l)?l.filter(x=>x?.titre&&typeof x.texte==='string'):[]}catch{return []}}
+const plat=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+async function recherche(q,histo,wait,signal){
+ if(!appli)return null
+ const dire=t=>{const d=wait.querySelector('div');if(d)d.textContent=t},fiches=lireFiches(),mots=' '+plat(q).replace(/[^a-z0-9]+/g,' ')+' '
+ if(!VEUTCHERCHER.test(q)){const l=fiches.filter(f=>{const t=plat(f.titre).replace(/\(.*/,'').replace(/[^a-z0-9]+/g,' ').trim();return t.length>3&&mots.includes(' '+t+' ')}).slice(0,2);return l.length?l:null}
+ dire('Je cherche…');let sujet='';try{sujet=(await sample('Donne le sujet à chercher sur Wikipédia : un à quatre mots, sans phrase, sans guillemets, rien d’autre.\n\n====\n\nDiscussion : '+String(histo||'').slice(-600)+'\n\nDemande : '+q.slice(0,500),{signal,max:30})).text.split('\n').find(x=>x.trim())||''}catch(e){if(signal.aborted)throw e}
+ sujet=sujet.replace(/["«»*.:]/g,' ').trim().slice(0,70)||q.slice(0,70);dire('Je lis Wikipédia : '+sujet+'…')
+ let l;try{l=await appli.chercher(sujet)}catch(e){if(signal.aborted)throw e;toast(e.message);return null}
+ if(signal.aborted)throw new DOMException('','AbortError')
+ if(l.length)try{localStorage.setItem('NEXS/fiches',JSON.stringify([...l.map(x=>({...x,texte:x.texte.slice(0,3000)})),...fiches.filter(f=>!l.some(x=>x.url===f.url))].slice(0,60)))}catch{}
+ dire('Je réfléchis avec ce que j’ai trouvé…');return l
+}
+function sourcesWeb(m,web,q){
+ if(web?.length){const d=node('p','Sources : ');web.forEach((x,i)=>{if(!/^https:\/\/(fr|en)\.wikipedia\.org\//.test(x.url))return;const a=node('a',x.titre);a.href=x.url;a.target='_blank';if(i)d.append(', ');d.append(a)});m.append(d)}
+ else if(appli&&q&&!web)m.append(action('Chercher sur Wikipédia',()=>{if(busy)return;$('mode').value='chat';$('question').value='Fais une recherche : '+q;$('send').click()}))
+}
+// Appli Android : un cerveau dans le téléphone, sans clé. Un service en ligne reste possible.
+const Go=n=>(n/1e9).toFixed(1).replace('.',',')+' Go'
+const etatCerveau=()=>{const l=appli.local();return l.etat==='cours'?'Téléchargement '+l.pourcent+' %':'Installer le cerveau'}
+function suivreCerveau(maj){
+ clearInterval(suivreCerveau.t);suivreCerveau.t=setInterval(async()=>{const l=appli.local();maj?.(l);if(l.etat==='cours')return void refresh();clearInterval(suivreCerveau.t);await brancher();if(l.etat==='pret'){toast('Nexs est prêt.');if($('installe')){closePop();view('chat');if($('question').value.trim()&&!busy)ask()}}else if(l.erreur)toast(l.erreur)},1000)
+}
+function installerCerveau(){
+ const l=appli.local(),b=node('div');b.id='installe'
+ if(l.impossible){modal('Le cerveau de Nexs',b,p(l.impossible),action('Utiliser un service en ligne',reglerAppli));return}
+ const info=p(''),bar=node('progress');bar.max=100;const boutons=node('div',undefined,'boutons')
+ const maj=l=>{bar.hidden=l.etat!=='cours';bar.value=l.pourcent;info.textContent=l.etat==='cours'?(l.attente?'En attente du Wi-Fi…':Go(l.recu)+' sur '+Go(l.total)+'. Tu peux fermer l’appli, ça continue.'):l.erreur||'';boutons.replaceChildren(...(l.etat==='cours'?[...(l.attente?[action('Continuer en 5G',()=>{appli.telechargerCerveau(true);suivreCerveau(maj)},'primary')]:[]),action('Arrêter',()=>{appli.arreterCerveau();maj(appli.local());refresh()})]:[action('Installer en Wi-Fi',()=>{appli.telechargerCerveau(false);maj(appli.local());suivreCerveau(maj)},'primary'),action('Installer en 5G',()=>{appli.telechargerCerveau(true);maj(appli.local());suivreCerveau(maj)})]))}
+ b.append(p('Nexs va réfléchir directement dans ton téléphone. Pas de clé, pas de compte. Un seul téléchargement de 1,3 Go, puis ça marche même sans Internet.'),...(l.ram<5.5e9?[p('Ton téléphone a peu de mémoire. Ça peut être lent.')]:[]),bar,info,boutons);maj(l);modal('Installer le cerveau de Nexs',b,action('Plutôt un service en ligne',reglerAppli));if(l.etat==='cours')suivreCerveau(maj)
+}
+if(appli)addEventListener('DOMContentLoaded',()=>{if(appli.local().etat==='cours')suivreCerveau()})
 const CERVEAUX=[['Google Gemini','https://generativelanguage.googleapis.com/v1beta/openai','https://aistudio.google.com/apikey',true],['OpenRouter','https://openrouter.ai/api/v1','https://openrouter.ai/keys',false],['Mistral','https://api.mistral.ai/v1','https://console.mistral.ai/api-keys',false],['Qwen sur mon PC','http://192.168.1.10:11434/v1','',false],['Autre','','',false]]
 function reglerAppli(){
- const e=appli.etat(),s=node('select'),u=node('input'),k=node('input'),m=node('select'),im=node('input'),info=p(''),lien=node('a','Créer ma clé sur le site');CERVEAUX.forEach((c,i)=>s.append(new Option(c[0],i)))
+ const e=appli.etat(),loc=appli.local(),s=node('select'),u=node('input'),k=node('input'),m=node('select'),im=node('input'),info=p(''),lien=node('a','Créer ma clé sur le site');CERVEAUX.forEach((c,i)=>s.append(new Option(c[0],i)))
  const i0=CERVEAUX.findIndex(c=>c[1]&&c[1]===e.url);s.value=i0>=0?i0:e.url?(/^http:/.test(e.url)?3:4):0;u.type='url';k.type='password';k.autocomplete='off';im.type='checkbox';lien.target='_blank'
  const champ=(t,x)=>{const l=node('label',t);l.append(x);return l},lu=champ('Adresse',u),lm=champ('Modèle',m)
  const modeles=(l,v)=>{m.replaceChildren(new Option(l.length?'Choisis un modèle':'Cherche d’abord les modèles',''),...l.map(x=>new Option(x,x)));m.value=l.includes(v)?v:''}
@@ -96,5 +128,8 @@ function reglerAppli(){
  const ch=action('Chercher les modèles',async()=>{if(!poser())return;info.textContent='Je cherche…';try{const l=await appli.modeles();k.value='';k.placeholder='Enregistrée';modeles(l,m.value);info.textContent=l.length?l.length+' modèles trouvés. Choisis-en un, puis enregistre.':'Aucun modèle trouvé.'}catch(x){info.textContent=x.message}})
  const li=node('label',undefined,'coche');li.append(im,document.createTextNode('Ce modèle voit les photos'))
  const v=action('Chercher une mise à jour',async()=>{v.disabled=true;const r=await appli.majour();v.disabled=false;if(r.erreur)return toast(r.erreur);if(!r.neuf)return toast('Tu as la dernière version.');if(await oui('Nexs '+r.nom+' est sortie. Je la télécharge ? Tes créations restent en place.','Télécharger'))appli.telecharger()})
- modal('Réglages',node('b','Le cerveau de Nexs'),p('Nexs, tes jeux et tes dossiers sont dans ton téléphone. Le cerveau se change quand tu veux : si un service s’arrête, tu en mets un autre.'),champ('Service',s),lien,lu,champ('Clé',k),ch,lm,li,info,action('Enregistrer',async()=>{if(!m.value)return void(info.textContent='Choisis un modèle.');if(!poser())return;await brancher();closePop();toast('Cerveau branché.')},'primary'),p('La clé reste dans ce téléphone. Tes messages partent chez le service choisi, avec ses limites et ses prix.'),...(e.url?[action('Oublier ce cerveau',()=>{appli.oublier();brancher();closePop();toast('Cerveau et clé effacés.')},'danger')]:[]),node('b','Version '+e.version),v)
+ const ligne=node('details'),fi=lireFiches().length;ligne.append(node('summary','Utiliser un service en ligne'));ligne.open=!e.local||loc.etat!=='pret'
+ const mien=node('div',undefined,'sauve2');mien.append(node('b','Le cerveau de Nexs'),p(e.local?loc.etat==='pret'?'Qwen 3.5, dans ton téléphone. Gratuit, sans clé, même sans Internet. Pour un gros jeu en 3D, un cerveau en ligne plus fort fera mieux.':'Pas encore installé.':'En ce moment : '+e.modele+', en ligne.'),...(loc.etat==='pret'?[...(e.local?[]:[action('Revenir au cerveau du téléphone',async()=>{appli.oublier();await brancher();closePop();toast('Nexs réfléchit dans ton téléphone.')},'primary')]),action('Supprimer le modèle ('+Go(loc.total)+')',async()=>{if(!await oui('Supprimer le cerveau de ce téléphone ? Il faudra le retélécharger.','Supprimer'))return;appli.arreterCerveau();await brancher();closePop()},'danger')]:[action('Installer dans le téléphone',installerCerveau,e.local?'primary':'')]))
+ ligne.append(champ('Service',s),lien,lu,champ('Clé',k),ch,lm,li,info,action('Enregistrer',async()=>{if(!m.value)return void(info.textContent='Choisis un modèle.');if(!poser())return;await brancher();closePop();toast('Cerveau branché.')},'primary'),p('La clé reste dans ce téléphone. Tes messages partent chez le service choisi, avec ses limites et ses prix.'),...(e.url?[action('Oublier ce service et sa clé',()=>{appli.oublier();brancher();closePop();toast('Service et clé effacés.')},'danger')]:[]))
+ modal('Réglages',mien,ligne,...(fi?[node('b','Fiches apprises'),p(fi+(fi>1?' sujets gardés':' sujet gardé')+' après ses recherches.'),action('Effacer les fiches',()=>{localStorage.removeItem('NEXS/fiches');closePop();toast('Fiches effacées.')})]:[]),node('b','Version '+e.version),v)
 }

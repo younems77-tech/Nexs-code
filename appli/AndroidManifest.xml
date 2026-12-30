@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.nexs.code">
  <uses-permission android:name="android.permission.INTERNET"/>
- <application android:label="Nexs" android:icon="@mipmap/icone" android:allowBackup="false" android:usesCleartextTraffic="true" android:hardwareAccelerated="true" android:theme="@android:style/Theme.Material.NoActionBar">
+ <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+ <application android:extractNativeLibs="true" android:label="Nexs" android:icon="@mipmap/icone" android:allowBackup="false" android:usesCleartextTraffic="true" android:hardwareAccelerated="true" android:theme="@android:style/Theme.Material.NoActionBar">
   <activity android:name="nexs.Nexs" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|fontScale">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>

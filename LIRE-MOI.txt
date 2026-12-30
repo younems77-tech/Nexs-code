@@ -1,5 +1,12 @@
-NEXS CODE   /   0.14   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.15   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.15 (appli Android)
+
+• Le cerveau est dans le téléphone : Qwen 3.5 2B. Pas de clé, pas de compte. Un téléchargement de 1,3 Go, puis il marche sans Internet.
+• Il est bien pour discuter, chercher des idées et écrire de petites choses. Pour un gros jeu, un cerveau plus fort fait mieux : ton PC ou un service en ligne, dans Réglages.
+• « Fais tes recherches » : Nexs lit Wikipédia, donne ses sources et garde une fiche du sujet.
+• Pas encore essayé sur un vrai téléphone.
 
 NOUVEAU DANS LA 0.14
 

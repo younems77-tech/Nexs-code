@@ -48,6 +48,7 @@ Réponse à mettre : oui, non ou plus tard.
 | 0.13 · ChatGPT | [Relecture du pont Android et cycle de la clé](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8224127165) sur `9b90192` | 9 contrôles Java réussis avec stockage simulé, modèles et chat sous Node avec faux pont. Isolation des cadres à confirmer sur Android. |
 | 0.14 | Le plan tient compte de la discussion, mémoire de discussion plus longue. Corrigé : jeux refusés à cause d'un mot dans un dialogue, ancienne photo envoyée après une vidéo illisible (trouvé par ChatGPT) | Tests automatiques, Chrome avec fausse IA, page rechargée. Pas avec une vraie IA. APK non refait |
 | 0.13 | Appli Android, demandée par le propriétaire. Accueil avec idées, créations en dossiers, sauvegarde, cerveau remplaçable | Chrome, fausse IA et faux pont Android. Pas sur un vrai téléphone |
+| 0.15 | Appli : cerveau Qwen 3.5 dans le téléphone sans clé, recherches Wikipédia avec sources et fiches | Moteur ARM sous QEMU avec mini-modèle, Chrome avec faux Android. Pas sur un vrai téléphone |
 | 0.2 à 0.4 | Jeux Roblox : plan, trois scripts, installation, test et réparation | Studio simulé |
 | 0.5, 0.6 | Étude des jeux Roblox les plus joués, kit d'interface | Tests automatiques |
 | 0.7 | Jeux 2D sur téléphone, trois robots | Chrome, fausse IA |

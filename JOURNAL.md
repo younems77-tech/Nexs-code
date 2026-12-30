@@ -15,6 +15,13 @@ Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 **Problèmes connus :** Si la capacité image passe de six à zéro entre sélection et envoi, le message part avec une description de photo sans données visuelles. En essai isolé, un contrôle avant envoi conserve texte et pièce, puis la réactivation permet de renvoyer le même JPEG. Un message suivant en mode texte seul ne mentionne plus de photo.
 
 **Pour l'autre IA :** [Scénario à vérifier sur appareil](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8227368467).
+## 30/12/2026 - Claude - 0.15, cerveau dans le téléphone et recherches
+
+**Fait :** demandé par le propriétaire. `appli/src/nexs/Cerveau.java` télécharge Qwen 3.5 2B et lance llama-server sur 127.0.0.1 avec une clé tirée au hasard. `Wiki.java` cherche sur Wikipédia. Consigne courte pour ce petit cerveau dans `coeur.js` (`LEGER`). Origine du moteur dans `appli/MOTEUR.txt`.
+
+**Testé, et comment :** moteur ARM lancé sous QEMU avec un mini-modèle Qwen 3.5 aux poids au hasard : démarrage, réponse au fil de l'eau, JSON imposé, refus sans clé. Interface dans Chrome avec faux pont Android. **Pas testé :** vrai téléphone, vrai modèle, vraie recherche Wikipédia, téléchargement réel.
+
+**À savoir :** ne pas refaire l'APK sans la clé de signature et le moteur. `appli/version.json` et `appli/Nexs.apk` vont ensemble.
 
 ## 30/12/2026 - ChatGPT - 0.14, lisibilité des planches vidéo
 

@@ -274,7 +274,7 @@ function scan(){
 }
 $('scan').onclick=scan
 function setup(){
- if(appli)return reglerAppli()
+ if(appli)return appli.etat().pret?reglerAppli():installerCerveau()
  const panel=node('div',undefined,'inline')
  for(const [id,title,value] of [['watts','Watts',250],['hours','h / jour',2],['price','€/kWh',0.20]]){
   const label=node('label',title),i=node('input');i.id=id;i.type='number';i.value=value;i.step='any';i.min=0;if(id==='hours')i.max=24;label.append(i);panel.append(label)
@@ -304,10 +304,10 @@ async function api(url,data={},signal){
  if(nuage){
   if(url==='/status')return {ready:!!sample}
   if(url!=='/chat')throw Error('Disponible seulement dans la version Windows.')
-  if(!sample)throw Error(appli?'Ajoute d’abord un cerveau dans Réglages.':'Le cerveau n’est pas disponible ici. Ouvre la page connecté à ton compte Claude.')
-  const {images,...reste}=data,[sys,usr]=C.messages(reste)
+  if(!sample)throw Error(appli?'Installe d’abord le cerveau de Nexs.':'Le cerveau n’est pas disponible ici. Ouvre la page connecté à ton compte Claude.')
+  const {images,...reste}=data;if(appli?.etat().local)reste.leger=true;const [sys,usr]=C.messages(reste)
   try{
-   const r=await sample(sys.content+'\n\n====\n\n'+usr.content,{signal,cache:false,...(images?.length&&imagesMax?{images:images.slice(0,imagesMax)}:{}),modelTier:data.mode==='chat'?'default':'complex',onText:data.onText?x=>data.onText(x.text):undefined})
+   const r=await sample(sys.content+'\n\n====\n\n'+usr.content,{signal,cache:false,...(appli?{schema:C.SCHEMAS[data.mode]}:{}),...(images?.length&&imagesMax?{images:images.slice(0,imagesMax)}:{}),modelTier:data.mode==='chat'?'default':'complex',onText:data.onText?x=>data.onText(x.text):undefined})
    if(r.truncated)throw Error('Réponse coupée. Demande quelque chose de plus court.')
    return {text:r.text}
   }catch(e){if(signal?.aborted)throw new DOMException('','AbortError');throw Error({not_granted:'Tu n’as pas autorisé Nexs à utiliser Claude. Recharge la page pour qu’il te redemande.',rate_limited:'Limite atteinte pour le moment. Attends un peu et réessaie.'}[e?.code]||e?.message||'Le cerveau n’a pas répondu.')}
@@ -319,7 +319,7 @@ async function api(url,data={},signal){
 async function refresh(){
  let state='Démo locale',msg=''
  if(!offline){
-  try{const st=await api('/status');ready=st.ready;state=ready?'IA prête':appli?'Ajouter un cerveau':nuage?'Connexion…':'Modèle absent';msg=ready?'Modèle local disponible.':'Ollama est disponible. Télécharge le modèle pour commencer.'}
+  try{const st=await api('/status');ready=st.ready;state=ready?'IA prête':appli?etatCerveau():nuage?'Connexion…':'Modèle absent';msg=ready?'Modèle local disponible.':'Ollama est disponible. Télécharge le modèle pour commencer.'}
   catch(e){state='IA hors ligne';ready=false;msg=e.message}
  }
  $('state').textContent=state;$('led').classList.toggle('on',ready)
@@ -356,8 +356,9 @@ async function ask(){
  const refs=docs.filter(d=>d!==f&&!d.demo).map(d=>d.name+(engine==='ue'&&d.name.replace(/\.(cpp|h|hpp)$/i,'')===pair?'\n'+d.src.slice(0,2000):'')).join('\n').slice(0,3000)
  const mis=prendre(),vus=mis.length||mis.perdu?mis:recents();$('question').value='';view('chat');moi(q,mis);const wait=post(mode==='edit'?'Je lis '+f.name+'…':'…')
  const ok=await occupe(wait,async signal=>{
-  const r=await api('/chat',{engine,tone:tone(),project,name:f.name,source:f.demo&&mode==='chat'?'':src,history,memory:mem(),refs,ask:q,mode,...(engine==='tel'?{plan:{genre:estMonde(src)?'monde':/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'}}:{}),...envoiJ(vus,mis.perdu),onText:mode==='chat'?t=>{wait.querySelector('div').textContent=t;bottom()}:undefined},signal)
-  if(mode!=='edit'){wait.remove();signe(post(r.text));return true}
+  const web=mode==='chat'?await recherche(q,history,wait,signal):null
+  const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,name:f.name,source:f.demo&&mode==='chat'?'':src,history,memory:mem(),refs,ask:q,mode,...(engine==='tel'?{plan:{genre:estMonde(src)?'monde':/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'}}:{}),...envoiJ(vus,mis.perdu),onText:mode==='chat'?t=>{wait.querySelector('div').textContent=t;bottom()}:undefined},signal)
+  if(mode!=='edit'){wait.remove();const m=signe(post(r.text));sourcesWeb(m,web,q);return true}
   const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep)
   wait.remove();const m=signe(post((rep.summary||'Voilà ma proposition.')+(rep.tests?'\n\n**À tester par toi :** '+rep.tests:'')))
   m.append(action('Voir les changements',()=>change(f,src,apres,rep.summary||''),'primary'));return true
@@ -368,9 +369,10 @@ let planJoints=[]
 async function planifier(q){
  const history=hist(),mis=prendre();if(mis.length)planJoints=mis;else if(!plan)planJoints=mis.perdu?[]:recents();$('question').value='';view('chat');moi(q,mis);const wait=post('Je réfléchis à ton idée…')
  const ok=await occupe(wait,async signal=>{
-  const r=await api('/chat',{engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan,history,...envoiJ(mis.perdu?mis:planJoints,mis.perdu)},signal),x=C.lireJSON(r.text)
+  const web=await recherche(q,history,wait,signal)
+  const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan,history,...envoiJ(mis.perdu?mis:planJoints,mis.perdu)},signal),x=C.lireJSON(r.text)
   if(!x.titre||!Array.isArray(x.boucle))throw Error('Plan incomplet. Réessaie.')
-  plan=x;wait.remove();const m=post(x.avis||'Voilà mon plan.',false,'NEXS / PLAN');cartePlan(m,x);signe(m);setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
+  plan=x;wait.remove();const m=post(x.avis||'Voilà mon plan.',false,'NEXS / PLAN');cartePlan(m,x);signe(m);sourcesWeb(m,web);setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
  })
  if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}
 }
