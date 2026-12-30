@@ -164,8 +164,11 @@ console.log('OK • monde en 3D : histoire vérifiée, erreurs trouvées.')
 for(const e of ['tel','rb'])assert(C.messages({mode:'plan',engine:e,ask:'x'})[0].content.includes('"questions"'))
 console.log('OK • histoires : liens, impasses, reprise et fins.')
 console.log('OK • téléphone : moteur, exemple et interdits.')
-{const {readFileSync:rf}=await import('node:fs'),l=rf(new URL('web/app.js',import.meta.url),'utf8').split('\n'),f=n=>l.find(x=>x.startsWith('const '+n+'=')),E=max=>Function('imagesMax',f('nomJ')+'\n'+f('envoiJ')+';return envoiJ')(max),ph=[{blobs:['b'],info:'photo'}]
- assert.deepEqual(E(6)(ph,false),{images:['b'],jointes:'Images jointes : photo.'});assert.deepEqual(E(6)([],false),{});const z=E(0)(ph,false);assert(!z.images&&z.jointes.includes('Aucune image n’est transmise')&&!z.jointes.includes('Images jointes'));assert(E(0)([],true).jointes.includes('pas pu être transmise'))}
+{const {readFileSync:rf}=await import('node:fs'),l=rf(new URL('web/app.js',import.meta.url),'utf8').split('\n'),f=n=>l.find(x=>x.startsWith('const '+n+'=')),bloc=l.slice(l.findIndex(x=>x.startsWith('const envoiJ=')),l.findIndex(x=>x.startsWith('function moi('))).join('\n'),E=max=>Function('imagesMax',f('nomJ')+'\n'+bloc+';return envoiJ')(max),ph=[{blobs:['b'],info:'photo'}]
+ assert.deepEqual(E(6)(ph,false),{images:['b'],jointes:'Images jointes : photo.'});assert.deepEqual(E(6)([],false),{});const z=E(0)(ph,false);assert(!z.images&&z.jointes.includes('Aucune image n’est transmise')&&!z.jointes.includes('Images jointes'));assert(E(0)([],true).jointes.includes('pas pu être transmise'))
+ const film=[{blobs:['1','2'],info:'vidéo'}],un=E(1)(film,false);assert(!un.images&&!un.jointes.includes('Images jointes')&&un.jointes.includes('Pas transmis'));const deux=E(2)([...ph,...film],false);assert.deepEqual(deux.images,['b']);assert(deux.jointes.includes('Images jointes : photo.'))
+ // Un message envoyé sans sa photo masque les plus anciennes, même une fois les images réactivées.
+ const R=n=>Function('$',f('recents')+';return recents()')(()=>({children:n})),A=[{blobs:['a'],info:'photo'}],vide=Object.assign([],{perdu:true}),rec=R([{_joints:A},{},{_joints:vide},{}]);assert.equal(rec,vide);const apres=E(6)(rec,false);assert(!apres.images&&apres.jointes.includes('message précédent'));assert.equal(R([{_joints:A},{}]),A)}
 console.log('OK • pièces jointes : rien d’annoncé qui ne parte pas.')
 const cr=C.messages({mode:'critique',engine:'tel',plan:{titre:'x'},memory:'Goût • Rebond : Trop dur',done:[{code:'const jeu={}'}],essais:[{nom:'hasard',score:3}]})
 assert(cr[0].content.includes('tu es le critique')&&cr[1].content.includes('Trop dur')&&cr[1].content.includes('hasard'))

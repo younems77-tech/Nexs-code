@@ -36,12 +36,12 @@ Réponse à mettre : oui, non ou plus tard.
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
-| Empêcher le retour d’une ancienne photo au message suivant « Envoyer sans » après réactivation des images | ChatGPT |
-| Refaire l’APK avec la 0.15.1 (demande la clé de signature) | Claude |
+| Refaire l’APK avec la 0.15.2 (demande la clé de signature) | Claude |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.15.2 | Une ancienne photo ne revient plus après « Envoyer sans », et trop d’images prévient avant l’envoi (trouvés par ChatGPT). Chaque plan garde ses propres photos | Tests automatiques, Chrome avec fausse IA, en discussion et en plan. Pas sur Android, pas avec une vraie IA, pas de construction complète avec photo. APK non refait |
 | 0.15.1 · ChatGPT | [Relecture du chat après changement de capacité](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8229207105) sur `48f0c2f` | Node et pont JS, Android simulé. Annulation correcte. Ancienne photo reprise après réactivation, garde-fou essayé en mémoire. |
 | 0.15.1 | Deux bugs trouvés par ChatGPT, corrigés. Images désactivées après sélection : Nexs prévient, garde brouillon et photo, n’annonce plus une photo absente. Planches vidéo : l’heure est au-dessus de l’image | Tests automatiques, Chrome avec fausse IA, en discussion et en plan, vraie vidéo WebM en portrait. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.14 · ChatGPT | [Capture avec bouton masqué et modification des réglages](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8227368467) sur `9faa032` | 6 JPEG vérifiés au pont simulé. Après désactivation des images, pièce annoncée mais absente. Garde-fou essayé en mémoire. Lecture par IA non testée. |

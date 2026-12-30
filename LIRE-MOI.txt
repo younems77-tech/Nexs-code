@@ -1,5 +1,12 @@
-NEXS CODE   /   0.15.1   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.15.2   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.15.2
+
+• Si tu envoies un message sans sa photo, Nexs ne ressort plus une ancienne photo à la place au message suivant. Il sait qu’il n’a pas vu la tienne.
+• Chaque plan garde ses propres photos. Celles d’une autre idée ne se glissent plus dans le jeu que tu construis.
+• Trop de photos pour le cerveau choisi : Nexs te le dit et garde ton message, au lieu d’en laisser une de côté sans prévenir.
+• Pour la page téléphone. L’appli Android reste en 0.15 jusqu’à sa prochaine fabrication.
 
 NOUVEAU DANS LA 0.15.1
 

@@ -114,9 +114,11 @@ $('question').addEventListener('paste',e=>{const l=[...(e.clipboardData?.files||
 function prendre(){const l=joints;l.perdu=perdu;joints=[];rates=[];perdu=false;voirJoints();return l}
 function rendre(l){if(joints.length||perdu)return;joints=l;perdu=!!l.perdu;voirJoints()}
 const recents=()=>[...$('feed').children].slice(-6).reverse().find(n=>n._joints)?._joints||[]
-// Images coupées dans les Réglages : une ancienne image ne part pas, et l'IA ne croit pas la voir.
-const envoiJ=(l,manque)=>l.length&&!imagesMax?{jointes:'Aucune image n’est transmise : ce cerveau est réglé sans images. '+nomJ(l)+' : montré plus tôt, tu ne le vois pas maintenant. Dis-le si la demande en dépend, ne devine pas son contenu.'}:({...(l.length?{images:l.flatMap(x=>x.blobs)}:{}),...(l.length||manque?{jointes:(l.length?'Images jointes : '+nomJ(l)+'.':'')+(manque?' Une pièce jointe n’a pas pu être transmise : dis que tu ne l’as pas vue, ne devine pas son contenu.':'')}:{})})
-function moi(q,l){const m=post(q,true);if(l.length){m._joints=l;const d=node('div',undefined,'vues');d.append(...l.map(x=>vignette(x)));m.append(d);bottom()}return m}
+// N'annonce que ce qui part vraiment. manque : une pièce de ce message n'est pas partie. l.perdu : c'était dans un message d'avant.
+const envoiJ=(l,manque)=>{const part=[],reste=[];let n=0;for(const x of l)if(n+x.blobs.length<=imagesMax){part.push(x);n+=x.blobs.length}else reste.push(x)
+ const t=[part.length?'Images jointes : '+nomJ(part)+'.':'',reste.length?(imagesMax?'Pas transmis, trop d’images pour ce cerveau : ':'Aucune image n’est transmise : ce cerveau est réglé sans images. Montré plus tôt : ')+nomJ(reste)+'. Tu ne le vois pas maintenant. Dis-le si la demande en dépend, ne devine pas son contenu.':'',manque?'Une pièce jointe n’a pas pu être transmise : dis que tu ne l’as pas vue, ne devine pas son contenu.':l.perdu?'Une pièce jointe d’un message précédent n’est jamais partie : tu ne l’as pas vue. Dis-le seulement si la demande en dépend, ne devine pas son contenu.':''].filter(Boolean).join(' ')
+ return {...(n?{images:part.flatMap(x=>x.blobs)}:{}),...(t?{jointes:t}:{})}}
+function moi(q,l){const m=post(q,true);if(l.length||l.perdu)m._joints=l;if(l.length){const d=node('div',undefined,'vues');d.append(...l.map(x=>vignette(x)));m.append(d);bottom()}return m}
 function bottom(){$('feed').scrollTop=$('feed').scrollHeight}
 function intro(){
  $('feed').replaceChildren()
@@ -355,6 +357,7 @@ async function ask(){
   if(!await oui((joints.length>1?'Ces '+joints.length+' pièces ne partiront pas':'Ta '+joints[0].type+' ne partira pas')+' : ce cerveau est réglé sans images. Pour l’envoyer, annule et réactive les images dans Réglages. Sinon, j’envoie juste ton texte.','Envoyer sans'))return
   joints=[];perdu=true;voirJoints()
  }
+ if(joints.reduce((n,x)=>n+x.blobs.length,0)>imagesMax)return toast('Ce cerveau accepte '+imagesMax+' image'+(imagesMax>1?'s':'')+' par message, une vidéo compte pour deux. Retire une pièce.')
  if(busy)return
  const f=doc,src=f.src,mode=$('mode').value
  if(mode==='plan')return planifier(q)
@@ -372,14 +375,15 @@ async function ask(){
  })
  if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}
 }
-let planJoints=[]
+// Chaque plan garde ses propres photos : celles d'une autre idée ne le suivent pas.
+const photosPlan=new WeakMap()
 async function planifier(q){
- const history=hist(),mis=prendre();if(mis.length)planJoints=mis;else if(!plan)planJoints=mis.perdu?[]:recents();$('question').value='';view('chat');moi(q,mis);const wait=post('Je réfléchis à ton idée…')
+ const history=hist(),mis=prendre(),avant=recents(),garde=mis.length?mis:plan?photosPlan.get(plan)||[]:mis.perdu?mis:avant,vus=mis.length||mis.perdu?mis:avant.perdu?avant:garde;$('question').value='';view('chat');moi(q,mis);const wait=post('Je réfléchis à ton idée…')
  const ok=await occupe(wait,async signal=>{
   const web=await recherche(q,history,wait,signal)
-  const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan,history,...envoiJ(mis.perdu?mis:planJoints,mis.perdu)},signal),x=C.lireJSON(r.text)
+  const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan,history,...envoiJ(vus,mis.perdu)},signal),x=C.lireJSON(r.text)
   if(!x.titre||!Array.isArray(x.boucle))throw Error('Plan incomplet. Réessaie.')
-  plan=x;wait.remove();const m=post(x.avis||'Voilà mon plan.',false,'NEXS / PLAN');cartePlan(m,x);signe(m);sourcesWeb(m,web);setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
+  plan=x;photosPlan.set(x,[...garde]);wait.remove();const m=post(x.avis||'Voilà mon plan.',false,'NEXS / PLAN');cartePlan(m,x);signe(m);sourcesWeb(m,web);setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
  })
  if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}
 }
@@ -478,7 +482,7 @@ async function construireTel(x){
  const wait=post('Je code le jeu…'),dire=t=>{wait.querySelector('div').textContent=t;bottom()},theme=['Cartoon','Nature','Volcan','Glace','Neon','Sombre'].includes(x.theme)?x.theme:'Cartoon'
  await occupe(wait,async signal=>{
   let fic=[{id:'jeu',nom:'jeu.js',code:''}],r,notes=[],pb=[]
-  for(let k=0,probleme='';k<2;k++){const a=await api('/chat',{engine:'tel',mode:'file',target:'jeu',plan:x,memory:mem(),done:[],probleme,...envoiJ(planJoints),ask:'Écris le jeu.',onText:t=>dire('Je code le jeu… '+t.length+' caractères')},signal);fic[0].code='// thème : '+theme+'\n'+C.code(a.text);const lu=C.verifierTel(fic[0].code);if(!lu.length)break;if(k)throw Error('Le code n’est pas utilisable : '+lu.join(' ')+' Relance, je ferai autrement.');probleme=lu.join(' ')}
+  for(let k=0,probleme='';k<2;k++){const a=await api('/chat',{engine:'tel',mode:'file',target:'jeu',plan:x,memory:mem(),done:[],probleme,...envoiJ(photosPlan.get(x)||[]),ask:'Écris le jeu.',onText:t=>dire('Je code le jeu… '+t.length+' caractères')},signal);fic[0].code='// thème : '+theme+'\n'+C.code(a.text);const lu=C.verifierTel(fic[0].code);if(!lu.length)break;if(k)throw Error('Le code n’est pas utilisable : '+lu.join(' ')+' Relance, je ferai autrement.');probleme=lu.join(' ')}
   for(let tour=0;;tour++){
    dire(tour?'Je répare, puis mes robots rejouent. Essai '+(tour+1)+'…':'Mes robots jouent au jeu…')
    r=await robots(fic[0].code,theme,signal);pb=r.erreurs.concat(r.erreurs.length?[]:avisRobots(r).concat(manques(r,fic[0].code)).map(message=>({fichier:'jeu',ligne:null,message})))

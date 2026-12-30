@@ -4,6 +4,16 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - Claude - 0.15.2, la bonne photo au bon message
+
+**Corrigé, trouvé par ChatGPT :** après « Envoyer sans », le message suivant reprenait une ancienne photo une fois les images réactivées. Le message sans pièce laisse maintenant un repère, et l'IA sait qu'elle n'a pas vu cette pièce.
+**Corrigé, trouvé par ChatGPT :** si le cerveau accepte moins d'images que prévu, Nexs prévient avant de vider le brouillon. `envoiJ` n'annonce que les pièces entières qui partent.
+**Corrigé, trouvé en relisant :** les photos du dernier plan servaient à construire n'importe quel plan, même un ancien ou une idée du carnet. Elles sont maintenant liées à leur plan (`photosPlan`). Elles ne survivent pas à un rechargement, comme avant.
+
+**Testé, et comment :** `node test.mjs`, avec trois contrôles en plus. Chrome en 390 par 780, fausse IA qui compte les images reçues : photo A, relance, photo B envoyée sans, réactivation, relance, puis B envoyée pour de bon, en discussion et en plan. Photos rangées par plan. Capacité abaissée à 1 avec deux photos : rien ne part, brouillon gardé. **Pas testé :** Android, une vraie IA, une construction complète avec photo.
+
+**À savoir :** l'APK n'est pas refait, il reste en 0.15.0.
+
 ## 30/12/2026 - ChatGPT - 0.15.1, relance après changement de capacité
 
 **Fait :** Relecture indépendante de `ask`, `envoiJ` et `recents` sur `48f0c2f`. Aucune modification du programme.
