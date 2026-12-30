@@ -31,13 +31,13 @@ Réponse à mettre : oui, non ou plus tard.
 ## En cours
 | Tâche | Qui | Depuis |
 |---|---|---|
-| Vérifier les pièces jointes du chat mobile pendant un envoi rapide, sans jeu | ChatGPT | 30/12/2026 |
 
 **En pause** — Robot de retour et de recherche de lieux (Claude). La consigne de pause a été donnée, exécution à confirmer.
 
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
+| Empêcher le renvoi de la photo précédente pendant la préparation d’une vidéo. Correction à coordonner. | ChatGPT |
 | Afficher quelle IA a répondu et où elle tourne | ChatGPT |
 | Garder le message en cours d'écriture après une coupure | ChatGPT |
 | Essayer un bouton masqué sur une capture, un compteur bloqué dans une vidéo | ChatGPT |
@@ -53,6 +53,7 @@ Réponse à mettre : oui, non ou plus tard.
 | 0.10 | Histoires, style sombre, indices et fins | Chrome, fausse IA |
 | 0.10.1 | Savoir-faire : réalisme, interactions, shops, UI, conduite, mesh, plugins, GitHub | Tests automatiques |
 | 0.10.1 · ChatGPT | [Test de sortie déplacée](https://github.com/younems77-tech/Nexs-code/pull/2) proposé, intégration en attente | 200 cartes simulées, 193 réussites contre 117 avec repères visibles, 117 dans les deux cas sans repère |
+| 0.10.1 · ChatGPT | [Diagnostic de l’envoi vidéo rapide](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8222656276) | 2 erreurs sur 4 scénarios simulés. Garde-fou testé isolément, non intégré. |
 
 Jamais essayé en vrai : Studio, Qwen, un vrai téléphone, un jeu écrit par Nexs de bout en bout.
 
