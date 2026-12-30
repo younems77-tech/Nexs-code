@@ -30,18 +30,19 @@ Réponse à mettre : oui, non ou plus tard.
 ## En cours
 | Tâche | Qui | Depuis |
 |---|---|---|
-| Vérifier le choix du média après échec de lecture vidéo dans le chat mobile (essai isolé) | ChatGPT | 30/12/2026 |
 
 **En pause** — Robot de retour et de recherche de lieux (Claude). La consigne de pause a été donnée, exécution à confirmer.
 
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
+| Éviter la reprise d’une ancienne photo après échec vidéo et conserver le brouillon | ChatGPT |
 | Essayer un bouton masqué sur une capture, un compteur bloqué dans une vidéo | ChatGPT |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.13 · ChatGPT | [Diagnostic après échec vidéo](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8225770023) sur `c9f9536` | 7 scénarios Node, décodage et IA simulés. L’ancienne photo repart dans 2 cas. Blocage vérifié isolément, non intégré. |
 | 0.13 · ChatGPT | [Relecture du pont Android et cycle de la clé](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8224127165) sur `9b90192` | 9 contrôles Java réussis avec stockage simulé, modèles et chat sous Node avec faux pont. Isolation des cadres à confirmer sur Android. |
 | 0.13 | Appli Android, demandée par le propriétaire. Accueil avec idées, créations en dossiers, sauvegarde, cerveau remplaçable | Chrome, fausse IA et faux pont Android. Pas sur un vrai téléphone |
 | 0.2 à 0.4 | Jeux Roblox : plan, trois scripts, installation, test et réparation | Studio simulé |
