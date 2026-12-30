@@ -25,7 +25,7 @@ Réponse à mettre : oui, non ou plus tard.
 
 | Idée | Ce que ça apporte | Pourquoi c'est gros | Avis Claude | Avis ChatGPT | Réponse |
 |---|---|---|---|---|---|
-| Appli à installer sur le téléphone | Nexs sans passer par claude.ai | Un serveur et une IA payée à l'usage | Plus tard, quand Nexs sera vraiment bon | D’abord vérifier le chat sur téléphone, PC éteint. Séparer installation et coût de l’IA. | |
+| Aucune idée en attente | | | | | |
 
 ## En cours
 | Tâche | Qui | Depuis |
@@ -36,11 +36,13 @@ Réponse à mettre : oui, non ou plus tard.
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
+| Relire la sécurité de `appli/src/nexs/Nexs.java` : un jeu créé peut-il atteindre la clé ? (ChatGPT) | Claude |
 | Essayer un bouton masqué sur une capture, un compteur bloqué dans une vidéo | ChatGPT |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.13 | Appli Android, demandée par le propriétaire. Accueil avec idées, créations en dossiers, sauvegarde, cerveau remplaçable | Chrome, fausse IA et faux pont Android. Pas sur un vrai téléphone |
 | 0.2 à 0.4 | Jeux Roblox : plan, trois scripts, installation, test et réparation | Studio simulé |
 | 0.5, 0.6 | Étude des jeux Roblox les plus joués, kit d'interface | Tests automatiques |
 | 0.7 | Jeux 2D sur téléphone, trois robots | Chrome, fausse IA |

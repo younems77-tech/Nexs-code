@@ -4,6 +4,16 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - Claude - 0.13, appli Android et nouvelle interface
+
+**Fait :** demandé par le propriétaire. Accueil avec idées, créations en dossiers, sauvegarde complète, appli dans `appli/`. L'interface est dans `web/maison.js`, le pont vers Android dans `appli/pont.js`.
+
+**Testé, et comment :** Chrome avec fausse IA et faux pont Android. Le code réseau Java, extrait de l'appli, a parlé à un petit serveur local : réponse au fil de l'eau, clé refusée, arrêt. Signature de l'APK vérifiée. **Pas testé :** l'appli sur un téléphone ou un émulateur, un vrai service d'IA.
+
+**À savoir :** seule la session qui a la clé de signature peut refaire l'APK. Sans elle, ne pas toucher à `appli/version.json` ni à `appli/Nexs.apk`.
+
+**À relire par ChatGPT :** `appli/src/nexs/Nexs.java`. Un jeu créé peut-il atteindre le pont ou la clé ?
+
 ## 30/12/2026 - ChatGPT - chat mobile 0.10.1
 
 **Fait :** Relecture du traitement des pièces jointes. [Scénario de reproduction et proposition](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8222656276). Aucun changement de programme.

@@ -1,5 +1,16 @@
-NEXS CODE   /   0.12   /   Windows
+NEXS CODE   /   0.13   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.13
+
+• Appli Android : appli/Nexs.apk. Tes jeux et tes dossiers sont dans le téléphone.
+• Le cerveau de l’appli se choisit dans Réglages : Gemini, OpenRouter, Mistral, Qwen sur ton PC, ou un autre service compatible. S’il s’arrête, tu en changes. Il faut ta propre clé, qui reste dans le téléphone.
+• Nouvelle interface : Accueil, Créations, Nexs, Atelier.
+• Accueil : Nexs te propose des idées, sans IA. « Inventes-en 3 pour moi » demande au cerveau.
+• Créations : tout ce que tu as fait et gardé, avec une image, rangé dans tes dossiers.
+• « Sauvegarder tout » met tes créations dans un fichier. « Importer » les remet, sur la page ou dans l’appli.
+• Pas encore essayée sur un vrai téléphone.
+• Police Chakra Petch, licence dans web/titre-LICENCE.txt.
 
 NOUVEAU DANS LA 0.12
 

@@ -1,6 +1,6 @@
 'use strict'
 const $=id=>document.getElementById(id)
-const token=document.querySelector('[name=token]').content, offline=token==='offline', nuage=token==='claude', C=globalThis.NexsCoeur
+const token=document.querySelector('[name=token]').content, offline=token==='offline', nuage=token==='claude', C=globalThis.NexsCoeur,appli=window.NexsAppli
 let sample=null,saver=null,plan=null
 let engine='rb',project='Blob Ranch',docs=[],doc,ready=false,busy=false,controller,stamp=0,local=true
 const tones=['Directe','Pédagogue','Créative']
@@ -56,9 +56,9 @@ function modal(title,...items){$('topic').textContent=title;$('body').replaceChi
 const closePop=()=>$('pop').close()
 $('dismiss').onclick=closePop
 const p=t=>node('p',t)
-function view(tab){document.body.dataset.view=tab;for(const [id,name]of Object.entries({showFiles:'files',showAssist:'chat',showEditor:'editor'}))$(id).classList.toggle('active',name===tab)}
+function view(tab){document.body.dataset.view=tab;for(const [id,name]of Object.entries({showFiles:'files',showAssist:'chat',showEditor:'editor',bAccueil:'accueil',bBoite:'boite',bNexs:'chat',bCode:'editor'}))$(id).classList.toggle('active',name===tab||id==='bCode'&&tab==='files');if(typeof rafraichir==='function')rafraichir()}
 $('showFiles').onclick=()=>view('files');$('showAssist').onclick=()=>view('chat');$('showEditor').onclick=()=>view('editor')
-const IA=()=>nuage?'Claude, sur les serveurs de Claude':offline?'Aperçu sans IA':'Qwen, sur ton PC'
+const IA=()=>appli?(appli.etat().modele||'aucun cerveau'):nuage?'Claude, sur les serveurs de Claude':offline?'Aperçu sans IA':'Qwen, sur ton PC'
 const signe=m=>{m._d&&(m._d.ia=IA());m.append(node('small','Réponse de '+IA(),'ia'));retenir();return m}
 // La discussion revient après une coupure ou une page fermée. Rien ne sort de cet appareil.
 function retenir(){clearTimeout(retenir.t);retenir.t=setTimeout(()=>{const l=[...$('feed').children].filter(e=>e._d?.txt&&!e._d.attente).slice(-30).map(e=>({...e._d,txt:e._d.txt.slice(0,6000)}));try{l.length?localStorage.setItem(key()+'/fil',JSON.stringify(l)):localStorage.removeItem(key()+'/fil')}catch{}},300)}
@@ -96,7 +96,7 @@ function vignette(x,oter){const d=node('div',undefined,'joint'),i=node('img');i.
 function voirJoints(){$('joints').replaceChildren(...joints.map(x=>vignette(x,()=>{joints=joints.filter(y=>y!==x);voirJoints()})))}
 $('joindre').onclick=()=>{
  if(!nuage)return toast('Qwen, le cerveau de la version PC, ne voit pas les images. Ouvre la version téléphone de Nexs pour ça.')
- if(!imagesMax)return toast(sample?'Les images ne sont pas disponibles ici.':'Le cerveau n’est pas encore connecté.');$('medias').click()
+ if(!imagesMax)return toast(sample?(appli?'Ce cerveau est réglé sans images. Tu peux changer ça dans Réglages.':'Les images ne sont pas disponibles ici.'):'Le cerveau n’est pas encore connecté.');$('medias').click()
 }
 async function joindre(l){
  if($('joindre').disabled)return toast('Attends que la pièce en cours soit prête.')
@@ -118,7 +118,7 @@ function bottom(){$('feed').scrollTop=$('feed').scrollHeight}
 function intro(){
  $('feed').replaceChildren()
  const v=post('',false,'NEXS')
- if(engine==='tel'){v.append(node('h2','T’as une idée\u00a0? Balance.'),p('Même trois mots, une photo ou une vidéo. Je te donne mon avis, je te pose deux ou trois questions, et je construis seulement quand tu dis oui. Ville en 3D, enquête ou jeu rapide au doigt.'),action('Donner mon idée',()=>command('','plan'),'primary'),action('Mes idées gardées',idees));const w=node('div',undefined,'idees');for(const [i,x] of ['J’ai juste une ambiance en tête, aide-moi','J’ai un personnage, trouve-lui une histoire','Propose-moi trois idées que personne n’a faites'].entries())w.append(action(x,()=>command(x,i===2?'chat':'plan')));v.append(w);if(offline)v.append(node('small','Aperçu sans IA. Seul l’exemple se joue ici.'));return}
+ if(engine==='tel'){v.append(node('h2','T’as une idée\u00a0? Balance.'),p('Même trois mots, une photo ou une vidéo. Je te donne mon avis, je te pose deux ou trois questions, et je construis seulement quand tu dis oui. Ville en 3D, enquête ou jeu rapide au doigt.'),action('Donner mon idée',()=>command('','plan'),'primary'),action('Voir mes créations',idees));const w=node('div',undefined,'idees');for(const [i,x] of ['J’ai juste une ambiance en tête, aide-moi','J’ai un personnage, trouve-lui une histoire','Propose-moi trois idées que personne n’a faites'].entries())w.append(action(x,()=>command(x,i===2?'chat':'plan')));v.append(w);if(offline)v.append(node('small','Aperçu sans IA. Seul l’exemple se joue ici.'));return}
  v.append(node('h2',engine==='rb'?'Wesh, moi c’est Nexs. On construit quoi ?':'Ok, Unreal. T’as du code à me montrer ?'),
  p(engine==='rb'?'Donne-moi une idée de jeu, même en trois mots. Je te dis cash si ça tient, je te sors un plan, et si ça te va je code.':'Colle ton C++ ou les nœuds d’un Blueprint. Pour Unreal, je relis et je corrige. Créer un jeu entier, je ne le fais que sur Roblox pour l’instant.'))
  if(engine==='rb')v.append(action('Créer un jeu',()=>command('','plan'),'primary'))
@@ -136,7 +136,8 @@ function lines(){
 }
 $('code').onscroll=()=>$('lines').scrollTop=$('code').scrollTop
 $('code').oninput=()=>{doc.src=$('code').value;lines();garder()}
-function garder(){clearTimeout(garder.t);garder.t=setTimeout(()=>{try{const l=docs.filter(f=>!f.demo||f.src!==f.base).map(({name,src,base,jeu})=>({name,src,base,jeu}));const t=JSON.stringify(l);if(t.length<1500000)localStorage.setItem(key()+'/copies',t);else local=false}catch{local=false}},500)}
+function garder(){clearTimeout(garder.t);garder.t=setTimeout(garderVite,500)}
+function garderVite(){clearTimeout(garder.t);if(!doc)return;try{const l=docs.filter(f=>!f.demo||f.src!==f.base).map(({name,src,base,jeu})=>({name,src,base,jeu}));const t=JSON.stringify(l);if(t.length<1500000)localStorage.setItem(key()+'/copies',t);else local=false}catch{local=false}}
 function reprendre(){try{return JSON.parse(localStorage.getItem(key()+'/copies')||'[]').filter(f=>f&&typeof f.name==='string'&&typeof f.src==='string')}catch{return []}}
 function files(){
  let q=$('filter').value.toLowerCase();$('files').replaceChildren()
@@ -271,6 +272,7 @@ function scan(){
 }
 $('scan').onclick=scan
 function setup(){
+ if(appli)return reglerAppli()
  const panel=node('div',undefined,'inline')
  for(const [id,title,value] of [['watts','Watts',250],['hours','h / jour',2],['price','€/kWh',0.20]]){
   const label=node('label',title),i=node('input');i.id=id;i.type='number';i.value=value;i.step='any';i.min=0;if(id==='hours')i.max=24;label.append(i);panel.append(label)
@@ -300,7 +302,7 @@ async function api(url,data={},signal){
  if(nuage){
   if(url==='/status')return {ready:!!sample}
   if(url!=='/chat')throw Error('Disponible seulement dans la version Windows.')
-  if(!sample)throw Error('Le cerveau n’est pas disponible ici. Ouvre la page connecté à ton compte Claude.')
+  if(!sample)throw Error(appli?'Ajoute d’abord un cerveau dans Réglages.':'Le cerveau n’est pas disponible ici. Ouvre la page connecté à ton compte Claude.')
   const {images,...reste}=data,[sys,usr]=C.messages(reste)
   try{
    const r=await sample(sys.content+'\n\n====\n\n'+usr.content,{signal,cache:false,...(images?.length&&imagesMax?{images:images.slice(0,imagesMax)}:{}),modelTier:data.mode==='chat'?'default':'complex',onText:data.onText?x=>data.onText(x.text):undefined})
@@ -315,7 +317,7 @@ async function api(url,data={},signal){
 async function refresh(){
  let state='Démo locale',msg=''
  if(!offline){
-  try{const st=await api('/status');ready=st.ready;state=ready?'IA prête':nuage?'Connexion…':'Modèle absent';msg=ready?'Modèle local disponible.':'Ollama est disponible. Télécharge le modèle pour commencer.'}
+  try{const st=await api('/status');ready=st.ready;state=ready?'IA prête':appli?'Ajouter un cerveau':nuage?'Connexion…':'Modèle absent';msg=ready?'Modèle local disponible.':'Ollama est disponible. Télécharge le modèle pour commencer.'}
   catch(e){state='IA hors ligne';ready=false;msg=e.message}
  }
  $('state').textContent=state;$('led').classList.toggle('on',ready)
@@ -378,10 +380,10 @@ function cartePlan(m,x){
   m.append(c,...(qs.length?[bq]:[]),action('Construire ce jeu',()=>construire(x),qs.length?'':'primary'),action('Changer un truc',()=>{plan=x;command('','plan');$('question').placeholder='Dis-moi ce que tu veux changer…'}),action('Garder l’idée',()=>garderIdee(x)),action('Nouvelle idée',()=>{plan=null;command('','plan')}))
 }
 // Carnet d'idées : des plans gardés pour plus tard, sur cet appareil.
-const lireIdees=()=>{try{const l=JSON.parse(localStorage.getItem('NEXS/idees/'+engine)||'[]');return Array.isArray(l)?l.filter(x=>x?.titre&&Array.isArray(x.boucle)):[]}catch{return []}}
-function ecrireIdees(l){try{localStorage.setItem('NEXS/idees/'+engine,JSON.stringify(l.slice(0,40)));return true}catch{return false}}
-function garderIdee(x){toast(ecrireIdees([x,...lireIdees().filter(y=>y.titre!==x.titre)])?'Idée gardée. Tu la retrouves dans « Mes idées ».':'Je n’ai pas pu la garder ici.')}
-function idees(){const l=lireIdees();modal('Mes idées',...(l.length?l.map(x=>{const d=node('div',undefined,'plan');d.append(node('strong',x.titre),p(x.pitch||''),action('Reprendre',()=>{closePop();view('chat');plan=x;const m=post(x.avis||'On reprend cette idée.',false,'NEXS / PLAN');cartePlan(m,x)},'primary'),action('Supprimer',async()=>{if(await oui('Supprimer « '+x.titre+' » ?','Supprimer')){ecrireIdees(lireIdees().filter(y=>y.titre!==x.titre));idees()}}));return d}):[p('Rien pour l’instant. Quand un plan te plaît mais que c’est pas le moment, touche « Garder l’idée ».')]))}
+const lireIdees=(e=engine)=>{try{const l=JSON.parse(localStorage.getItem('NEXS/idees/'+e)||'[]');return Array.isArray(l)?l.filter(x=>x?.titre&&Array.isArray(x.boucle)):[]}catch{return []}}
+function ecrireIdees(l,e=engine){try{localStorage.setItem('NEXS/idees/'+e,JSON.stringify(l.slice(0,40)));return true}catch{return false}}
+function garderIdee(x){toast(ecrireIdees([x,...lireIdees().filter(y=>y.titre!==x.titre)])?'Idée gardée. Tu la retrouves dans « Créations ».':'Je n’ai pas pu la garder ici.')}
+const idees=()=>{dossier=null;view('boite')}
 // Bac à jeux : origine vide, sans accès à Nexs, aux comptes ni à Internet.
 const estMonde=c=>/\bconst\s+monde\s*=/.test(c)
 function bac(parent,recu,trois=false){
@@ -471,12 +473,12 @@ async function construireTel(x){
    for(let k=0;k<2&&!neuf;k++){const a=await api('/chat',{engine:'tel',mode:'repare',plan:x,done:fic,erreurs:pb,probleme,ask:'Corrige ces problèmes.'},signal);try{const rep=C.lireJSON(a.text);neuf=C.reparer(fic,rep,C.verifierTel);notes.push(String(rep.summary||'correction').slice(0,200))}catch(e){probleme+=' Réponse inutilisable : '+e.message}}
    if(!neuf)break;fic=neuf
   }
-  const f=add(x.titre.replace(/[\\/:*?"<>|]/g,'').slice(0,40)+'.jeu.js',fic[0].code);f.jeu='tel';files();garder()
+  const f=add(x.titre.replace(/[\\/:*?"<>|]/g,'').slice(0,40)+'.jeu.js',fic[0].code);f.jeu='tel';files();garder();noter(engine+'/'+project+'/'+f.name,{date:Date.now()})
   // Deuxième regard : un critique juge, le créateur répond. La nouvelle version doit passer les robots, sinon on garde l'ancienne.
   let debat=''
   if(!r.erreurs.length)try{
-   dire('Le jeu tourne. Mon critique regarde et le juge…');const planche=nuage&&imagesMax?await photographier(fic[0].code,theme,signal):null;if(signal.aborted)throw new DOMException('','AbortError')
-   const cri=C.lireJSON((await api('/chat',{engine:'tel',mode:'critique',plan:x,memory:mem(),done:fic,essais:r.essais,...(planche?{images:[planche],jointes:'Une planche de 4 captures du jeu, de gauche à droite : accueil, 3 secondes, 14 secondes, dernier niveau avec tout acheté. Un robot jouait.'}:{}),ask:'Juge ce jeu.'},signal)).text),pbs=(Array.isArray(cri.problemes)?cri.problemes:[]).filter(p=>p?.quoi&&p?.correction).slice(0,3).map(p=>({quoi:String(p.quoi).slice(0,300),correction:String(p.correction).slice(0,300)}))
+   dire('Le jeu tourne. Mon critique regarde et le juge…');const planche=await photographier(fic[0].code,theme,signal);if(planche)couverture(f,planche);if(signal.aborted)throw new DOMException('','AbortError')
+   const cri=C.lireJSON((await api('/chat',{engine:'tel',mode:'critique',plan:x,memory:mem(),done:fic,essais:r.essais,...(planche&&imagesMax?{images:[planche],jointes:'Une planche de 4 captures du jeu, de gauche à droite : accueil, 3 secondes, 14 secondes, dernier niveau avec tout acheté. Un robot jouait.'}:{}),ask:'Juge ce jeu.'},signal)).text),pbs=(Array.isArray(cri.problemes)?cri.problemes:[]).filter(p=>p?.quoi&&p?.correction).slice(0,3).map(p=>({quoi:String(p.quoi).slice(0,300),correction:String(p.correction).slice(0,300)}))
    debat='\n**Le critique :** '+String(cri.verdict||'').slice(0,300)+pbs.map(p=>'\n- '+p.quoi).join('')
    if(!pbs.length)debat+='\nIl n’a rien trouvé à changer.'
    let mieux=null,rep,probleme=''
@@ -511,9 +513,9 @@ async function construire(x){
   }
   faits.push({id:'kit',nom:'NexsKit.luau',code:C.KIT,soucis:[]})
   const dossier=x.titre.replace(/[\\/:*?"<>|]/g,'').slice(0,40)
-  const added=faits.map(f=>{const d=add(dossier+' - '+f.nom,f.code);d.jeu=f.id;return d});files();garder()
+  const added=faits.map(f=>{const d=add(dossier+' - '+f.nom,f.code);d.jeu=f.id;return d});files();garder();noter(engine+'/'+project+'/'+dossier,{date:Date.now()})
   const soucis=faits.flatMap(f=>f.soucis.map(z=>f.nom+' : '+z)).concat(C.liaisons(faits)),lignes=faits.reduce((n,f)=>n+f.code.split('\n').length,0)
-  wait.remove();const m=post('**Fait :** '+(faits.length-1)+' scripts écrits, plus mon kit d’interface, '+lignes+' lignes en tout, rangés dans Sources.\n**Relu automatiquement :** '+(soucis.length?soucis.join(' '):'blocs fermés et noms cohérents entre les scripts.')+'\n**Pas testé :** je ne peux pas lancer Roblox Studio d’ici. Il y aura peut-être des bugs.',false,'NEXS / '+x.titre.toUpperCase())
+  wait.remove();const m=post('**Fait :** '+(faits.length-1)+' scripts écrits, plus mon kit d’interface, '+lignes+' lignes en tout, rangés dans Créations.\n**Relu automatiquement :** '+(soucis.length?soucis.join(' '):'blocs fermés et noms cohérents entre les scripts.')+'\n**Pas testé :** je ne peux pas lancer Roblox Studio d’ici. Il y aura peut-être des bugs.',false,'NEXS / '+x.titre.toUpperCase())
   const o=node('ol');for(const f of C.FICHIERS)o.append(node('li',f.nom.split('.')[0]+' ('+f.classe+') dans '+f.lieu));m.append(node('strong','À faire par toi, dans un projet vide'),o,p('Lance avec Play. Si une ligne rouge apparaît dans Output, colle-la-moi.'))
   m.append(action('Voir le code',()=>select(added[1]),'primary'),...(nuage||offline?[]:[action('Mettre dans Studio',()=>{plan=x;versStudio(x.titre,faits)},'primary')]),action(nuage?'Télécharger pour Studio':'Exporter pour Studio',()=>{download(dossier+'.rbxmx',C.rbxmx(x.titre,faits));if(nuage)toast('Sur ton PC, enlève « .txt » à la fin du nom avant de le glisser dans Studio.')}),...faits.map(f=>action('Copier '+f.nom.split('.')[0],()=>copier(f.code))))
   return true
@@ -640,6 +642,7 @@ window.addEventListener('beforeunload',event=>{
  if(local)return // les copies sont gardees automatiquement
  if([doc,...docs].some(f=>f.src!==f.base)||[...workspaces.values()].some(item=>item.docs.some(f=>f.src!==f.base))){event.preventDefault();event.returnValue=true}
 })
-let premier='rb';try{const m=localStorage.getItem('nexs-moteur');if(names[m])premier=m}catch{}
-workspace(premier,names[premier]);refresh()
-if(nuage&&window.claude?.use){claude.use('sample').then(async x=>{sample=x;refresh();try{imagesMax=Number((await x?.limits?.())?.images?.maxCount)||0}catch{}});claude.use('downloads').then(x=>saver=x)}
+let premier='tel';try{const m=localStorage.getItem('nexs-moteur');if(names[m])premier=m}catch{}
+addEventListener('DOMContentLoaded',()=>{workspace(premier,names[premier]);refresh();view('accueil')})
+async function brancher(){const x=await claude.use('sample');sample=x;refresh();try{imagesMax=Number((await x?.limits?.())?.images?.maxCount)||0}catch{imagesMax=0}}
+if(nuage&&window.claude?.use){brancher();claude.use('downloads').then(x=>saver=x)}

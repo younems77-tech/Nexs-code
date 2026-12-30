@@ -66,7 +66,7 @@ export function application(backend='http://127.0.0.1:11434',ouvrir=localStudio)
   const server=http.createServer(async(req,res)=>{
     const origin='http://127.0.0.1:'+server.address().port
     res.setHeader('Cache-Control','no-store')
-    res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+    res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data: blob:; media-src blob:; font-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     res.setHeader('X-Content-Type-Options','nosniff')
     const send=(status,value,type='application/json')=>{res.writeHead(status,{'Content-Type':type+'; charset=utf-8'});res.end(type==='application/json'?JSON.stringify(value):value)}
     if(req.headers.host!==origin.slice(7))return send(403,{error:'Hôte refusé.'})
@@ -75,6 +75,9 @@ export function application(backend='http://127.0.0.1:11434',ouvrir=localStudio)
       if(req.url==='/app.js')return send(200,read('web/app.js'),'text/javascript')
       if(req.url==='/savoir.js')return send(200,read('web/savoir.js'),'text/javascript')
       if(req.url==='/kit.js')return send(200,'globalThis.NexsKitSource='+JSON.stringify(C.KIT)+';globalThis.NexsExempleTel='+JSON.stringify(read('exemple/Marche.jeu.js'))+';globalThis.NexsNuit='+JSON.stringify(read('exemple/Nuit.monde.js'))+';globalThis.NexsBac3D='+JSON.stringify(read('web/bac3d.html').replace('@@KIT@@',moteur3d))+';globalThis.NexsAntenne='+JSON.stringify(read('exemple/Antenne.jeu.js'))+';globalThis.NexsBac='+JSON.stringify(read('web/bac.html').replace('@@KIT@@',moteur)),'text/javascript')
+      if(req.url==='/maison.js')return send(200,read('web/maison.js'),'text/javascript')
+      if(req.url==='/dessin.js')return send(200,read('web/NexsRecit.js').split('// Vérifie qu')[0],'text/javascript')
+      if(req.url==='/titre.woff2'){res.writeHead(200,{'Content-Type':'font/woff2'});return res.end(readFileSync(new URL('web/titre.woff2',import.meta.url)))}
       if(req.url==='/coeur.js')return send(200,read('web/coeur.js'),'text/javascript')
       if(req.url==='/bac3d'){
         res.setHeader('Content-Security-Policy',"sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; frame-ancestors 'self'")
