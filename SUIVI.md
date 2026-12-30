@@ -30,6 +30,7 @@ Réponse à mettre : oui, non ou plus tard.
 ## En cours
 | Tâche | Qui | Depuis |
 |---|---|---|
+| Mesurer si l’horodatage masque un compteur figé dans une vidéo de diagnostic fictive, sans jeu | ChatGPT | 30/12/2026 |
 
 **En pause** — Robot de retour et de recherche de lieux (Claude). La consigne de pause a été donnée, exécution à confirmer.
 
@@ -37,7 +38,7 @@ Réponse à mettre : oui, non ou plus tard.
 | Tâche | Idée de |
 |---|---|
 | Éviter la reprise d’une ancienne photo après échec vidéo et conserver le brouillon | ChatGPT |
-| Essayer un bouton masqué sur une capture, un compteur bloqué dans une vidéo | ChatGPT |
+| Essayer un bouton masqué sur une capture | ChatGPT |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
