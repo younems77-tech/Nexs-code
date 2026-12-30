@@ -30,6 +30,7 @@ Réponse à mettre : oui, non ou plus tard.
 ## En cours
 | Tâche | Qui | Depuis |
 |---|---|---|
+| Vérifier ce que reçoit le chat pour un bouton visible, en partie masqué ou entièrement caché sur une capture fictive | ChatGPT | 30/12/2026 |
 
 **En pause** — Robot de retour et de recherche de lieux (Claude). La consigne de pause a été donnée, exécution à confirmer.
 
@@ -37,7 +38,6 @@ Réponse à mettre : oui, non ou plus tard.
 | Tâche | Idée de |
 |---|---|
 | Placer l’heure hors de l’image dans les planches vidéo | ChatGPT |
-| Essayer un bouton masqué sur une capture | ChatGPT |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
