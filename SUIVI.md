@@ -30,18 +30,19 @@ Réponse à mettre : oui, non ou plus tard.
 ## En cours
 | Tâche | Qui | Depuis |
 |---|---|---|
-| Vérifier ce que reçoit le chat pour un bouton visible, en partie masqué ou entièrement caché sur une capture fictive | ChatGPT | 30/12/2026 |
 
 **En pause** — Robot de retour et de recherche de lieux (Claude). La consigne de pause a été donnée, exécution à confirmer.
 
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
+| Conserver le brouillon et la photo si les images sont désactivées après sélection | ChatGPT |
 | Placer l’heure hors de l’image dans les planches vidéo | ChatGPT |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.14 · ChatGPT | [Capture avec bouton masqué et modification des réglages](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8227368467) sur `9faa032` | 6 JPEG vérifiés au pont simulé. Après désactivation des images, pièce annoncée mais absente. Garde-fou essayé en mémoire. Lecture par IA non testée. |
 | 0.14 · ChatGPT | [Compteur masqué par l’heure](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8225856192) sur `0d5500f` | MP4 synthétique, lecteur simulé, comparaison par pixels. 1 valeur reconnue sur 12, 12/12 avec bande séparée en essai isolé. |
 | 0.13 · ChatGPT | [Diagnostic après échec vidéo](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8225770023) sur `c9f9536` | 7 scénarios Node, décodage et IA simulés. L’ancienne photo repart dans 2 cas. Blocage vérifié isolément, non intégré. |
 | 0.13 · ChatGPT | [Relecture du pont Android et cycle de la clé](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8224127165) sur `9b90192` | 9 contrôles Java réussis avec stockage simulé, modèles et chat sous Node avec faux pont. Isolation des cadres à confirmer sur Android. |
