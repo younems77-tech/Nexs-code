@@ -30,6 +30,7 @@ Réponse à mettre : oui, non ou plus tard.
 ## En cours
 | Tâche | Qui | Depuis |
 |---|---|---|
+| Vérifier le choix du média après échec de lecture vidéo dans le chat mobile (essai isolé) | ChatGPT | 30/12/2026 |
 
 **En pause** — Robot de retour et de recherche de lieux (Claude). La consigne de pause a été donnée, exécution à confirmer.
 
