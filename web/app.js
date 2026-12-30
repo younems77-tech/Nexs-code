@@ -32,7 +32,7 @@ $('persona').onclick=()=>{
   try{const id=localStorage.getItem('nexs-voice');if(voices().some(v=>v.voiceURI===id))vo.value=id}catch{}
  }
  update()
- modal('Personnalité et voix',p('Ton préféré pour les réponses du modèle local sur PC.'),style,p('Voix locale facultative. Lecture uniquement sur demande, dans la limite de 2 000 caractères.'),vo,action('Actualiser les voix',update),action('Enregistrer',()=>{
+ modal('Personnalité et voix',p(nuage?'Sa façon de répondre.':'Ton préféré pour les réponses du modèle local sur PC.'),style,p('Voix locale facultative. Lecture uniquement sur demande, dans la limite de 2 000 caractères.'),vo,action('Écouter cette voix',()=>{try{localStorage.setItem('nexs-voice',vo.value)}catch{}synth?.cancel();speak('Salam, moi c’est Nexs. Dis-moi ton idée, je m’occupe du reste.')}),action('Actualiser les voix',update),action('Enregistrer',()=>{
  try{localStorage.setItem('nexs-tone',style.value);localStorage.setItem('nexs-voice',vo.value);closePop()}catch{toast('Stockage local indisponible.')}
  },'primary'))
 }
@@ -56,7 +56,7 @@ function modal(title,...items){$('topic').textContent=title;$('body').replaceChi
 const closePop=()=>$('pop').close()
 $('dismiss').onclick=closePop
 const p=t=>node('p',t)
-function view(tab){document.body.dataset.view=tab;for(const [id,name]of Object.entries({showFiles:'files',showAssist:'chat',showEditor:'editor',bAccueil:'accueil',bBoite:'boite',bNexs:'chat',bCode:'editor'}))$(id).classList.toggle('active',name===tab||id==='bCode'&&tab==='files');if(typeof rafraichir==='function')rafraichir()}
+function view(tab){document.body.dataset.view=tab;for(const [id,name]of Object.entries({showFiles:'files',showAssist:'chat',showEditor:'editor',bAccueil:'accueil',bNexs:'chat',bCode:'editor'}))$(id).classList.toggle('active',name===tab||id==='bCode'&&tab==='files'||id==='bAccueil'&&tab==='boite');if(typeof rafraichir==='function')rafraichir()}
 $('showFiles').onclick=()=>view('files');$('showAssist').onclick=()=>view('chat');$('showEditor').onclick=()=>view('editor')
 const IA=()=>appli?(appli.etat().modele||'aucun cerveau'):nuage?'Claude, sur les serveurs de Claude':offline?'Aperçu sans IA':'Qwen, sur ton PC'
 const signe=m=>{m._d&&(m._d.ia=IA());m.append(node('small','Réponse de '+IA(),'ia'));retenir();return m}
@@ -64,7 +64,7 @@ const signe=m=>{m._d&&(m._d.ia=IA());m.append(node('small','Réponse de '+IA(),'
 function retenir(){clearTimeout(retenir.t);retenir.t=setTimeout(()=>{const l=[...$('feed').children].filter(e=>e._d?.txt&&!e._d.attente).slice(-30).map(e=>({...e._d,txt:e._d.txt.slice(0,6000)}));try{l.length?localStorage.setItem(key()+'/fil',JSON.stringify(l)):localStorage.removeItem(key()+'/fil')}catch{}},300)}
 function reprendreFil(){let l=[];try{l=JSON.parse(localStorage.getItem(key()+'/fil')||'[]')}catch{}if(!Array.isArray(l))return 0;for(const d of l){if(!d||typeof d.txt!=='string')continue;const m=post(d.txt,!!d.me,typeof d.title==='string'?d.title:'NEXS');if(d.plan?.titre&&Array.isArray(d.plan.boucle)){plan=d.plan;cartePlan(m,d.plan)}if(d.ia){m._d.ia=d.ia;m.append(node('small','Réponse de '+d.ia,'ia'))}}return l.length}
 function post(txt,me=false,title='NEXS'){
- const e=node('div',undefined,'post'+(me?' me':''));e._d={txt,me,title};retenir();e.append(node('b',me?'TOI':title),me?node('div',txt):rich(txt));if(txt&&!me&&!txt.startsWith('Lecture de ')&&synth)e.append(action('Lire / Stop',()=>speak(txt)));$('feed').append(e);bottom();return e
+ const e=node('div',undefined,'post'+(me?' me':''));e._d={txt,me,title};retenir();e.append(node('b',me?'TOI':title),me?node('div',txt):rich(txt));if(txt&&!me&&!txt.startsWith('Lecture de ')&&synth){const b=action(nuage?'':'Lire / Stop',()=>speak(txt),'lire');b.setAttribute('aria-label','Lire à voix haute');e.append(b)};$('feed').append(e);bottom();return e
 }
 // Photos et vidéos : seulement avec le cerveau Claude. Une vidéo devient deux planches de six images.
 let joints=[],imagesMax=0,rates=[],perdu=false // rates : fichiers illisibles, perdu : aucune ancienne image à leur place
@@ -104,8 +104,8 @@ async function joindre(l){
  for(const f of l){
   const vid=/^video\//.test(f.type)||/\.(mp4|mov|webm|m4v)$/i.test(f.name),prend=joints.reduce((n,x)=>n+x.blobs.length,0)
   if(prend+(vid?2:1)>Math.min(6,imagesMax)){toast('C’est le maximum pour un message.');break}
-  $('joindre').disabled=true;$('joindre').textContent=vid?'Je regarde…':'…'
-  try{joints.push(vid?await lireVideo(f):await lirePhoto(f));voirJoints()}catch(e){toast(e.message);rates.push(f.name);perdu=true;voirJoints()}finally{$('joindre').disabled=false;$('joindre').textContent='＋ Photo / vidéo'}
+  $('joindre').disabled=true;$('joindre').textContent=vid?'Je regarde…':'…';$('plus').textContent='…'
+  try{joints.push(vid?await lireVideo(f):await lirePhoto(f));voirJoints()}catch(e){toast(e.message);rates.push(f.name);perdu=true;voirJoints()}finally{$('joindre').disabled=false;$('joindre').textContent='＋ Photo / vidéo';$('plus').textContent='＋'}
  }
 }
 $('medias').onchange=e=>{const l=[...e.target.files];e.target.value='';joindre(l)}
@@ -123,6 +123,7 @@ function bottom(){$('feed').scrollTop=$('feed').scrollHeight}
 function intro(){
  $('feed').replaceChildren()
  const v=post('',false,'NEXS')
+ if(nuage&&engine==='tel'){v.classList.add('debut');v.append(visage.poser(120),node('h2','Balance ton idée.'),p('Écris'+(vocal.possible()?' ou parle-moi':'')+', et je fabrique le jeu. On peut aussi juste discuter.'));return}
  if(engine==='tel'){v.append(node('h2','T’as une idée\u00a0? Balance.'),p('Même trois mots, une photo ou une vidéo. Je te donne mon avis, je te pose deux ou trois questions, et je construis seulement quand tu dis oui. Ville en 3D, enquête ou jeu rapide au doigt.'),action('Donner mon idée',()=>command('','plan'),'primary'),action('Voir mes créations',idees));const w=node('div',undefined,'idees');for(const [i,x] of ['J’ai juste une ambiance en tête, aide-moi','J’ai un personnage, trouve-lui une histoire','Propose-moi trois idées que personne n’a faites'].entries())w.append(action(x,()=>command(x,i===2?'chat':'plan')));v.append(w);if(offline)v.append(node('small','Aperçu sans IA. Seul l’exemple se joue ici.'));return}
  v.append(node('h2',engine==='rb'?'Wesh, moi c’est Nexs. On construit quoi ?':'Ok, Unreal. T’as du code à me montrer ?'),
  p(engine==='rb'?'Donne-moi une idée de jeu, même en trois mots. Je te dis cash si ça tient, je te sors un plan, et si ça te va je code.':'Colle ton C++ ou les nœuds d’un Blueprint. Pour Unreal, je relis et je corrige. Créer un jeu entier, je ne le fais que sur Roblox pour l’instant.'))
@@ -142,11 +143,11 @@ function lines(){
 $('code').onscroll=()=>$('lines').scrollTop=$('code').scrollTop
 $('code').oninput=()=>{doc.src=$('code').value;lines();garder()}
 function garder(){clearTimeout(garder.t);garder.t=setTimeout(garderVite,500)}
-function garderVite(){clearTimeout(garder.t);if(!doc)return;try{const l=docs.filter(f=>!f.demo||f.src!==f.base).map(({name,src,base,jeu})=>({name,src,base,jeu}));const t=JSON.stringify(l);if(t.length<1500000)localStorage.setItem(key()+'/copies',t);else local=false}catch{local=false}}
+function garderVite(){clearTimeout(garder.t);if(!doc)return;try{const l=docs.filter(f=>!f.demo||f.src!==f.base).map(({name,src,base,jeu,moule,theme})=>({name,src,base,jeu,moule,theme}));const t=JSON.stringify(l);if(t.length<1500000)localStorage.setItem(key()+'/copies',t);else local=false}catch{local=false}}
 function reprendre(){try{return JSON.parse(localStorage.getItem(key()+'/copies')||'[]').filter(f=>f&&typeof f.name==='string'&&typeof f.src==='string')}catch{return []}}
 function files(){
  let q=$('filter').value.toLowerCase();$('files').replaceChildren()
- for(const f of docs.filter(f=>f.name.toLowerCase().includes(q)))$('files').append(action(f.name,()=>select(f),doc===f?'active':''))
+ for(const f of docs.filter(f=>(!nuage||!f.demo||f.src!==f.base)&&f.name.toLowerCase().includes(q)))$('files').append(action(f.name,()=>select(f),doc===f?'active':''))
 }
 $('filter').oninput=files
 function select(f){doc=f;$('code').value=f.src;lines();files();view('editor')}
@@ -170,8 +171,8 @@ function workspace(next,name){
   const rob=next==='rb'
   if(next==='tel'){add('Nuit.monde.js',globalThis.NexsNuit,true);add('Garde l’antenne.jeu.js',globalThis.NexsAntenne,true)}
   const vieux=reprendre();const d=add({rb:'Compteur.server.luau',ue:'Compteur.cpp',tel:'Marche.jeu.js'}[next],$({rb:'demoRB',ue:'demoUE',tel:'demoTEL'}[next]).content.textContent,true);let der=d
-  for(const f of vieux){const la=docs.find(z=>z.demo&&z.name===f.name);if(la){la.src=f.src;continue}der=add(f.name,f.src);if(typeof f.base==='string')der.base=f.base;der.jeu=f.jeu}
-  select(der);intro();if(!reprendreFil()&&vieux.length)post('J’ai retrouvé '+vieux.length+' fichier(s) de la dernière fois dans « Sources ».')
+  for(const f of vieux){const la=docs.find(z=>z.demo&&z.name===f.name);if(la){la.src=f.src;continue}der=add(f.name,f.src);if(typeof f.base==='string')der.base=f.base;der.jeu=f.jeu;der.moule=f.moule}
+  select(der);intro();if(!reprendreFil()&&vieux.length&&!nuage)post('J’ai retrouvé '+vieux.length+' fichier(s) de la dernière fois dans « Sources ».')
  }
  let br='';try{br=localStorage.getItem(key()+'/brouillon')||''}catch{}$('question').value=cached?.draft||br;view('chat');if(cached||$('feed').children.length>1)bottom();else $('feed').scrollTop=0
 }
@@ -211,7 +212,8 @@ for(const id of ['picker','directory'])$(id).onchange=async e=>{
   if(src.includes('\0'))continue
   const f=add(name,src);first??=f;size+=file.size;n++
  }
- if(first){$('filter').value='';select(first)}
+ if(first&&nuage){ouvre(first);view('chat');post('J’ai lu « '+first.name+' ». J’en fais quoi ?');raccourcis([['Explique-le','Explique-moi ce fichier'],['Corrige-le','Corrige les problèmes de ce fichier']])}
+ else if(first){$('filter').value='';select(first)}
  else toast('Aucune source lisible. Vérifie le moteur et les extensions. Les formats binaires sont exclus.')
  if(chosen.length>1)post(n+' fichier(s) sur '+chosen.length+' ouverts. Les dossiers générés, les fichiers non pris en charge ou trop volumineux ont été ignorés.')
 }
@@ -298,7 +300,7 @@ function setup(){
    try{await api('/pull');await refresh()}catch(e){msg.textContent=e.message}finally{pull.disabled=false}
   });pull.id='pull';parts.push(pull)
  }
- if(nuage){modal('Réglages',...parts);return}
+ if(nuage){modal('Réglages',...parts,...outils());return}
  modal('Réglages',...parts,node('b','Estimation électrique'),p('Exemple modifiable. Utilise la puissance moyenne mesurée à la prise et ton tarif. Pour le surcoût seul, saisis la différence de watts avec et sans IA.'),panel,cost)
  panel.oninput=estimate;estimate();refresh()
 }
@@ -310,8 +312,8 @@ async function api(url,data={},signal){
   if(!sample)throw Error(appli?'Installe d’abord le cerveau de Nexs.':'Le cerveau n’est pas disponible ici. Ouvre la page connecté à ton compte Claude.')
   const {images,...reste}=data;if(appli?.etat().local)reste.leger=true;const [sys,usr]=C.messages(reste)
   try{
-   const r=await sample(sys.content+'\n\n====\n\n'+usr.content,{signal,cache:false,...(appli?{schema:C.SCHEMAS[data.mode]}:{}),...(images?.length&&imagesMax?{images:images.slice(0,imagesMax)}:{}),modelTier:data.mode==='chat'?'default':'complex',onText:data.onText?x=>data.onText(x.text):undefined})
-   if(r.truncated)throw Error('Réponse coupée. Demande quelque chose de plus court.')
+   const r=await sample(sys.content+'\n\n====\n\n'+usr.content,{signal,cache:false,...(appli?{schema:C.SCHEMAS[data.mode],...(reste.leger&&data.mode==='chat'?{max:320,temp:data.redite?.95:undefined}:{})}:{}),...(images?.length&&imagesMax?{images:images.slice(0,imagesMax)}:{}),modelTier:data.mode==='chat'?'default':'complex',onText:data.onText?x=>data.onText(x.text):undefined})
+   if(r.truncated&&!(reste.leger&&data.mode==='chat'))throw Error('Réponse coupée. Demande quelque chose de plus court.')
    return {text:r.text}
   }catch(e){if(signal?.aborted)throw new DOMException('','AbortError');throw Error({not_granted:'Tu n’as pas autorisé Nexs à utiliser Claude. Recharge la page pour qu’il te redemande.',rate_limited:'Limite atteinte pour le moment. Attends un peu et réessaie.'}[e?.code]||e?.message||'Le cerveau n’a pas répondu.')}
  }
@@ -337,13 +339,13 @@ $('correct').onclick=()=>command('Corrige les problèmes concrets de ce fichier 
 $('tests').onclick=()=>command('Propose des tests reproductibles pour ce fichier dans mon moteur, avec résultat attendu et limites.')
 $('weekly').onclick=()=>command('À partir de mes notes de projet, propose quatre mises à jour hebdomadaires réalistes. Pour chacune, donne un objectif, une tâche, un test et une métrique. Ne prétends pas avoir étudié le marché sans données.')
 // Qwen a une mémoire plus courte, on lui en donne moins.
-const hist=()=>C.fil([...$('feed').children].map(n=>n._d).filter(Boolean),nuage?6000:2000)
+const hist=()=>C.fil([...$('feed').children].map(n=>n._d).filter(Boolean),nuage?6000:2000,petit())
 async function occupe(wait,fn){
  if(wait._d)wait._d.attente=true
- busy=true;controller=new AbortController();$('send').textContent='Arrêter'
+ busy=true;controller=new AbortController();$('send').textContent=nuage?'■':'Arrêter';$('send').setAttribute('aria-label','Arrêter')
  try{return await fn(controller.signal)}
  catch(e){wait.remove();post(e.name==='AbortError'?'Ok, j’arrête.':e.message);return null}
- finally{busy=false;$('send').textContent='Envoyer ↑';bottom();retenir()}
+ finally{busy=false;$('send').textContent=nuage?'↑':'Envoyer ↑';$('send').setAttribute('aria-label','Envoyer');bottom();retenir()}
 }
 async function ask(){
  if(busy){controller.abort();return}
@@ -360,6 +362,7 @@ async function ask(){
  if(joints.reduce((n,x)=>n+x.blobs.length,0)>imagesMax)return toast('Ce cerveau accepte '+imagesMax+' image'+(imagesMax>1?'s':'')+' par message, une vidéo compte pour deux. Retire une pièce.')
  if(busy)return
  const f=doc,src=f.src,mode=$('mode').value
+ if(nuage&&engine==='tel'){$('mode').value='chat';$('question').placeholder='Parle à Nexs…';const i=mode==='edit'&&jeuOuvert()?'change':mode==='plan'?'cree':intention(q),mis=prendre();$('question').value='';raccourcis();if(i==='oui')return creer(propose,q);if(i==='cree')return creer(q,q,mis);if(i==='change')return changer(q,mis);return discuter(q,mis,mis.length||mis.perdu?mis:recents())}
  if(mode==='plan')return planifier(q)
  if(mode==='edit'&&/\.(txt|json|uproject|uplugin)$/i.test(f.name))return toast('Ce fichier est une référence, je ne le modifie pas. Ouvre un fichier de code.')
  const history=hist(),pair=f.name.replace(/\.(cpp|h|hpp)$/i,'')
@@ -377,16 +380,20 @@ async function ask(){
 }
 // Chaque plan garde ses propres photos : celles d'une autre idée ne le suivent pas.
 const photosPlan=new WeakMap()
-async function planifier(q){
- const history=hist(),mis=prendre(),avant=recents(),garde=mis.length?mis:plan?photosPlan.get(plan)||[]:mis.perdu?mis:avant,vus=mis.length||mis.perdu?mis:avant.perdu?avant:garde;$('question').value='';view('chat');moi(q,mis);const wait=post('Je réfléchis à ton idée…')
+async function planifier(q,dit){
+ let fait=null
+ const history=hist(),mis=prendre(),avant=recents(),garde=mis.length?mis:plan?photosPlan.get(plan)||[]:mis.perdu?mis:avant,vus=mis.length||mis.perdu?mis:avant.perdu?avant:garde;$('question').value='';view('chat');moi(dit||q,mis);const wait=post('Je réfléchis à ton idée…')
  const ok=await occupe(wait,async signal=>{
   const web=await recherche(q,history,wait,signal)
   const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan,history,...envoiJ(vus,mis.perdu)},signal),x=C.lireJSON(r.text)
   if(!x.titre||!Array.isArray(x.boucle))throw Error('Plan incomplet. Réessaie.')
-  plan=x;photosPlan.set(x,[...garde]);wait.remove();const m=post(x.avis||'Voilà mon plan.',false,'NEXS / PLAN');cartePlan(m,x);signe(m);sourcesWeb(m,web);setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
+  plan=x;photosPlan.set(x,[...garde]);wait.remove();const m=post(x.avis||'Voilà mon plan.',false,'NEXS / PLAN');if(dit)carteSimple(m,x);else cartePlan(m,x);fait=x;signe(m);sourcesWeb(m,web);setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
  })
  if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}
+ return fait
 }
+// Le plan reste lisible, mais Nexs construit sans attendre.
+function carteSimple(m,x){m._d.plan=x;const d=node('details');d.append(node('summary',x.titre),p(x.pitch||''),node('p',(x.boucle||[]).join(' → ')));m.append(d)}
 function cartePlan(m,x){
   m._d.plan=x;const c=node('div',undefined,'plan')
   c.append(node('h2',x.titre),p(x.pitch||''))
@@ -400,8 +407,8 @@ function cartePlan(m,x){
 // Carnet d'idées : des plans gardés pour plus tard, sur cet appareil.
 const lireIdees=(e=engine)=>{try{const l=JSON.parse(localStorage.getItem('NEXS/idees/'+e)||'[]');return Array.isArray(l)?l.filter(x=>x?.titre&&Array.isArray(x.boucle)):[]}catch{return []}}
 function ecrireIdees(l,e=engine){try{localStorage.setItem('NEXS/idees/'+e,JSON.stringify(l.slice(0,40)));return true}catch{return false}}
-function garderIdee(x){toast(ecrireIdees([x,...lireIdees().filter(y=>y.titre!==x.titre)])?'Idée gardée. Tu la retrouves dans « Créations ».':'Je n’ai pas pu la garder ici.')}
-const idees=()=>{dossier=null;view('boite')}
+function garderIdee(x){toast(ecrireIdees([x,...lireIdees().filter(y=>y.titre!==x.titre)])?'Idée gardée. Tu la retrouves dans l’Accueil.':'Je n’ai pas pu la garder ici.')}
+const idees=()=>{dossier=null;view('accueil')}
 // Bac à jeux : origine vide, sans accès à Nexs, aux comptes ni à Internet.
 const estMonde=c=>/\bconst\s+monde\s*=/.test(c)
 function bac(parent,recu,trois=false){
@@ -468,7 +475,7 @@ function jouer(f){
  $('partie').onclose=()=>{partie?.fin();partie=null;if(rate){const m=post('**Le jeu a planté pendant ta partie :** '+rate);m.append(action('Répare',()=>{select(f);command('Corrige ce plantage : '+rate,'edit')},'primary'))}else if(scoreFin!==null){const m=post((finLue?'Ta fin : **'+finLue.replaceAll('*','')+'**':'Dernier score : **'+Math.round(scoreFin)+'**')+'. Alors, c’était comment ? Je le retiens pour les prochains.');for(const [t,q] of finLue?[['J’ai kiffé',''],['Pas crédible','Rends les dialogues plus naturels et l’histoire plus crédible, sans changer la vérité.'],['Trop facile à deviner','Rends la vérité moins évidente et les personnages plus ambigus.'],['Je n’ai rien compris','Rends l’histoire plus claire : qui est qui, ce qu’on cherche et pourquoi.']]:[['J’ai kiffé',''],['Trop dur','Rends le jeu un peu plus facile, surtout au début.'],['Trop facile','Rends le jeu plus dur au fil de la partie.'],['Je me suis ennuyé','Rends le jeu plus varié et plus nerveux, sans changer son idée.']])m.append(action(t,()=>{gout(f,t);if(q){changerJeu(f);$('question').value=q}}));m.append(action('Changer un truc',()=>changerJeu(f)),action('Rejouer',()=>jouer(f)))}}
  $('partie').showModal()
 }
-const changerJeu=f=>{select(f);command('','edit');$('question').placeholder='Plus rapide, plus gros, autre couleur…'}
+const changerJeu=f=>{select(f);raccourcis?.();command('','edit');$('question').placeholder='Plus rapide, plus gros, autre couleur…'}
 $('partieFin').onclick=()=>$('partie').close()
 const seul=f=>(estMonde(f.src)?globalThis.NexsBac3D:globalThis.NexsBac).replace('<title>Jeu</title>',()=>'<title>'+f.name.replace(/\.jeu\.js$/,'').replace(/[<>&]/g,'')+'</title><meta name="apple-mobile-web-app-capable" content="yes">').replace('@@SEUL@@',()=>'<script>{const K='+JSON.stringify('NEXS/'+f.name).replaceAll('<','\\u003c')+';let s={};try{s=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch{}jouer('+JSON.stringify(f.src).replaceAll('<','\\u003c')+','+JSON.stringify(themeDe(f))+',s,()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch{}})}</'+'script>')
 // Goûts : rangés dans la mémoire du projet, que la personne peut lire et effacer.
@@ -511,6 +518,7 @@ async function construireTel(x){
    if(mieux){f.undo.push(f.src);f.src=mieux[0].code;fic=mieux;if(f===doc){$('code').value=f.src;lines()}garder()}
   }catch(e){if(e.name==='AbortError')throw e;debat+='\n**Critique interrompue :** '+e.message+' Le jeu reste jouable.'}
   wait.remove()
+  if(nuage){ouvre(f);const m=fini(f,r,r.erreurs.length?'Presque prêt, il reste un bug':'C’est prêt'),d=node('details');d.append(node('summary','Ce que mes robots et mon critique ont vu'),rich((r.erreurs.length?'Bug : '+r.erreurs[0].message+'\n':'')+phraseRobots(r)+juge(r,fic[0].code).map(a=>'\n**À revoir :** '+a).join('')+(notes.length?'\n**Réparé en route :** '+notes.join(' / '):'')+debat));m.append(d);return true}
   const plante=r.erreurs.length,m=post((plante?'**Il reste un bug :** '+r.erreurs[0].message:'**Le jeu est prêt.** '+phraseRobots(r)+(r.meta?.niveaux&&!r.meta.recit?' '+r.meta.niveaux+' niveaux, '+r.meta.boutique+' achats.':'')+juge(r,fic[0].code).map(a=>'\n**À revoir :** '+a).join(''))+(notes.length?'\n**Réparé en route :** '+notes.join(' / '):'')+debat+'\n**À toi :** mes robots voient les bugs, pas si c’est amusant. Joue et dis-moi ce qui t’ennuie.',false,'NEXS / '+x.titre.toUpperCase())
   m.append(action('Jouer',()=>jouer(f),'primary'),action('Changer un truc',()=>changerJeu(f)),action('Garder le jeu',()=>download(f.name.replace(/\.jeu\.js$/,'')+'.html',seul(f))),action('Voir le code',()=>select(f)));return true
  })
@@ -660,7 +668,7 @@ window.addEventListener('beforeunload',event=>{
  if(local)return // les copies sont gardees automatiquement
  if([doc,...docs].some(f=>f.src!==f.base)||[...workspaces.values()].some(item=>item.docs.some(f=>f.src!==f.base))){event.preventDefault();event.returnValue=true}
 })
-let premier='tel';try{const m=localStorage.getItem('nexs-moteur');if(names[m])premier=m}catch{}
+let premier='tel';try{const m=localStorage.getItem('nexs-moteur');if(names[m]&&!nuage)premier=m}catch{}
 addEventListener('DOMContentLoaded',()=>{workspace(premier,names[premier]);refresh();view('accueil')})
 async function brancher(){const x=await claude.use('sample');sample=x;refresh();try{imagesMax=Number((await x?.limits?.())?.images?.maxCount)||0}catch{imagesMax=0}}
 if(nuage&&window.claude?.use){brancher();claude.use('downloads').then(x=>saver=x)}

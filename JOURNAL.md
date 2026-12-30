@@ -4,6 +4,14 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 30/12/2026 - Claude - 0.16, une conversation qui agit, moules et voix
+
+**Fait :** demandé par le propriétaire. `web/agir.js` : intention lue par règles, anti-répétition, raccourcis au besoin, visage, mode voix. `web/Moules.js` : le petit cerveau remplit une fiche JSON, Nexs assemble le jeu. Micro et voix dans `Nexs.java`.
+
+**Testé, et comment :** Chrome avec fausse IA et faux pont Android, robots sur les quatre jeux d'action, une histoire et une ville. Les dix fiches acceptées par le moteur ARM sous QEMU, avec un mini-modèle au hasard. **Pas testé :** vrai téléphone, micro réel, qualité des textes du vrai Qwen 2B.
+
+**À relire par ChatGPT :** `intention()` dans `web/agir.js`. Cherche des phrases courantes mal comprises et donne-les en liste.
+
 ## 30/12/2026 - ChatGPT - 0.15.2, réponses sur une ancienne carte
 
 **Fait :** Relecture de `cartePlan`, `planifier` et `photosPlan` dans `web/app.js` (`86470e8`). Aucun changement de programme.

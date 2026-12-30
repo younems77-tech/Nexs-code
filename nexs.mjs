@@ -75,6 +75,8 @@ export function application(backend='http://127.0.0.1:11434',ouvrir=localStudio)
       if(req.url==='/app.js')return send(200,read('web/app.js'),'text/javascript')
       if(req.url==='/savoir.js')return send(200,read('web/savoir.js'),'text/javascript')
       if(req.url==='/kit.js')return send(200,'globalThis.NexsKitSource='+JSON.stringify(C.KIT)+';globalThis.NexsExempleTel='+JSON.stringify(read('exemple/Marche.jeu.js'))+';globalThis.NexsNuit='+JSON.stringify(read('exemple/Nuit.monde.js'))+';globalThis.NexsBac3D='+JSON.stringify(read('web/bac3d.html').replace('@@KIT@@',moteur3d))+';globalThis.NexsAntenne='+JSON.stringify(read('exemple/Antenne.jeu.js'))+';globalThis.NexsBac='+JSON.stringify(read('web/bac.html').replace('@@KIT@@',moteur)),'text/javascript')
+      if(req.url==='/moules.js')return send(200,read('web/Moules.js'),'text/javascript')
+      if(req.url==='/agir.js')return send(200,read('web/agir.js'),'text/javascript')
       if(req.url==='/maison.js')return send(200,read('web/maison.js'),'text/javascript')
       if(req.url==='/dessin.js')return send(200,read('web/NexsRecit.js').split('// Vérifie qu')[0],'text/javascript')
       if(req.url==='/titre.woff2'){res.writeHead(200,{'Content-Type':'font/woff2'});return res.end(readFileSync(new URL('web/titre.woff2',import.meta.url)))}

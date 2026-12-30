@@ -1,0 +1,144 @@
+// Une seule conversation : Nexs comprend s'il faut parler, créer ou changer. Raccourcis au besoin, visage, voix.
+const NM=globalThis.NexsMoules,petit=()=>!!appli?.etat().local,plat2=t=>NM.plat(t).replace(/[’']/g,' ').replace(/[^a-z0-9? ]+/g,' ').replace(/\s+/g,' ').trim()
+function raccourcis(l=[]){$('raccourcis').replaceChildren(...l.filter(Boolean).slice(0,4).map(([t,f])=>action(t,()=>{raccourcis();typeof f==='function'?f():envoyer(f||t)})));$('raccourcis').hidden=!l.length;bottom()}
+function envoyer(t){$('mode').value='chat';$('question').value=t;ask()}
+const jeuOuvert=()=>engine==='tel'&&doc&&!doc.demo&&/\bconst\s+(jeu|monde)\s*=/.test(doc.src)?doc:null
+let propose=''
+const R={faire:/\b(fai[st]?|faire|fabrique\w*|cree\w*|construi\w*|codes?|coder|developpe\w*|genere\w*|invente|j?veux?|veut|voudrais|voulais|aimerais?|envie)\b/,chose:/\b(jeux?|histoires?|enquetes?|villes?|mondes?|runner|visual novel)\b/,avis:/\b(idees?|propose\w*|conseils?|avis|penses?|recherche\w*)\b/,question:/^(comment|pourquoi|c est quoi|qu est|quel|quels|quelle|quelles|qui|combien|est ce|a quoi|ca veut)\b/,changer:/\b(change\w*|ajoute\w*|enleve\w*|retire\w*|remplace\w*|corrige\w*|repare\w*|modifie\w*|ameliore\w*|mets?|augmente\w*|baisse\w*|trop|plus|moins|bugs?|bugue|plante|marche pas|refais|renomme\w*)\b/,oui:/^(oui|ouais|ouai|yes|vas y|go|ok|okay|d accord|carrement|fais le|fait le|lance|c est bon|parfait|allez|chaud|grave)( (vas y|go|fais le|fait le|lance|oui|stp|la|ca|construis|cree))*$/}
+// Règles simples plutôt que l'IA : c'est immédiat, et pareil avec tous les cerveaux.
+function intention(q){
+ const t=plat2(q),nu=t.replaceAll('?','').trim(),j=jeuOuvert(),ce=/\b(le|ce|mon|ton|notre|du|au) jeu\b/.test(t)
+ if(propose&&R.oui.test(nu))return 'oui'
+ if(j&&R.changer.test(t)&&!R.question.test(t)&&(ce||!(R.faire.test(t)&&R.chose.test(t))))return 'change'
+ if(R.question.test(t))return 'parle'
+ if(/^(un|une|mon|le) (mini )?(jeu|histoire|enquete|ville|monde)\b/.test(t)&&t.split(' ').length>3)return 'cree'
+ if(/\b(j ai une idee|mon idee)\b/.test(t))return t.split(' ').length>8?'cree':'parle'
+ if(R.faire.test(t)&&R.chose.test(t)&&!ce&&!R.avis.test(t.replace(/\b(tes|ta) (propres? )?recherches?\b/g,'')))return 'cree'
+ return 'parle'
+}
+const VIDE=new Set('un une des le la les de du d l a au en et ou que qui moi me m te t tu je j ca ce se s stp svp plait vraiment bien truc nouveau petit super bon cool jeu jeux nexs pour avec dans sur est peux pourrais mobile telephone wsh wesh yo salut'.split(' '))
+const matiere=q=>plat2(q).split(' ').filter(m=>m&&m!=='?'&&!VIDE.has(m)&&!R.faire.test(m))
+// Marques cachées que le cerveau pose en fin de réponse.
+const sansMarques=t=>String(t).replace(/\n?\s*\[?\b(SUITE|CREER)\s*:[\s\S]*$/,'').replace(/\[\s*$/,'').trim()
+function marques(t){const s=(t.match(/\[?SUITE\s*:\s*([^\]\n]+)/)||[])[1],c=(t.match(/\[?CREER\s*:\s*([^\]\n]+)/)||[])[1];return {suite:(s||'').split('|').map(x=>x.trim().replace(/^["«]\s*|\s*["»]$/g,'')).filter(x=>x&&x.length<=42&&x!=='a'&&x!=='b').slice(0,3),creer:c&&c.trim().length>8?c.trim().slice(0,400):''}}
+// Répétitions : une phrase déjà dite ne repasse pas.
+const phrases=t=>(String(t).match(/[^.!?…\n]+[.!?…]*\n*/g)||[]),cle=t=>NM.plat(t).replace(/[^a-z0-9]+/g,' ').trim()
+const dejaDit=()=>new Set([...$('feed').children].filter(e=>e._d&&!e._d.me&&!e._d.attente).slice(-5).flatMap(e=>phrases(e._d.txt).map(cle)).filter(x=>x.length>14))
+function sansBoucle(t){const vu=new Set();return phrases(t).filter(p=>{const k=cle(p);if(k.length<10)return true;if(vu.has(k))return false;vu.add(k);return true}).join('').trim()}
+function radote(t,deja){const l=phrases(t).map(cle).filter(x=>x.length>14);return l.length>0&&l.filter(x=>deja.has(x)).length/l.length>=.5}
+async function discuter(q,mis,vus){
+ const history=hist(),deja=dejaDit();view('chat');moi(q,mis);const wait=post('…');wait.classList.add('pense');visage.etat='pense'
+ const ok=await occupe(wait,async signal=>{
+  const web=await recherche(q,history,wait,signal),j=jeuOuvert(),d={...(web?{web}:{}),engine,tone:tone(),project,name:j?j.name:'',source:j&&!petit()?j.src:'',history,memory:mem(),refs:'',ask:q,mode:'chat',unique:true,vocal:vocal.ouvert,jeu:j?titreDe(j.name,j.src):'',...(j?{plan:{genre:estMonde(j.src)?'monde':/histoire:\s*\{/.test(j.src)?'histoire':'action',style:'ambiance'}}:{}),...envoiJ(vus,mis.perdu)}
+  const vu=t=>{const n=sansMarques(t);if(!n)return;wait.classList.remove('pense');wait.querySelector('div').textContent=n;bottom();vocal.dit(n,false,deja)}
+  let r=await api('/chat',{...d,onText:vu},signal),t=sansBoucle(sansMarques(r.text)),m=marques(r.text)
+  if(!t||radote(t,deja)){r=await api('/chat',{...d,history:'',redite:true},signal);t=sansBoucle(sansMarques(r.text));m=marques(r.text)
+   if(!t||radote(t,deja)){t='Je crois que je n’ai pas bien compris. J’ai lu : « '+q.slice(0,120)+' ». Tu veux quoi ?';m={suite:[],creer:matiere(q).length>1?q:''}}}
+  wait.remove();const e=signe(post(t));if(web)sourcesWeb(e,web);propose=m.creer
+  raccourcis([...(m.creer?[['Crée-le',()=>creer(m.creer,'Crée-le')]]:[]),...m.suite.map(x=>[x,x]),...(appli&&!web&&/\?|c’est quoi|c'est quoi|qui est/i.test(q)?[['Cherche sur Wikipédia','Fais une recherche : '+q.slice(0,200)]]:[])]);vocal.dit(t,true,deja);return true
+ })
+ visage.etat='repos';if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}
+}
+// Créer : une question seulement s'il n'y a rien à se mettre sous la dent.
+async function creer(q,dit=q,mis=[]){
+ if(!versTel()||busy)return;propose='';raccourcis();view('chat')
+ if(!matiere(q).length&&!mis.length){moi(dit,mis);const t='Je m’y mets direct. Juste, tu veux quoi ?';post(t);vocal.dit(t,true);raccourcis([['Une ville en 3D',()=>creer(auHasard('monde'),'Une ville en 3D')],['Une histoire',()=>creer(auHasard('histoire'),'Une histoire')],['Un jeu rapide',()=>creer(auHasard('action'),'Un jeu rapide')],['Surprends-moi',()=>creer(auHasard(),'Surprends-moi')]]);return}
+ if(petit()){moi(dit,mis);return fabriquer(q,NM.genre(q))}
+ $('question').value='';if(mis.length)joints=mis;const x=await planifier(q,dit);if(x){vocal.dit('Je le construis.',true);await construire(x);finJeu()}
+}
+function auHasard(g){const l=IDEES.filter(x=>!g||x.genre===g),x=l[Math.floor(Math.random()*l.length)];return x.titre+'. '+x.pitch+(x.genre==='monde'?' En ville, en voiture.':x.genre==='histoire'?' Une histoire à choix.':'')}
+function finJeu(){const f=jeuOuvert();if(!f)return;const a=!estMonde(f.src)&&!/histoire:\s*\{/.test(f.src);raccourcis([...(a?[['Plus dur','Rends-le plus dur'],['Plus facile','Rends-le plus facile']]:[['Refais les dialogues','Change les dialogues, plus naturels']])]);vocal.dit('C’est prêt. Tu peux jouer.',true)}
+// Une réponse JSON coupée se referme au dernier morceau complet.
+function lireFiche(t){
+ const a=t.indexOf('{');if(a<0)throw Error('vide');t=t.slice(a);try{return JSON.parse(t.slice(0,t.lastIndexOf('}')+1))}catch{}
+ for(let i=t.length,n=0;i>20&&n<400;i--){if(!'"}]'.includes(t[i-1]))continue;n++;const s=t.slice(0,i),p=[];let q=false;for(let k=0;k<s.length;k++){const c=s[k];if(q){if(c==='\\')k++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{'||c==='[')p.push(c);else if(c==='}'||c===']')p.pop()}if(q)continue;try{return JSON.parse(s+p.reverse().map(c=>c==='{'?'}':']').join(''))}catch{}}
+ throw Error('illisible')
+}
+const themeIdee=t=>{t=NM.plat(t);return /volcan|lave|feu/.test(t)?'Volcan':/neige|glace|noel|froid/.test(t)?'Glace':/foret|nature|ferme|peche|jardin|plage|animal|animaux/.test(t)?'Nature':/neon|espace|robot|futur|nuit/.test(t)?'Neon':'Cartoon'}
+async function fabriquer(idee,g,o={}){
+ const M=NM.MOULES[g],wait=post(''),zone=wait.querySelector('div'),n=M.etapes.length+1,faites=[];wait.classList.add('fabrique');visage.etat='pense'
+ const barre=node('progress');barre.max=n;const etat=(t,k)=>{zone.replaceChildren(node('strong',t),barre);barre.value=k;bottom()}
+ if(!o.f)vocal.dit('Ok, je le fabrique. Ça prend quelques minutes, garde l’appli ouverte.',true)
+ const ok=await occupe(wait,async signal=>{
+  const web=await recherche(idee,'',{querySelector:()=>null},signal),plus=[o.plus,web?.length?'Faits vérifiés à utiliser : '+web[0].texte.slice(0,900):'',mem().split('\n').filter(l=>l.startsWith('Goût')).slice(-3).join(' ')].filter(Boolean).join('\n')
+  for(const [k,e] of M.etapes.entries()){etat(e.dire,k+.3);let rep=null
+   for(let x=0;x<2&&!rep;x++)try{const r=await sample(NM.messages(g,k,idee,faites,plus),{signal,cache:false,schema:e.schema,max:e.max,onText:t=>{barre.value=k+Math.min(.95,.3+t.text.length/(e.max*2.6))}});rep=lireFiche(r.text)}catch(err){if(signal.aborted)throw new DOMException('','AbortError');if(!['vide','illisible'].includes(err.message))throw err}
+   if(!rep&&!k)throw Error('Je n’ai pas réussi à inventer ce jeu. Redis-le-moi avec une phrase simple.');faites.push(rep||{})}
+  if(g==='action')faites[0].theme=themeIdee(idee);const code=M.fabriquer(faites),theme=g==='action'?faites[0].theme:'Sombre'
+  etat('Mes robots l’essaient…',n-.4);const lu=C.verifierTel(code);if(lu.length)throw Error('Le jeu ne tient pas : '+lu[0]);const r=await robots(code,theme,signal);if(r.erreurs.length)throw Error('Le jeu plante : '+r.erreurs[0].message)
+  let f=o.f;if(f){f.undo.push(f.src);if(f.undo.length>15)f.undo.shift();f.src=code}else f=add(titreDe('',code).replace(/[\\/:*?"<>|]/g,'').slice(0,40)+(g==='monde'?'.monde.js':'.jeu.js'),code)
+  f.jeu='tel';f.moule={g,idee:String(idee).slice(0,900)};ouvre(f);noter(engine+'/'+project+'/'+f.name,{date:Date.now()})
+  etat('Je prends la photo…',n-.1);const ph=await photographier(code,theme,signal);if(ph)couverture(f,ph)
+  wait.remove();fini(f,r,o.f?'Refait':'C’est prêt',o.note);return f
+ })
+ visage.etat=ok?'content':'repos';setTimeout(()=>visage.etat==='content'&&(visage.etat='repos'),2500);if(ok)finJeu()
+}
+function ouvre(f){doc=f;$('code').value=f.src;lines();files();garder()}
+function fini(f,r,t,note){
+ const m=post('**'+t+' : '+titreDe(f.name,f.src)+'.** '+((f.src.match(/(?:regle|accroche):\s*"((?:[^"\\]|\\.)*)"/)||[])[1]||'').replaceAll('\\"','"')+(note?'\nJ’ai refait avec : '+note:'')+(r.impossible?'\nMes robots n’ont pas pu l’essayer ici.':''))
+ const b=node('div',undefined,'boutons');b.append(action('Jouer',()=>jouer(f),'primary'),...(f.undo.length?[action('Revenir avant',()=>{f.src=f.undo.pop();ouvre(f);post('C’est remis comme avant.')})]:[]));m.append(b);return m
+}
+// Régler la difficulté d'un moule d'action ne demande aucune IA.
+function regler(f,q){
+ if(f.moule?.g!=='action')return '';const t=plat2(q),dur=/(plus|un peu plus|bien plus) (dur|difficile|corse)|trop facile/.test(t),mou=/plus (facile|simple)|trop (dur|difficile)/.test(t),vite=/plus (vite|rapide)|trop lent/.test(t),lent=/plus lent|moins vite|trop (vite|rapide)/.test(t);if(!(dur||mou||vite||lent))return ''
+ const m=f.src.match(/\n  niveaux: (\[.*\]),\n/);if(!m)return '';let l;try{l=JSON.parse(m[1])}catch{return ''}
+ for(const v of l){if(dur){v.pieges=Math.min(.6,v.pieges*1.35);v.vitesse*=1.08;v.duree=Math.max(25,v.duree-5)}if(mou){v.pieges*=.65;v.vitesse*=.92;v.duree+=8}if(vite){v.vitesse*=1.2;v.rythme*=.88}if(lent){v.vitesse*=.82;v.rythme*=1.1}for(const k of ['pieges','vitesse','rythme'])v[k]=+v[k].toFixed(3)}
+ f.undo.push(f.src);f.src=f.src.replace(m[0],()=>'\n  niveaux: '+JSON.stringify(l)+',\n');ouvre(f);return dur?'Plus dur : plus de pièges, moins de temps.':mou?'Plus facile : moins de pièges, plus de temps.':vite?'C’est plus rapide.':'C’est plus lent.'
+}
+async function changer(q,mis=[]){
+ const f=jeuOuvert();view('chat');raccourcis();const vite=regler(f,q)
+ if(vite){moi(q,mis);const m=post(vite);m.append(action('Jouer',()=>jouer(f),'primary'));vocal.dit(vite,true);raccourcis([['Encore un peu',q],['Remets comme avant',()=>{if(f.undo.length)f.src=f.undo.pop();ouvre(f);post('C’est remis comme avant.')}]]);return}
+ if(petit()&&f.moule){moi(q,mis);vocal.dit('Je le refais avec ça.',true);return fabriquer(f.moule.idee,f.moule.g,{f,note:q,plus:'Voici la version d’avant : « '+titreDe(f.name,f.src)+' ». Changement demandé, à respecter absolument : '+q})}
+ // Un cerveau plus fort retouche le code. Les robots valident avant de garder.
+ const history=hist();moi(q,mis);const wait=post('Je m’en occupe…'),dire=t=>{wait.querySelector('div').textContent=t;bottom()};wait.classList.add('pense');visage.etat='pense';vocal.dit('Je m’en occupe.',true)
+ const ok=await occupe(wait,async signal=>{
+  let pb='';for(let k=0;k<2;k++){
+   const src=f.src,r=await api('/chat',{engine,tone:tone(),project,name:f.name,source:src,history,memory:mem(),refs:'',ask:q+(pb?'\nTon essai précédent a échoué : '+pb:''),mode:'edit',plan:{genre:estMonde(src)?'monde':/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'},...envoiJ(mis,mis.perdu)},signal)
+   try{const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep),lu=C.verifierTel(apres);if(lu.length)throw Error(lu[0]);dire('Mes robots vérifient…');const z=await robots(apres,themeDe(f),signal);if(z.erreurs.length)throw Error(z.erreurs[0].message)
+    f.undo.push(src);if(f.undo.length>15)f.undo.shift();f.src=apres;ouvre(f);wait.remove();const m=post('**Fait :** '+(rep.summary||q)),b=node('div',undefined,'boutons');b.append(action('Jouer',()=>jouer(f),'primary'),action('Revenir avant',()=>{f.src=f.undo.pop();ouvre(f);post('C’est remis comme avant.')}));m.append(b);vocal.dit('C’est fait. '+String(rep.summary||'').slice(0,160),true);return true}
+   catch(e){if(signal.aborted||e.name==='AbortError')throw e;pb=e.message}}
+  throw Error('Je n’y suis pas arrivé sans casser le jeu, donc je n’ai rien changé. Dis-le-moi autrement, une chose à la fois.')
+ });visage.etat='repos';if(!ok&&!$('question').value)$('question').value=q
+}
+// ---- Le visage de Nexs
+const visage={etat:'repos',son:0,liste:new Set(),t0:performance.now(),
+ poser(l){const c=node('canvas',undefined,'visage');c.width=c.height=l*2;c.style.width=c.style.height=l+'px';c.setAttribute('aria-hidden','true');this.liste.add(c);this.tourne();return c},
+ tourne(){if(this.r)return;const calme=matchMedia('(prefers-reduced-motion:reduce)').matches,f=()=>{this.r=0;const v=[...this.liste];for(const c of v)if(!c.isConnected&&c._vu)this.liste.delete(c);else if(c.isConnected){c._vu=true;if(c.offsetParent!==null||c.closest('dialog[open]'))this.dessine(c,calme?0:(performance.now()-this.t0)/1000)}if(this.liste.size&&!document.hidden)this.r=calme?setTimeout(f,400):requestAnimationFrame(f)};this.r=requestAnimationFrame(f)},
+ dessine(c,t){
+  const x=c.getContext('2d'),L=c.width,e=this.etat,k=L/200;x.clearRect(0,0,L,L);x.save();x.scale(k,k);x.translate(100,100)
+  const parle=e==='parle',ecoute=e==='ecoute',pense=e==='pense',s=ecoute?this.son:0,b=1+Math.sin(t*2)*.012+(parle?Math.sin(t*13)*.012:0)+s*.05
+  const h=ecoute?'90,205,225':parle?'255,150,90':'240,166,60';for(let i=3;i>0;i--){x.globalAlpha=(ecoute?.10+s*.14:.08)*(1.1-i*.2);x.fillStyle='rgb('+h+')';x.beginPath();x.roundRect(-66-i*8-s*10,-66-i*8-s*10,132+i*16+s*20,132+i*16+s*20,46+i*7+s*8);x.fill()}x.globalAlpha=1
+  if(pense){x.strokeStyle='rgba('+h+',.9)';x.lineWidth=4;x.lineCap='round';x.beginPath();x.arc(0,0,92,t*3,t*3+1.5);x.stroke()}
+  x.translate(0,pense?Math.sin(t*3)*2:Math.sin(t*1.6)*1.5);x.scale(b,2-b);const g=x.createLinearGradient(-60,-66,50,66);g.addColorStop(0,'#ffcf7a');g.addColorStop(.5,'#f0a63c');g.addColorStop(1,'#e8674a');x.fillStyle=g;x.beginPath();x.roundRect(-64,-64,128,128,42);x.fill()
+  x.fillStyle='#ffffff38';x.beginPath();x.ellipse(-22,-46,26,8,-.25,0,7);x.fill()
+  const cl=(t%4.3)<.13||(t%7.7)<.12?.1:1,rx=pense?Math.sin(t*1.4)*7:Math.sin(t*.6)*3,ry=pense?-8:ecoute?-2:0;x.fillStyle='#1b1209'
+  for(const q of [-1,1]){if(e==='content'){x.strokeStyle='#1b1209';x.lineWidth=7;x.lineCap='round';x.beginPath();x.arc(q*23,-2,9,Math.PI*1.12,Math.PI*1.88);x.stroke();continue}x.beginPath();x.ellipse(q*23+rx,-8+ry,ecoute?9.5:8.5,(ecoute?14:12)*cl,0,0,7);x.fill();if(cl===1){x.fillStyle='#fff';x.beginPath();x.arc(q*23+rx+3,-13+ry,3,0,7);x.fill();x.fillStyle='#1b1209'}}
+  if(parle){const m=4+Math.abs(Math.sin(t*11)*Math.sin(t*4.3+1))*13;x.beginPath();x.ellipse(0,27,13,m,0,0,7);x.fill()}else{x.strokeStyle='#1b1209';x.lineWidth=6;x.lineCap='round';x.beginPath();if(pense){x.moveTo(-7,28);x.lineTo(9,26)}else x.arc(0,e==='content'?14:18,e==='content'?18:13,.35,Math.PI-.35);x.stroke()}
+  x.restore()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)visage.tourne()})
+// ---- Parler avec Nexs : il écoute, il répond à voix haute, puis il écoute encore.
+const vocal={ouvert:false,dits:new Set(),reste:false,tour:0,
+ possible:()=>!!appli?.micro?.(),
+ texte(a,b){$('vEtat').textContent=a;if(b!==undefined)$('vTexte').textContent=b},
+ ouvrir(){if(!ready)return setup();if(!this.possible())return toast('La reconnaissance vocale n’est pas disponible sur ce téléphone.');this.ouvert=true;view('chat');$('vVisage').replaceChildren(visage.poser(230));$('vocal').showModal();let vu=false;try{vu=localStorage.getItem('NEXS/voixvue');localStorage.setItem('NEXS/voixvue','1')}catch{}$('vNote').hidden=!!vu;this.ecoute()},
+ fermer(){this.ouvert=false;this.tour++;appli?.taireMicro();synth?.cancel();visage.etat=busy?'pense':'repos';if($('vocal').open)$('vocal').close();bottom()},
+ async ecoute(){
+  if(!this.ouvert||busy)return;const n=++this.tour;synth?.cancel();this.dits.clear();visage.etat='ecoute';this.texte('Je t’écoute','')
+  let t='';try{t=await appli.ecouter(x=>{if(n===this.tour)$('vTexte').textContent=x},v=>{visage.son=visage.son*.6+Math.max(0,Math.min(1,v))*.4})}catch(e){if(n!==this.tour)return;visage.etat='repos';return this.texte('Touche-moi pour reparler',e.message)}
+  visage.son=0;if(n!==this.tour||!this.ouvert)return;if(!t.trim()){visage.etat='repos';return this.texte('Touche-moi pour parler','')}
+  if(/^(stop|arr[êe]te|ferme|au revoir|salut a plus|c'est bon merci)\W*$/i.test(t.trim()))return this.fermer()
+  visage.etat='pense';this.texte('Je réfléchis',t);await envoi(t);if(n!==this.tour||!this.ouvert)return
+  while(synth?.speaking&&n===this.tour)await new Promise(r=>setTimeout(r,200));if(n===this.tour&&this.ouvert)setTimeout(()=>n===this.tour&&this.ecoute(),250)},
+ // Dit chaque phrase dès qu'elle est complète, une seule fois.
+ dit(t,fin,deja){if(!this.ouvert||!synth)return;const l=phrases(String(t).replace(/\*\*|[#`]/g,'').replace(/https?:\S+/g,''));if(!fin)l.pop();for(const p of l){const k=cle(p);if(!k||this.dits.has(k)||deja?.has(k)&&!fin)continue;this.dits.add(k);visage.etat='parle';this.texte('',$('vTexte').textContent=p.trim());appli.dire?appli.dire(p.trim()):speak(p)}},
+ toucher(){if(!this.ouvert)return;if(busy)return this.texte('Je travaille encore','Touche « Arrêter » si tu veux que je laisse tomber.');this.ecoute()}}
+setInterval(()=>{if(vocal.ouvert&&visage.etat==='parle'&&!synth?.speaking)visage.etat=busy?'pense':'repos'},300)
+async function envoi(t){$('mode').value='chat';$('question').value=t;await ask()}
+// ---- Écran
+if(nuage){
+ document.body.classList.add('nuage');$('question').rows=1;$('question').placeholder='Parle à Nexs…';$('send').textContent='↑';$('send').setAttribute('aria-label','Envoyer')
+ $('plus').onclick=()=>modal('Ajouter',action('Photo ou vidéo',()=>{closePop();$('joindre').click()},'primary'),action('Fichier de code',()=>{closePop();$('open').click()}))
+ $('micro').hidden=!vocal.possible();$('micro').onclick=()=>vocal.ouvrir();$('vVisage').onclick=()=>vocal.toucher();$('vFin').onclick=()=>vocal.fermer();$('vocal').addEventListener('cancel',()=>vocal.fermer())
+ const taille=()=>{const q=$('question');q.style.height='auto';q.style.height=Math.min(150,q.scrollHeight)+'px'};$('question').addEventListener('input',taille);$('send').addEventListener('click',()=>setTimeout(taille,0))
+}
+const outils=()=>[node('b','Nexs'),action('Sa personnalité et sa voix',()=>$('persona').click()),action('Ce qu’il retient de toi',()=>$('memo').click()),action('Voir le code',()=>{closePop();if(jeuOuvert()||docs.some(f=>!f.demo)){if(doc.demo)ouvre(docs.find(f=>!f.demo));view('editor')}else toast('Pas encore de code. Crée d’abord un jeu.')}),action('Effacer la conversation',()=>{closePop();$('clear').click()}),action('Sauvegarder toutes mes créations',exporter),action('Importer une sauvegarde',()=>$('sauvegarde').click())]

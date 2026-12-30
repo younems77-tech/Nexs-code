@@ -1,5 +1,5 @@
 package nexs;
-import android.app.*;import android.content.*;import android.net.Uri;import android.os.*;import android.speech.tts.*;import android.view.*;import android.webkit.*;import android.widget.*;
+import android.app.*;import android.content.*;import android.net.Uri;import android.os.*;import android.speech.*;import android.speech.tts.*;import android.Manifest;import android.content.pm.PackageManager;import android.view.*;import android.webkit.*;import android.widget.*;
 import java.io.*;import java.net.*;import java.util.*;import java.util.concurrent.*;import org.json.*;
 /** Appli Nexs : la page de Nexs rangée dans le téléphone, avec un pont vers le cerveau choisi par la personne. */
 public class Nexs extends Activity{
@@ -31,15 +31,35 @@ public class Nexs extends Activity{
     if(!m.isEmpty())i.putExtra(Intent.EXTRA_MIME_TYPES,m.toArray(new String[0]));i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,p.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE);
     try{startActivityForResult(i,1);}catch(ActivityNotFoundException e){choix=null;return false;}return true;
    }});
-  tts=new TextToSpeech(this,new TextToSpeech.OnInitListener(){public void onInit(int r){if(r==TextToSpeech.SUCCESS&&tts!=null){tts.setLanguage(Locale.FRANCE);ttsPret=true;}}});
+  tts=new TextToSpeech(this,new TextToSpeech.OnInitListener(){public void onInit(int r){if(r==TextToSpeech.SUCCESS&&tts!=null){tts.setLanguage(Locale.FRANCE);tts.setPitch(.94f);tts.setSpeechRate(1.08f);ttsPret=true;}}});
   w.loadUrl(ORIGINE);
  }
  @Override protected void onActivityResult(int q,int r,Intent d){
   if(q==1&&choix!=null){List<Uri> l=new ArrayList<Uri>();if(r==RESULT_OK&&d!=null){ClipData c=d.getClipData();if(c!=null)for(int i=0;i<c.getItemCount();i++)l.add(c.getItemAt(i).getUri());else if(d.getData()!=null)l.add(d.getData());}choix.onReceiveValue(l.isEmpty()?null:l.toArray(new Uri[0]));choix=null;}
   if(q==2){String t=gardeTexte;gardeTexte=null;if(t==null)return;if(r!=RESULT_OK||d==null||d.getData()==null){dire(gardeId,"fin","");return;}try{OutputStream o=getContentResolver().openOutputStream(d.getData());o.write(t.getBytes("UTF-8"));o.close();Toast.makeText(this,"Fichier gardé.",Toast.LENGTH_SHORT).show();dire(gardeId,"fin","");}catch(Exception e){dire(gardeId,"erreur","Je n’ai pas pu garder le fichier.");}}
  }
+ int ecouteId=-1;SpeechRecognizer oreille;boolean voixChoisie;
+ /** La meilleure voix française installée, sauf si la personne en a choisi une. */
+ void belleVoix(){if(voixChoisie)return;voixChoisie=true;try{Voice m=null;for(Voice v:tts.getVoices())if("fr".equals(v.getLocale().getLanguage())&&!v.isNetworkConnectionRequired()&&!v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)&&(m==null||note(v)>note(m)))m=v;if(m!=null)tts.setVoice(m);}catch(Exception e){}}
+ static int note(Voice v){return v.getQuality()+(v.getName().matches("(?i).*(-frd-|-frb-|smtm).*")?150:0);} // voix graves connues chez Google et Samsung
+ void coupeMicro(){int id=ecouteId;ecouteId=-1;if(oreille!=null){oreille.cancel();oreille.destroy();oreille=null;}if(id>=0)dire(id,"fin","");}
+ @Override public void onRequestPermissionsResult(int q,String[] p,int[] r){if(q!=3||ecouteId<0)return;if(r.length>0&&r[0]==PackageManager.PERMISSION_GRANTED)ecoute(true);else{int id=ecouteId;ecouteId=-1;dire(id,"erreur","Je n’ai pas le droit d’utiliser le micro. Autorise-le dans les réglages du téléphone, à la page de Nexs.");}}
+ /** D'abord la reconnaissance dans le téléphone. Si elle manque, celle en ligne du téléphone. */
+ void ecoute(final boolean surPlace){
+  if(oreille!=null)oreille.destroy();final int id=ecouteId;if(id<0)return;oreille=SpeechRecognizer.createSpeechRecognizer(this);
+  oreille.setRecognitionListener(new RecognitionListener(){long der;boolean parle;
+   String t(Bundle b){ArrayList<String> l=b==null?null:b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);return l==null||l.isEmpty()?"":l.get(0);}
+   void fin(String type,String v){if(ecouteId!=id)return;ecouteId=-1;dire(id,type,v);}
+   public void onPartialResults(Bundle b){String x=t(b);if(!x.isEmpty()&&ecouteId==id){parle=true;dire(id,"bout",x);}}
+   public void onResults(Bundle b){fin("fin",t(b));}
+   public void onError(int e){if(ecouteId!=id)return;if(e==SpeechRecognizer.ERROR_NO_MATCH||e==SpeechRecognizer.ERROR_SPEECH_TIMEOUT)fin("fin","");else if(surPlace&&!parle)main.postDelayed(new Runnable(){public void run(){if(ecouteId==id)ecoute(false);}},150);else fin("erreur",e==SpeechRecognizer.ERROR_NETWORK||e==SpeechRecognizer.ERROR_NETWORK_TIMEOUT?"Ton téléphone a besoin d’Internet pour m’entendre.":"Le micro n’a pas marché (code "+e+"). Touche-moi pour réessayer.");}
+   public void onRmsChanged(float v){long m=SystemClock.uptimeMillis();if(m-der>90&&ecouteId==id){der=m;dire(id,"son",""+Math.max(0,(v+2)/12));}}
+   public void onReadyForSpeech(Bundle b){}public void onBeginningOfSpeech(){}public void onBufferReceived(byte[] b){}public void onEndOfSpeech(){}public void onEvent(int a,Bundle b){}});
+  Intent i=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE,"fr-FR").putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS,true).putExtra("android.speech.extra.PREFER_OFFLINE",surPlace);
+  oreille.startListening(i);
+ }
  @Override public void onBackPressed(){w.evaluateJavascript("!!(window.NexsRetour&&NexsRetour())",new ValueCallback<String>(){public void onReceiveValue(String v){if(!"true".equals(v))moveTaskToBack(true);}});}
- @Override protected void onPause(){super.onPause();w.evaluateJavascript("typeof garderVite==='function'&&garderVite()",null);if(ttsPret)tts.stop();if(enCours==0){w.onPause();main.postDelayed(dormir,120000);}}
+ @Override protected void onPause(){super.onPause();coupeMicro();w.evaluateJavascript("typeof garderVite==='function'&&garderVite()",null);if(ttsPret)tts.stop();if(enCours==0){w.onPause();main.postDelayed(dormir,120000);}}
  @Override protected void onResume(){super.onResume();main.removeCallbacks(dormir);w.onResume();}
  /** L’écran reste allumé pendant que Nexs réfléchit. */
  void actives(final int d){main.post(new Runnable(){public void run(){enCours+=d;if(enCours>0)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}});}
@@ -77,7 +97,11 @@ public class Nexs extends Activity{
   String erreur(int c,String t){if(c==401||c==403)return "Clé refusée. Vérifie-la dans Réglages.";if(c==429)return "Limite atteinte chez ce service. Attends un peu et réessaie.";if(c==404)return "Modèle ou adresse introuvable. Vérifie dans Réglages.";String m="";try{Object o=new JSONTokener(t).nextValue();if(o instanceof JSONArray)o=((JSONArray)o).get(0);Object e=((JSONObject)o).get("error");m=e instanceof JSONObject?((JSONObject)e).optString("message"):e.toString();}catch(Exception e){}return "Le cerveau a refusé ("+c+"). "+(m.length()>200?m.substring(0,200):m);}
   @JavascriptInterface public void garder(String s,final int id,final String nom,final String texte){ok(s);runOnUiThread(new Runnable(){public void run(){if(gardeTexte!=null){dire(id,"erreur","Un fichier est déjà en cours.");return;}gardeId=id;gardeTexte=texte;String m=nom.endsWith(".html")?"text/html":nom.endsWith(".json")?"application/json":nom.endsWith(".txt")?"text/plain":"application/octet-stream";try{startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(m).putExtra(Intent.EXTRA_TITLE,nom),2);}catch(ActivityNotFoundException e){gardeTexte=null;dire(id,"erreur","Impossible ici.");}}});}
   @JavascriptInterface public String voix(String s){ok(s);JSONArray l=new JSONArray();try{if(ttsPret)for(Voice v:tts.getVoices())if("fr".equals(v.getLocale().getLanguage())&&!v.isNetworkConnectionRequired()&&!v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED))l.put(v.getName());}catch(Exception e){}return l.toString();}
-  @JavascriptInterface public void dire(String s,String t,String nom){ok(s);if(!ttsPret)return;try{for(Voice v:tts.getVoices())if(v.getName().equals(nom))tts.setVoice(v);}catch(Exception e){}tts.speak(t,TextToSpeech.QUEUE_FLUSH,null,"nexs");}
+  @JavascriptInterface public void dire(String s,String t,String nom){ok(s);if(!ttsPret)return;try{for(Voice v:tts.getVoices())if(v.getName().equals(nom)){tts.setVoice(v);voixChoisie=true;}}catch(Exception e){}tts.speak(t,TextToSpeech.QUEUE_FLUSH,null,"nexs");}
+  @JavascriptInterface public void direSuite(String s,String t){ok(s);if(!ttsPret)return;belleVoix();tts.speak(t,TextToSpeech.QUEUE_ADD,null,"nexs");}
+  @JavascriptInterface public boolean micro(String s){ok(s);return SpeechRecognizer.isRecognitionAvailable(Nexs.this);}
+  @JavascriptInterface public void ecouter(String s,final int id){ok(s);runOnUiThread(new Runnable(){public void run(){ecouteId=id;if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},3);else ecoute(true);}});}
+  @JavascriptInterface public void taireMicro(String s){ok(s);runOnUiThread(new Runnable(){public void run(){coupeMicro();}});}
   @JavascriptInterface public void taire(String s){ok(s);if(ttsPret)tts.stop();}
   @JavascriptInterface public boolean parle(String s){ok(s);return ttsPret&&tts.isSpeaking();}
   @JavascriptInterface public void majour(String s,final int id){ok(s);fil.execute(new Runnable(){public void run(){try{HttpURLConnection c=(HttpURLConnection)new URL(MAJ).openConnection();c.setConnectTimeout(15000);c.setReadTimeout(15000);JSONObject j=new JSONObject(lire(c.getInputStream()));dire(id,"fin",new JSONObject().put("nom",j.getString("nom")).put("neuf",j.getInt("code")>code()).toString());}catch(Exception e){dire(id,"erreur","Je n’arrive pas à vérifier. Réessaie avec Internet.");}}});}

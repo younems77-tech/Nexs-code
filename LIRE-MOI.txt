@@ -1,5 +1,16 @@
-NEXS CODE   /   0.15.2   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.16   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.16 (téléphone)
+
+• Deux onglets : Accueil et Nexs. Une seule conversation, sans menu : il comprend s’il faut discuter, créer ou changer.
+• Il fabrique le jeu dès que tu le demandes. Une question seulement s’il n’a rien pour démarrer.
+• Le cerveau du téléphone remplit une fiche (histoire, personnages, niveaux) et Nexs fabrique le jeu avec : histoire à choix, ville en 3D, ou quatre jeux d’action.
+• Il ne redit pas une phrase déjà dite. S’il tourne en rond, il te demande au lieu de broder.
+• « Plus dur », « plus facile », « plus rapide » : c’est immédiat sur ses jeux d’action.
+• Parler avec Nexs (appli) : touche le micro. Il écoute, répond à voix haute, puis écoute encore. Touche son visage pour le couper.
+• Les raccourcis apparaissent seulement quand ils servent. Le code et les réglages sont en haut à droite.
+• Pas encore essayée sur un vrai téléphone.
 
 NOUVEAU DANS LA 0.15.2
 
