@@ -38,7 +38,7 @@ export function connect(child) {
   return {
     close(){child.stdin.end();child.kill();stop()},
     async init(){
-      await rpc('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'NEXS Code',version:'0.16.6'}})
+      await rpc('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'NEXS Code',version:'0.16.7'}})
       write({method:'notifications/initialized'})
       let cursor
       do{

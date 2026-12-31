@@ -166,7 +166,7 @@ async function changer(q,mis=[],dit=q,vus=mis){
    const src=f.src,r=await api('/chat',{engine,tone:tone(),project,name:f.name,source:src,history,memory:mem(),refs:'',ask:q+(pb?'\nTon essai précédent a échoué : '+pb:''),mode:'edit',plan:{genre:estMonde(src)?'monde':/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'},...envoiJ(vus,mis.perdu)},signal)
    try{const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep),lu=C.verifierTel(apres);if(lu.length)throw Error(lu[0]);dire('Mes robots vérifient…');const z=await robots(apres,themeDe(f),signal);if(z.erreurs.length)throw Error(z.erreurs[0].message)
     f.undo.push(src);if(f.undo.length>15)f.undo.shift();f.src=apres;ouvre(f);wait.remove();const m=post('**Fait :** '+(rep.summary||q)+(z.impossible?'\nMes robots n’ont pas pu l’essayer ici.':'')),b=node('div',undefined,'boutons');b.append(action('Jouer',()=>jouer(f),'primary'),action('Revenir avant',()=>revenir(f)));m.append(b);vocal.dit('C’est fait. '+String(rep.summary||'').slice(0,160),true);return true}
-   catch(e){if(signal.aborted||e.name==='AbortError')throw e;pb=e.message}}
+   catch(e){if(signal.aborted||e.name==='AbortError')throw e;pb=e.aide||e.message}}
   throw Error('Je n’y suis pas arrivé sans casser le jeu, donc je n’ai rien changé. Dis-le-moi autrement, une chose à la fois.')
  });visage.etat='repos';if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}
  return !!ok

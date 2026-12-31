@@ -561,8 +561,8 @@ function messages(d){
  if(src.length>MAX_SOURCE)throw Error('Fichier trop long ('+src.length+' caractères). Le maximum est de '+MAX_SOURCE+'. Colle seulement la partie à corriger.')
  let ctx
  if(d.mode==='plan')ctx={projet:cut(d.project,90),notes:cut(d.memory,1100),plan_precedent:d.plan||undefined,discussion:cut(d.history,6000)||undefined,regle_discussion:d.history?'Si la demande renvoie à la discussion (« la deuxième », « celle-là », « ce qu’on a dit »), retrouve de quoi il s’agit et garde tout ce que la personne a déjà voulu ou refusé. Si elle donne une idée nouvelle, n’y mélange pas les anciennes.':undefined}
- else if(d.mode==='repare')ctx={plan:d.plan,fichiers:(d.done||[]).filter(x=>x.id!=='kit').slice(0,3).map(x=>({fichier:cut(x.id,20),nom:cut(x.nom,90),code:cut(x.code,30000)})),erreurs:(d.erreurs||[]).slice(0,12).map(e=>({fichier:e.fichier,ligne:e.ligne,message:cut(e.message,400)})),essais_precedents:cut(d.probleme,900)||undefined}
- else if(d.mode==='critique'||d.mode==='ameliore')ctx={plan:d.plan,gouts_du_joueur:cut(d.memory,1100)||undefined,code:cut(d.done?.[0]?.code,30000),resultats_des_robots:(d.essais||[]).slice(0,3),critique:d.critique||undefined,essai_precedent:cut(d.probleme,600)||undefined}
+ else if(d.mode==='repare')ctx={plan:d.plan,fichiers:(d.done||[]).filter(x=>x.id!=='kit').slice(0,3).map(x=>({fichier:cut(x.id,20),nom:cut(x.nom,90),code:cut(x.code,30000)})),erreurs:(d.erreurs||[]).slice(0,12).map(e=>({fichier:e.fichier,ligne:e.ligne,message:cut(e.message,400)})),essais_precedents:cut(d.probleme,2400)||undefined}
+ else if(d.mode==='critique'||d.mode==='ameliore')ctx={plan:d.plan,gouts_du_joueur:cut(d.memory,1100)||undefined,code:cut(d.done?.[0]?.code,30000),resultats_des_robots:(d.essais||[]).slice(0,3),critique:d.critique||undefined,essai_precedent:cut(d.probleme,1200)||undefined}
  else if(d.mode==='file'){
   const f=d.engine==='tel'?JEUTEL:AECRIRE.find(f=>f.id===d.target);if(!f)throw Error('Fichier inconnu.')
   ctx={plan:d.plan,gouts_du_joueur:d.engine==='tel'?cut(d.memory,1100)||undefined:undefined,fichier_a_ecrire:{nom:f.nom,type:f.classe,emplacement:f.lieu,role:f.role},deja_ecrits:(d.done||[]).filter(x=>x.id!=='kit').slice(0,3).map(x=>({nom:cut(x.nom,90),code:cut(x.code,16000)})),probleme_a_corriger:cut(d.probleme,600)||undefined}
@@ -587,33 +587,56 @@ function lireJSON(t){
  const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw Error('Réponse illisible. Rien n’a été changé.')
  try{return JSON.parse(t.slice(a,b+1))}catch{throw Error('Réponse illisible. Rien n’a été changé.')}
 }
+// Le même extrait, à l'espacement et à la forme des apostrophes et guillemets près. Un retour à la ligne reste un retour à la ligne.
+function souple(find){
+ return RegExp(find.trim().split(/(\s+)/).map((m,i)=>i%2?(m.includes('\n')?'[^\\S\\n]*\\n\\s*':'[^\\S\\n]+'):m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/['’‘]/g,"['’‘]").replace(/["“”]/g,'["“”]')).join(''),'g')
+}
+// Ce que l'IA doit savoir pour réussir au deuxième essai : l'extrait raté et le vrai texte le plus proche.
+function aide(source,find,pourquoi){
+ const mots=t=>new Set(t.toLowerCase().match(/[\p{L}\d_]{2,}/gu)||[]),l=source.split('\n'),but=mots(cut(find,600));let top=0,ou=-1
+ for(let i=0;i<l.length;i++){const m=mots(l.slice(i,i+2).join('\n').slice(0,1200));let n=0;for(const x of m)if(but.has(x))n++;n/=Math.sqrt(m.size||1);if(n>top){top=n;ou=i}}
+ return pourquoi+' : « '+cut(find.trim(),160)+' ».'+(ou>=0?' Texte exact du fichier à cet endroit : « '+cut(l.slice(Math.max(0,ou-1),ou+3).join('\n'),420)+' ».':'')+' Recopie le fichier à l’identique, avec un extrait plus long s’il faut le rendre unique.'
+}
+const rate=(msg,plus)=>Object.assign(Error(msg),{aide:plus})
 // Applique les morceaux seulement si chacun est retrouve une seule fois.
-function appliquer(source,rep){
+// « strict » pour un langage où l'espacement compte, comme Python.
+function poser(source,rep,strict){
  if(!source.trim()&&typeof rep.code==='string'&&rep.code.trim())return code(rep.code)
  if(!Array.isArray(rep.edits)||!rep.edits.length)throw Error('Nexs n’a proposé aucun changement.')
- const zones=[]
+ const zones=[],vus=new Set()
  for(const [i,e] of rep.edits.slice(0,40).entries()){
   if(typeof e?.find!=='string'||typeof e?.replace!=='string'||!e.find.trim())throw Error('Morceau '+(i+1)+' invalide. Rien n’a été changé.')
-  let find=e.find.replace(/\r\n?/g,'\n'),at=source.indexOf(find)
-  if(at<0){find=find.trim();at=source.indexOf(find)}
-  if(at<0)throw Error('Morceau '+(i+1)+' introuvable dans ton fichier. Rien n’a été changé, relance la demande.')
-  if(source.indexOf(find,at+1)>=0)throw Error('Morceau '+(i+1)+' présent à plusieurs endroits. Rien n’a été changé, relance la demande.')
-  zones.push({at,end:at+find.length,txt:find===e.find.replace(/\r\n?/g,'\n')?e.replace:e.replace.trim()})
+  const id=JSON.stringify([e.find,e.replace]);if(vus.has(id))continue;vus.add(id)
+  let find=e.find.replace(/\r\n?/g,'\n'),txt=e.replace,at=source.indexOf(find),double=false
+  if(at<0){find=find.trim();txt=txt.trim();at=source.indexOf(find)}
+  if(at>=0)double=source.indexOf(find,at+1)>=0
+  else if(!strict){
+   const l=[...source.matchAll(souple(find))];double=l.length>1
+   // Une apostrophe droite au milieu d'un mot fermerait un texte écrit avec une courbe : on garde celle du fichier.
+   if(l.length){at=l[0].index;if(l[0][0].includes('’')&&!find.includes('’'))txt=txt.replace(/(?<=\p{L})'(?=\p{L})/gu,'’');find=l[0][0]}
+  }
+  if(at<0)throw rate('Morceau '+(i+1)+' introuvable dans ton fichier. Rien n’a été changé, relance la demande.',aide(source,find,'Extrait introuvable'))
+  if(double)throw rate('Morceau '+(i+1)+' présent à plusieurs endroits. Rien n’a été changé, relance la demande.',aide(source,find,'Extrait présent à plusieurs endroits'))
+  zones.push({at,end:at+find.length,txt})
  }
  zones.sort((a,b)=>a.at-b.at)
  let out='',pos=0
  for(const z of zones){if(z.at<pos)throw Error('Deux morceaux se chevauchent. Rien n’a été changé.');out+=source.slice(pos,z.at)+z.txt.replace(/\r\n?/g,'\n');pos=z.end}
  return out+source.slice(pos)
 }
+// Un changement qui ne change rien n'est pas annoncé comme fait.
+function appliquer(source,rep,strict=false){const c=poser(source,rep,strict);if(c===source)throw rate('Nexs n’a proposé aucun changement.','Tes morceaux ne changent rien : « replace » est identique à « find ».');return c}
 // Corrige plusieurs fichiers d'un coup : tout passe, ou rien ne change.
 function reparer(files,rep,relire=verifier){
  const edits=Array.isArray(rep?.edits)?rep.edits:[];if(!edits.length)throw Error('Aucune correction proposée.')
  if(edits.some(e=>e?.fichier==='kit'||!files.some(f=>f.id===e?.fichier)))throw Error('Correction pour un fichier inconnu.')
- return files.map(f=>{
+ const out=files.map(f=>{
   const l=edits.filter(e=>e.fichier===f.id);if(!l.length)return {...f}
-  const c=appliquer(f.code,{edits:l}),s=relire(c);if(s.length)throw Error(f.nom+' : '+s.join(' '))
+  const c=poser(f.code,{edits:l}),s=relire(c);if(s.length)throw Error(f.nom+' : '+s.join(' '))
   return {...f,code:c}
  })
+ if(out.every((f,i)=>f.code===files[i].code))throw rate('Aucune correction proposée.','Tes morceaux ne changent rien : « replace » est identique à « find ».')
+ return out
 }
 function code(t){
  const m=t.match(/```[\w]*[ \t]*\n([\s\S]*?)```/),c=(m?m[1]:t.replace(/^\s*```\w*[ \t]*\n?/,'')).replace(/\r\n?/g,'\n').replace(/\s+$/,'')+'\n'
@@ -1356,7 +1379,7 @@ async function ask(){
   const web=mode==='chat'?await recherche(q,history,wait,signal):null
   const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,name:f.name,source:f.demo&&mode==='chat'?'':src,history,memory:mem(),refs,ask:q,mode,...(engine==='tel'?{plan:{genre:estMonde(src)?'monde':/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'}}:{}),...envoiJ(vus,mis.perdu),onText:mode==='chat'?t=>{wait.querySelector('div').textContent=t;bottom()}:undefined},signal)
   if(mode!=='edit'){wait.remove();const m=signe(post(r.text));sourcesWeb(m,web,q);return true}
-  const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep)
+  const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep,/\.py$/i.test(f.name))
   wait.remove();const m=signe(post((rep.summary||'Voilà ma proposition.')+(rep.tests?'\n\n**À tester par toi :** '+rep.tests:'')))
   m.append(action('Voir les changements',()=>change(f,src,apres,rep.summary||''),'primary'));return true
  })
@@ -1484,7 +1507,7 @@ async function construireTel(x){
    r=await robots(fic[0].code,theme,signal);pb=r.erreurs.concat(r.erreurs.length?[]:avisRobots(r).concat(manques(r,fic[0].code)).map(message=>({fichier:'jeu',ligne:null,message})))
    if(!pb.length||tour===3)break
    dire('Problème trouvé : '+pb[0].message+'\nJe cherche la cause…');let neuf=null,probleme=notes.length?'Déjà tenté : '+notes.join(' / '):''
-   for(let k=0;k<2&&!neuf;k++){const a=await api('/chat',{engine:'tel',mode:'repare',plan:x,done:fic,erreurs:pb,probleme,ask:'Corrige ces problèmes.'},signal);try{const rep=C.lireJSON(a.text);neuf=C.reparer(fic,rep,C.verifierTel);notes.push(String(rep.summary||'correction').slice(0,200))}catch(e){probleme+=' Réponse inutilisable : '+e.message}}
+   for(let k=0;k<2&&!neuf;k++){const a=await api('/chat',{engine:'tel',mode:'repare',plan:x,done:fic,erreurs:pb,probleme,ask:'Corrige ces problèmes.'},signal);try{const rep=C.lireJSON(a.text);neuf=C.reparer(fic,rep,C.verifierTel);notes.push(String(rep.summary||'correction').slice(0,200))}catch(e){probleme+=' Réponse inutilisable : '+(e.aide||e.message)}}
    if(!neuf)break;fic=neuf
   }
   const f=add(x.titre.replace(/[\\/:*?"<>|]/g,'').slice(0,40)+'.jeu.js',fic[0].code);f.jeu='tel';files();garder();noter(engine+'/'+project+'/'+f.name,{date:Date.now()})
@@ -1500,7 +1523,7 @@ async function construireTel(x){
     dire(k?'Sa correction a cassé un truc. Il reprend…':'Le créateur répond au critique…')
     rep=C.lireJSON((await api('/chat',{engine:'tel',mode:'ameliore',plan:x,memory:mem(),done:fic,essais:r.essais,critique:{garder:String(cri.garder||'').slice(0,300),problemes:pbs},probleme,ask:'Réponds au critique et améliore le jeu.'},signal)).text)
     if(!rep.edits?.length)break
-    try{const essai=C.reparer(fic,rep,C.verifierTel);dire('Mes robots essaient la nouvelle version…');const r2=await robots(essai[0].code,theme,signal);if(r2.impossible||r2.erreurs.length||juge(r2,essai[0].code).length>juge(r,fic[0].code).length)throw Error(r2.erreurs[0]?.message||juge(r2,essai[0].code)[0]||'essai impossible');mieux=essai;r=r2}catch(e){if(e.name==='AbortError')throw e;probleme='Ta version précédente a échoué : '+e.message}
+    try{const essai=C.reparer(fic,rep,C.verifierTel);dire('Mes robots essaient la nouvelle version…');const r2=await robots(essai[0].code,theme,signal);if(r2.impossible||r2.erreurs.length||juge(r2,essai[0].code).length>juge(r,fic[0].code).length)throw Error(r2.erreurs[0]?.message||juge(r2,essai[0].code)[0]||'essai impossible');mieux=essai;r=r2}catch(e){if(e.name==='AbortError')throw e;probleme='Ta version précédente a échoué : '+(e.aide||e.message)}
    }
    if(pbs.length)debat+=mieux?'\n**Le créateur a changé :** '+String(rep.summary||'').slice(0,400):rep&&!rep.edits?.length?'\n**Le créateur n’a rien changé.**':'\n**Pas gardé :** ses changements cassaient le jeu, je laisse la première version.'
    if(rep?.refuse)debat+='\n**Il a refusé :** '+String(rep.refuse).slice(0,300)
@@ -1636,7 +1659,7 @@ async function essayer(f,place,titre,faits,leplan){
    let probleme=notes.length?'Déjà tenté : '+notes.join(' / '):'',neuf=null,rep
    for(let k=0;k<2&&!neuf;k++){
     const a=await api('/chat',{engine:'rb',mode:'repare',plan:leplan,done:faits.map(({id,nom,code})=>({id,nom,code})),erreurs:r.erreurs,probleme,ask:'Corrige ces erreurs.'},signal)
-    try{rep=C.lireJSON(a.text);neuf=C.reparer(faits,rep)}catch(e){if(k)throw Error('Je n’ai pas réussi à écrire une correction valable : '+e.message+' Le jeu garde la dernière version installée.');probleme+=' Ta réponse précédente était inutilisable : '+e.message}
+    try{rep=C.lireJSON(a.text);neuf=C.reparer(faits,rep)}catch(e){if(k)throw Error('Je n’ai pas réussi à écrire une correction valable : '+e.message+' Le jeu garde la dernière version installée.');probleme+=' Ta réponse précédente était inutilisable : '+(e.aide||e.message)}
    }
    signal.throwIfAborted()
    await api('/construire',{etape:'corriger',mandat,titre,fichiers:neuf.map(({id,code})=>({id,code}))},signal)
@@ -1962,7 +1985,7 @@ async function changer(q,mis=[],dit=q,vus=mis){
    const src=f.src,r=await api('/chat',{engine,tone:tone(),project,name:f.name,source:src,history,memory:mem(),refs:'',ask:q+(pb?'\nTon essai précédent a échoué : '+pb:''),mode:'edit',plan:{genre:estMonde(src)?'monde':/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'},...envoiJ(vus,mis.perdu)},signal)
    try{const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep),lu=C.verifierTel(apres);if(lu.length)throw Error(lu[0]);dire('Mes robots vérifient…');const z=await robots(apres,themeDe(f),signal);if(z.erreurs.length)throw Error(z.erreurs[0].message)
     f.undo.push(src);if(f.undo.length>15)f.undo.shift();f.src=apres;ouvre(f);wait.remove();const m=post('**Fait :** '+(rep.summary||q)+(z.impossible?'\nMes robots n’ont pas pu l’essayer ici.':'')),b=node('div',undefined,'boutons');b.append(action('Jouer',()=>jouer(f),'primary'),action('Revenir avant',()=>revenir(f)));m.append(b);vocal.dit('C’est fait. '+String(rep.summary||'').slice(0,160),true);return true}
-   catch(e){if(signal.aborted||e.name==='AbortError')throw e;pb=e.message}}
+   catch(e){if(signal.aborted||e.name==='AbortError')throw e;pb=e.aide||e.message}}
   throw Error('Je n’y suis pas arrivé sans casser le jeu, donc je n’ai rien changé. Dis-le-moi autrement, une chose à la fois.')
  });visage.etat='repos';if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}
  return !!ok

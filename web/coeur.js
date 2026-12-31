@@ -78,8 +78,8 @@ function messages(d){
  if(src.length>MAX_SOURCE)throw Error('Fichier trop long ('+src.length+' caractères). Le maximum est de '+MAX_SOURCE+'. Colle seulement la partie à corriger.')
  let ctx
  if(d.mode==='plan')ctx={projet:cut(d.project,90),notes:cut(d.memory,1100),plan_precedent:d.plan||undefined,discussion:cut(d.history,6000)||undefined,regle_discussion:d.history?'Si la demande renvoie à la discussion (« la deuxième », « celle-là », « ce qu’on a dit »), retrouve de quoi il s’agit et garde tout ce que la personne a déjà voulu ou refusé. Si elle donne une idée nouvelle, n’y mélange pas les anciennes.':undefined}
- else if(d.mode==='repare')ctx={plan:d.plan,fichiers:(d.done||[]).filter(x=>x.id!=='kit').slice(0,3).map(x=>({fichier:cut(x.id,20),nom:cut(x.nom,90),code:cut(x.code,30000)})),erreurs:(d.erreurs||[]).slice(0,12).map(e=>({fichier:e.fichier,ligne:e.ligne,message:cut(e.message,400)})),essais_precedents:cut(d.probleme,900)||undefined}
- else if(d.mode==='critique'||d.mode==='ameliore')ctx={plan:d.plan,gouts_du_joueur:cut(d.memory,1100)||undefined,code:cut(d.done?.[0]?.code,30000),resultats_des_robots:(d.essais||[]).slice(0,3),critique:d.critique||undefined,essai_precedent:cut(d.probleme,600)||undefined}
+ else if(d.mode==='repare')ctx={plan:d.plan,fichiers:(d.done||[]).filter(x=>x.id!=='kit').slice(0,3).map(x=>({fichier:cut(x.id,20),nom:cut(x.nom,90),code:cut(x.code,30000)})),erreurs:(d.erreurs||[]).slice(0,12).map(e=>({fichier:e.fichier,ligne:e.ligne,message:cut(e.message,400)})),essais_precedents:cut(d.probleme,2400)||undefined}
+ else if(d.mode==='critique'||d.mode==='ameliore')ctx={plan:d.plan,gouts_du_joueur:cut(d.memory,1100)||undefined,code:cut(d.done?.[0]?.code,30000),resultats_des_robots:(d.essais||[]).slice(0,3),critique:d.critique||undefined,essai_precedent:cut(d.probleme,1200)||undefined}
  else if(d.mode==='file'){
   const f=d.engine==='tel'?JEUTEL:AECRIRE.find(f=>f.id===d.target);if(!f)throw Error('Fichier inconnu.')
   ctx={plan:d.plan,gouts_du_joueur:d.engine==='tel'?cut(d.memory,1100)||undefined:undefined,fichier_a_ecrire:{nom:f.nom,type:f.classe,emplacement:f.lieu,role:f.role},deja_ecrits:(d.done||[]).filter(x=>x.id!=='kit').slice(0,3).map(x=>({nom:cut(x.nom,90),code:cut(x.code,16000)})),probleme_a_corriger:cut(d.probleme,600)||undefined}
@@ -104,33 +104,56 @@ function lireJSON(t){
  const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw Error('Réponse illisible. Rien n’a été changé.')
  try{return JSON.parse(t.slice(a,b+1))}catch{throw Error('Réponse illisible. Rien n’a été changé.')}
 }
+// Le même extrait, à l'espacement et à la forme des apostrophes et guillemets près. Un retour à la ligne reste un retour à la ligne.
+function souple(find){
+ return RegExp(find.trim().split(/(\s+)/).map((m,i)=>i%2?(m.includes('\n')?'[^\\S\\n]*\\n\\s*':'[^\\S\\n]+'):m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/['’‘]/g,"['’‘]").replace(/["“”]/g,'["“”]')).join(''),'g')
+}
+// Ce que l'IA doit savoir pour réussir au deuxième essai : l'extrait raté et le vrai texte le plus proche.
+function aide(source,find,pourquoi){
+ const mots=t=>new Set(t.toLowerCase().match(/[\p{L}\d_]{2,}/gu)||[]),l=source.split('\n'),but=mots(cut(find,600));let top=0,ou=-1
+ for(let i=0;i<l.length;i++){const m=mots(l.slice(i,i+2).join('\n').slice(0,1200));let n=0;for(const x of m)if(but.has(x))n++;n/=Math.sqrt(m.size||1);if(n>top){top=n;ou=i}}
+ return pourquoi+' : « '+cut(find.trim(),160)+' ».'+(ou>=0?' Texte exact du fichier à cet endroit : « '+cut(l.slice(Math.max(0,ou-1),ou+3).join('\n'),420)+' ».':'')+' Recopie le fichier à l’identique, avec un extrait plus long s’il faut le rendre unique.'
+}
+const rate=(msg,plus)=>Object.assign(Error(msg),{aide:plus})
 // Applique les morceaux seulement si chacun est retrouve une seule fois.
-function appliquer(source,rep){
+// « strict » pour un langage où l'espacement compte, comme Python.
+function poser(source,rep,strict){
  if(!source.trim()&&typeof rep.code==='string'&&rep.code.trim())return code(rep.code)
  if(!Array.isArray(rep.edits)||!rep.edits.length)throw Error('Nexs n’a proposé aucun changement.')
- const zones=[]
+ const zones=[],vus=new Set()
  for(const [i,e] of rep.edits.slice(0,40).entries()){
   if(typeof e?.find!=='string'||typeof e?.replace!=='string'||!e.find.trim())throw Error('Morceau '+(i+1)+' invalide. Rien n’a été changé.')
-  let find=e.find.replace(/\r\n?/g,'\n'),at=source.indexOf(find)
-  if(at<0){find=find.trim();at=source.indexOf(find)}
-  if(at<0)throw Error('Morceau '+(i+1)+' introuvable dans ton fichier. Rien n’a été changé, relance la demande.')
-  if(source.indexOf(find,at+1)>=0)throw Error('Morceau '+(i+1)+' présent à plusieurs endroits. Rien n’a été changé, relance la demande.')
-  zones.push({at,end:at+find.length,txt:find===e.find.replace(/\r\n?/g,'\n')?e.replace:e.replace.trim()})
+  const id=JSON.stringify([e.find,e.replace]);if(vus.has(id))continue;vus.add(id)
+  let find=e.find.replace(/\r\n?/g,'\n'),txt=e.replace,at=source.indexOf(find),double=false
+  if(at<0){find=find.trim();txt=txt.trim();at=source.indexOf(find)}
+  if(at>=0)double=source.indexOf(find,at+1)>=0
+  else if(!strict){
+   const l=[...source.matchAll(souple(find))];double=l.length>1
+   // Une apostrophe droite au milieu d'un mot fermerait un texte écrit avec une courbe : on garde celle du fichier.
+   if(l.length){at=l[0].index;if(l[0][0].includes('’')&&!find.includes('’'))txt=txt.replace(/(?<=\p{L})'(?=\p{L})/gu,'’');find=l[0][0]}
+  }
+  if(at<0)throw rate('Morceau '+(i+1)+' introuvable dans ton fichier. Rien n’a été changé, relance la demande.',aide(source,find,'Extrait introuvable'))
+  if(double)throw rate('Morceau '+(i+1)+' présent à plusieurs endroits. Rien n’a été changé, relance la demande.',aide(source,find,'Extrait présent à plusieurs endroits'))
+  zones.push({at,end:at+find.length,txt})
  }
  zones.sort((a,b)=>a.at-b.at)
  let out='',pos=0
  for(const z of zones){if(z.at<pos)throw Error('Deux morceaux se chevauchent. Rien n’a été changé.');out+=source.slice(pos,z.at)+z.txt.replace(/\r\n?/g,'\n');pos=z.end}
  return out+source.slice(pos)
 }
+// Un changement qui ne change rien n'est pas annoncé comme fait.
+function appliquer(source,rep,strict=false){const c=poser(source,rep,strict);if(c===source)throw rate('Nexs n’a proposé aucun changement.','Tes morceaux ne changent rien : « replace » est identique à « find ».');return c}
 // Corrige plusieurs fichiers d'un coup : tout passe, ou rien ne change.
 function reparer(files,rep,relire=verifier){
  const edits=Array.isArray(rep?.edits)?rep.edits:[];if(!edits.length)throw Error('Aucune correction proposée.')
  if(edits.some(e=>e?.fichier==='kit'||!files.some(f=>f.id===e?.fichier)))throw Error('Correction pour un fichier inconnu.')
- return files.map(f=>{
+ const out=files.map(f=>{
   const l=edits.filter(e=>e.fichier===f.id);if(!l.length)return {...f}
-  const c=appliquer(f.code,{edits:l}),s=relire(c);if(s.length)throw Error(f.nom+' : '+s.join(' '))
+  const c=poser(f.code,{edits:l}),s=relire(c);if(s.length)throw Error(f.nom+' : '+s.join(' '))
   return {...f,code:c}
  })
+ if(out.every((f,i)=>f.code===files[i].code))throw rate('Aucune correction proposée.','Tes morceaux ne changent rien : « replace » est identique à « find ».')
+ return out
 }
 function code(t){
  const m=t.match(/```[\w]*[ \t]*\n([\s\S]*?)```/),c=(m?m[1]:t.replace(/^\s*```\w*[ \t]*\n?/,'')).replace(/\r\n?/g,'\n').replace(/\s+$/,'')+'\n'

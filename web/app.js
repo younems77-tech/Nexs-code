@@ -385,7 +385,7 @@ async function ask(){
   const web=mode==='chat'?await recherche(q,history,wait,signal):null
   const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,name:f.name,source:f.demo&&mode==='chat'?'':src,history,memory:mem(),refs,ask:q,mode,...(engine==='tel'?{plan:{genre:estMonde(src)?'monde':/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'}}:{}),...envoiJ(vus,mis.perdu),onText:mode==='chat'?t=>{wait.querySelector('div').textContent=t;bottom()}:undefined},signal)
   if(mode!=='edit'){wait.remove();const m=signe(post(r.text));sourcesWeb(m,web,q);return true}
-  const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep)
+  const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep,/\.py$/i.test(f.name))
   wait.remove();const m=signe(post((rep.summary||'Voilà ma proposition.')+(rep.tests?'\n\n**À tester par toi :** '+rep.tests:'')))
   m.append(action('Voir les changements',()=>change(f,src,apres,rep.summary||''),'primary'));return true
  })
@@ -513,7 +513,7 @@ async function construireTel(x){
    r=await robots(fic[0].code,theme,signal);pb=r.erreurs.concat(r.erreurs.length?[]:avisRobots(r).concat(manques(r,fic[0].code)).map(message=>({fichier:'jeu',ligne:null,message})))
    if(!pb.length||tour===3)break
    dire('Problème trouvé : '+pb[0].message+'\nJe cherche la cause…');let neuf=null,probleme=notes.length?'Déjà tenté : '+notes.join(' / '):''
-   for(let k=0;k<2&&!neuf;k++){const a=await api('/chat',{engine:'tel',mode:'repare',plan:x,done:fic,erreurs:pb,probleme,ask:'Corrige ces problèmes.'},signal);try{const rep=C.lireJSON(a.text);neuf=C.reparer(fic,rep,C.verifierTel);notes.push(String(rep.summary||'correction').slice(0,200))}catch(e){probleme+=' Réponse inutilisable : '+e.message}}
+   for(let k=0;k<2&&!neuf;k++){const a=await api('/chat',{engine:'tel',mode:'repare',plan:x,done:fic,erreurs:pb,probleme,ask:'Corrige ces problèmes.'},signal);try{const rep=C.lireJSON(a.text);neuf=C.reparer(fic,rep,C.verifierTel);notes.push(String(rep.summary||'correction').slice(0,200))}catch(e){probleme+=' Réponse inutilisable : '+(e.aide||e.message)}}
    if(!neuf)break;fic=neuf
   }
   const f=add(x.titre.replace(/[\\/:*?"<>|]/g,'').slice(0,40)+'.jeu.js',fic[0].code);f.jeu='tel';files();garder();noter(engine+'/'+project+'/'+f.name,{date:Date.now()})
@@ -529,7 +529,7 @@ async function construireTel(x){
     dire(k?'Sa correction a cassé un truc. Il reprend…':'Le créateur répond au critique…')
     rep=C.lireJSON((await api('/chat',{engine:'tel',mode:'ameliore',plan:x,memory:mem(),done:fic,essais:r.essais,critique:{garder:String(cri.garder||'').slice(0,300),problemes:pbs},probleme,ask:'Réponds au critique et améliore le jeu.'},signal)).text)
     if(!rep.edits?.length)break
-    try{const essai=C.reparer(fic,rep,C.verifierTel);dire('Mes robots essaient la nouvelle version…');const r2=await robots(essai[0].code,theme,signal);if(r2.impossible||r2.erreurs.length||juge(r2,essai[0].code).length>juge(r,fic[0].code).length)throw Error(r2.erreurs[0]?.message||juge(r2,essai[0].code)[0]||'essai impossible');mieux=essai;r=r2}catch(e){if(e.name==='AbortError')throw e;probleme='Ta version précédente a échoué : '+e.message}
+    try{const essai=C.reparer(fic,rep,C.verifierTel);dire('Mes robots essaient la nouvelle version…');const r2=await robots(essai[0].code,theme,signal);if(r2.impossible||r2.erreurs.length||juge(r2,essai[0].code).length>juge(r,fic[0].code).length)throw Error(r2.erreurs[0]?.message||juge(r2,essai[0].code)[0]||'essai impossible');mieux=essai;r=r2}catch(e){if(e.name==='AbortError')throw e;probleme='Ta version précédente a échoué : '+(e.aide||e.message)}
    }
    if(pbs.length)debat+=mieux?'\n**Le créateur a changé :** '+String(rep.summary||'').slice(0,400):rep&&!rep.edits?.length?'\n**Le créateur n’a rien changé.**':'\n**Pas gardé :** ses changements cassaient le jeu, je laisse la première version.'
    if(rep?.refuse)debat+='\n**Il a refusé :** '+String(rep.refuse).slice(0,300)
@@ -665,7 +665,7 @@ async function essayer(f,place,titre,faits,leplan){
    let probleme=notes.length?'Déjà tenté : '+notes.join(' / '):'',neuf=null,rep
    for(let k=0;k<2&&!neuf;k++){
     const a=await api('/chat',{engine:'rb',mode:'repare',plan:leplan,done:faits.map(({id,nom,code})=>({id,nom,code})),erreurs:r.erreurs,probleme,ask:'Corrige ces erreurs.'},signal)
-    try{rep=C.lireJSON(a.text);neuf=C.reparer(faits,rep)}catch(e){if(k)throw Error('Je n’ai pas réussi à écrire une correction valable : '+e.message+' Le jeu garde la dernière version installée.');probleme+=' Ta réponse précédente était inutilisable : '+e.message}
+    try{rep=C.lireJSON(a.text);neuf=C.reparer(faits,rep)}catch(e){if(k)throw Error('Je n’ai pas réussi à écrire une correction valable : '+e.message+' Le jeu garde la dernière version installée.');probleme+=' Ta réponse précédente était inutilisable : '+(e.aide||e.message)}
    }
    signal.throwIfAborted()
    await api('/construire',{etape:'corriger',mandat,titre,fichiers:neuf.map(({id,code})=>({id,code}))},signal)

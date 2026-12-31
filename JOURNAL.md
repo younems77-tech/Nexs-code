@@ -4,6 +4,12 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 31/12/2026 - Claude - 0.16.7, des retouches qui ratent moins
+
+**Corrigé, trouvé en relisant :** `appliquer()` dans `web/coeur.js` exigeait un extrait identique au caractère près. Un espace ou une apostrophe mal recopiés faisaient rejeter toute la retouche, et le deuxième essai recevait seulement « Morceau 1 introuvable ». Une retouche où « replace » est égal à « find » était annoncée « Fait ».
+**Fait :** `souple()` cherche l'extrait à l'espacement et à la forme des guillemets près, seulement si la recherche exacte échoue. Deux endroits possibles restent un refus. Pas pour les fichiers Python, où l'espacement compte. `aide()` donne au deuxième essai l'extrait raté et le vrai texte le plus proche : retouches, réparations, critique. Valable aussi pour Roblox.
+**Testé :** `node test.mjs`, Chrome en 390 par 780, fausse IA, même essai sur la 0.16.6. Pas testé : Android, Studio, vraie IA. Le nombre de retouches sauvées en vrai n'est donc pas connu.
+
 ## 31/12/2026 - Claude - 0.16.6, une idée détaillée arrive entière
 
 **Corrigé, trouvé en relisant :** le champ coupait à 1 600 caractères sans le dire, et `construireTel` n'envoyait que le plan, un résumé. Un détail oublié par le plan était perdu pour le code. `intention()` prenait « je veux un jeu… Dans le jeu, tu… » pour une discussion, ou pour une retouche du jeu ouvert.

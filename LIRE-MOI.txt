@@ -1,5 +1,12 @@
-NEXS CODE   /   0.16.6   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.16.7   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.16.7
+
+• Une retouche ne rate plus pour un espace, un décalage ou une apostrophe différente dans la réponse de l’IA. Si Nexs hésite entre deux endroits, il ne change toujours rien.
+• Quand son premier essai rate, Nexs voit le vrai morceau du jeu qu’il a mal recopié avant de recommencer. Pareil pour les réparations et les corrections demandées par le critique.
+• S’il n’a rien changé, il ne dit plus « Fait ».
+• L’appli Android reste en 0.16 jusqu’à sa prochaine fabrication.
 
 NOUVEAU DANS LA 0.16.6
 

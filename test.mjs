@@ -68,7 +68,19 @@ for(const b of bons)assert.deepEqual(C.verifier(b),[],b)
 for(const m of ['if a then print(1)','function f() print(1) end end','print((1)','while true do x += 1 end','wait(1)','-- TODO finir','require(1234567)'])assert(C.verifier(m).length,m)
 assert.equal(C.code('```luau\nprint(1)\n```'),'print(1)\n')
 assert(C.rbxmx('A & <B>',C.FICHIERS.map(f=>({id:f.id,code:'if a < b then ]]> end'}))).includes('A &amp; &lt;B&gt;'))
-console.log('OK • morceaux exacts, relecture Luau, fichier Studio.')
+// L'espacement et la forme des apostrophes ne font plus rater une retouche. Un vrai doute reste un refus.
+{const A=(s,f,r,x)=>C.appliquer(s,{edits:[{find:f,replace:r}]},x),src="const jeu = {\n    titre: 'L’eau noire',\n    vitesse:  3,\n\tvies: 5\n}\n"
+ assert.equal(A(src,"titre: 'L'eau noire',\n  vitesse: 3,","titre: 'L'eau rouge',\n  vitesse: 4,"),"const jeu = {\n    titre: 'L’eau rouge',\n  vitesse: 4,\n\tvies: 5\n}\n")
+ assert.equal(A('a  +  b.c(1)','a + b.c(1)',"'$&'"),"'$&'")
+ assert.throws(F('a + bxc',[{find:'a +  b.c',replace:'z'}]),/introuvable/);assert.throws(F('// foo\nbar()',[{find:'foo bar()',replace:'z'}]),/introuvable/)
+ assert.throws(F('x  = 1\nx   = 1',[{find:'x = 1',replace:'x = 2'}]),/plusieurs/)
+ assert.throws(()=>A('if a:\n    b()','if a:\n  b()','if a:\n  c()',true),/introuvable/)
+ assert.equal(C.appliquer('ab',{edits:[{find:'a',replace:'c'},{find:'a',replace:'c'}]}),'cb');assert.throws(F('ab',[{find:'a',replace:'a'}]),/aucun changement/)
+ let e;try{A(src,'vitesse: 9, rapide','x')}catch(x){e=x}assert(e.aide.includes('vitesse:  3')&&e.aide.includes('vitesse: 9, rapide')&&!e.message.includes('rapide'))
+ const gros=(src+'\n').repeat(300),t0=Date.now();assert.throws(()=>A(gros,('vies: 5\n}\n\n').repeat(200)+'zz','x'),/introuvable/);assert(Date.now()-t0<1500)
+ const deux=[{id:'config',nom:'c',code:'local a = 1\n'},{id:'serveur',nom:'s',code:'local b = 1\n'}],m=(f,a,b)=>({fichier:f,find:a,replace:b})
+ assert.equal(C.reparer(deux,{edits:[m('config','a = 1','a = 1'),m('serveur','b = 1','b = 2')]})[1].code,'local b = 2\n');assert.throws(()=>C.reparer(deux,{edits:[m('config','a = 1','a = 1')]}),/Aucune correction/)}
+console.log('OK • morceaux exacts ou à un espace près, relecture Luau, fichier Studio.')
 
 import {chantier,longue,lecture,ecriture,retour} from './construction.mjs'
 const bons3=C.FICHIERS.map(f=>({id:f.id,code:'print("'+f.id+'")\n'}))
