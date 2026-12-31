@@ -1,5 +1,12 @@
-NEXS CODE   /   0.16.5   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.16.6   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.16.6
+
+• Raconte ton idée en détail : jusqu’à 6 000 caractères au lieu de 1 600. Si un texte collé est trop long, Nexs te le dit. Avant, la fin disparaissait sans prévenir.
+• Tes mots exacts suivent maintenant le plan jusqu’au code, au critique et aux réparations. Avant, celui qui écrivait le jeu ne voyait que le résumé du plan.
+• « Je veux un jeu de course. Dans le jeu, tu conduis un taxi… » lance bien la création. Avant, Nexs en discutait, ou changeait le jeu déjà ouvert.
+• Pour la page téléphone. Avec le cerveau dans le téléphone, la limite reste à 1 600. L’appli Android reste en 0.16 jusqu’à sa prochaine fabrication.
 
 NOUVEAU DANS LA 0.16.5
 

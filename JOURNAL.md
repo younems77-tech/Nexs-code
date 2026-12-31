@@ -4,6 +4,13 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 31/12/2026 - Claude - 0.16.6, une idée détaillée arrive entière
+
+**Corrigé, trouvé en relisant :** le champ coupait à 1 600 caractères sans le dire, et `construireTel` n'envoyait que le plan, un résumé. Un détail oublié par le plan était perdu pour le code. `intention()` prenait « je veux un jeu… Dans le jeu, tu… » pour une discussion, ou pour une retouche du jeu ouvert.
+**Fait :** `demande()` dans `web/coeur.js` garde les mots exacts dans `plan.demande`, transmis au code, au critique et aux réparations. 6 000 caractères sur la page téléphone, 1 600 avec Qwen ou le cerveau local. `DEMANDE` et `CONSEIL` dans `web/agir.js`.
+**Testé :** `node test.mjs`, Chrome en 390 par 780, fausse IA : une idée de 3 084 caractères arrive entière au plan, au code et au critique. Sur la 0.16.5, elle était coupée et partait en discussion. Un deuxième jeu ne reprend pas la première demande. Pas testé : Android, vraie IA, donc l'effet réel sur la qualité des jeux.
+**Limite :** le cerveau local (`Moules.js`) ne lit toujours que 900 caractères de l'idée.
+
 ## 31/12/2026 - Claude - 0.16.5, l'avis après une partie agit tout de suite
 
 **Corrigé, trouvé en relisant :** « Jouer » depuis l'Accueil n'ouvrait pas le jeu. La question de fin de partie restait cachée derrière l'Accueil, et « c'est trop dur » pouvait changer un autre jeu. `jouer()` ouvre maintenant le jeu joué, sauf si Nexs travaille, et la fin de partie ramène à la discussion.

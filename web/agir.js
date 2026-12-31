@@ -22,6 +22,10 @@ const CAUSER=/\b(savoir|comprendre|parler|discuter|explique\w*|raconte\w*|resume
 const AVISER=/\b(a ton avis|t en penses?|tu en penses?|tu (ferais|mettrais|changerais|ajouterais|ameliorerais|vois|proposes?) quoi|quoi (changer|ajouter|ameliorer|de plus)|t es (plus |toujours |encore )?la|fai[st](re)?( moi)? un resume)\b/
 // Genres qu'on demande sans dire « jeu ».
 const GENRE='(simulateur|simulator|tycoon|platformer|rpg|obby|gta|mario|puzzle|quiz|tower defense|battle royale|course de \\w+|enquete|visual novel)'
+// « Fais-moi un jeu… Dans le jeu, on… » : une idée racontée en détail parle aussi « du jeu », ça reste une création.
+const DEMANDE=RegExp('\\b(fai[st]|faire|cree|creer|construi[st]|construire|fabrique|genere|invente|imagine|code|developpe|j?veux|voudrais|aimerais|envie d)( moi| nous| bien| faire| creer)* une?( petite?| mini| autre| nouveau| nouvel| nouvelle| vraie?| gros| grosse| grande?)* '+CHOSE+'\\b')
+// Dans une idée racontée, « on te propose des missions » ou « il recherche sa fille » ne demande pas un avis.
+const CONSEIL=/\b(((t|tu) )?en (penses?|dis)|tu penses? quoi|ton avis|conseille\w*|(des|une|d|plein d) idees?( de jeux?)?( pour moi| stp| a me (donner|proposer))?$|pas (d|trop d) idees?|(as|aurais)( tu)? (des|une) idees?|(tu|vas y|et|alors) (me )?propose\w*|propose moi|^propose\w*|aide moi a (trouver|choisir))\b/
 // « Remets comme avant » : toute la phrase doit le dire. « Remets le boss comme avant » reste un changement.
 const AVANT='(comme (avant|c etait|il etait)( avant)?|(a |sur )?(la |l )?(ancienne version|version (d avant|precedente)))'
 const REVENIR=RegExp('^((non|nan|bon|en fait|finalement|nexs|allez) )*((tu peux|tu pourrais|peux tu|je veux|je voudrais) )?((remets?|remettre)( (le|la|tout|ca|moi))*( jeu)? '+AVANT+'|(reviens|revenir|retourne|retour) (en arriere|avant|'+AVANT+')|(c etait|je preferais|j aimais)( bien)? mieux avant|je prefer(e|ais) (avant|'+AVANT+'))( (stp|svp|merci|s il te plait))*$')
@@ -32,10 +36,13 @@ function intention(q){
  const t=poli(plat2(q)),nu=t.replaceAll('?','').trim(),j=jeuOuvert(),ce=/\b(le|ce|mon|ton|notre|du|au) jeu\b/.test(t)
  if(propose&&(!propose.f||propose.f===j)&&R.oui.test(nu))return 'oui'
  if(j&&(REVENIR.test(nu)||!propose&&ANNULE.test(nu)))return 'revenir'
- if(AVISER.test(t))return 'parle'
- const reste=String(q).split(/[,.;:!\n]+|\s(?:mais|plutôt|plutot)\s/i).map(x=>poli(plat2(x))).filter(x=>x&&!SANSJEU.some(r=>r.test(x))).join(' '),veut=R.faire.test(reste)&&R.chose.test(reste)
+ const bouts=String(q).split(/[,.;:!\n]+|\s(?:mais|plutôt|plutot)\s/i).map(x=>poli(plat2(x))).filter(x=>x&&!SANSJEU.some(r=>r.test(x))),reste=bouts.join(' ')
+ // La demande doit venir avant tout « le jeu », sinon c'est du jeu ouvert qu'on parle.
+ const k=bouts.findIndex(x=>DEMANDE.test(x)),neuf=k<0?null:bouts[k].match(DEMANDE),explicite=!!neuf&&!/\b(le|ce|mon|ton|notre|du|au) jeu\b/.test([...bouts.slice(0,k),/jeux?$/.test(neuf[0])?bouts[k].slice(0,neuf.index):bouts[k]].join(' ')),veut=explicite||R.faire.test(reste)&&R.chose.test(reste)
+ // « T'es la dernière gardienne » raconte, « t'es là ? » appelle.
+ if(AVISER.test(explicite?t.replace(/\bt es (\w+ )?la\b/g,' '):t))return 'parle'
  // « Je veux que l'histoire soit plus sombre » parle du jeu ouvert, « une histoire plus sombre » en demande une autre.
- const dedans=ce||/\b(l (histoire|enquete)|(la|cette) ville|(le|ce) monde)\b/.test(t)&&!RegExp('\\b(un|une|autre|nouveau|nouvelle) (\\w+ )?'+CHOSE+'\\b').test(t)
+ const dedans=ce&&!explicite||/\b(l (histoire|enquete)|(la|cette) ville|(le|ce) monde)\b/.test(t)&&!RegExp('\\b(un|une|autre|nouveau|nouvelle) (\\w+ )?'+CHOSE+'\\b').test(t)
  if(j&&R.changer.test(nu.replace(CREUX,' '))&&!R.question.test(t)&&(dedans||!veut))return 'change'
  if(j&&!R.question.test(t)&&!CAUSER.test(t)&&(dedans||!veut)){const x=nu.replace(CREUX,' ');if(RETOUCHE.some(r=>r.test(x)))return 'change'}
  if(R.question.test(t))return 'parle'
@@ -46,6 +53,7 @@ function intention(q){
  if(/\bsi (on|tu) (faisai[st]|creai[st]) (un|une) /.test(reste)&&R.chose.test(reste))return 'cree'
  if(/\b(j ai une idee|mon idee)\b/.test(t))return t.split(' ').length>8?'cree':'parle'
  if(!j&&/^(tu peux |tu pourrais |peux tu )?(me )?(fai[st]|faire|cree|creer|invente)( moi)? (un truc|quelque chose)\b/.test(reste))return 'cree'
+ if(explicite)return CONSEIL.test(nu)?'parle':'cree'
  if(veut&&!ce&&!R.avis.test(t.replace(/\b(tes|ta) (propres? )?recherches?\b/g,'')))return 'cree'
  return 'parle'
 }

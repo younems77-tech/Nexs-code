@@ -109,6 +109,10 @@ async function joindre(l){
  }
 }
 $('medias').onchange=e=>{const l=[...e.target.files];e.target.value='';joindre(l)}
+// Une longue idée passe en entier. Au-delà, on le dit au lieu de couper en silence.
+const longueur=()=>$('question').maxLength=nuage&&!petit()?6000:1600
+$('question').addEventListener('focus',longueur)
+$('question').addEventListener('paste',e=>{const q=$('question'),max=longueur(),t=(e.clipboardData?.getData('text')||'').replace(/\r\n?/g,'\n');if(q.value.length-(q.selectionEnd-q.selectionStart)+t.length>max)toast('Texte trop long : j’ai gardé le début, '+max+' caractères au total. Envoie la suite après.')})
 $('question').addEventListener('paste',e=>{const l=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(l.length&&nuage&&imagesMax){e.preventDefault();joindre(l)}})
 // Ce que la personne a joint maintenant, ou dans les derniers messages encore à l'écran.
 function prendre(){const l=joints;l.perdu=perdu;joints=[];rates=[];perdu=false;voirJoints();return l}
@@ -399,7 +403,7 @@ async function planifier(q,dit,base=plan){
   const web=await recherche(q,history,wait,signal)
   const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan:base,history,...envoiJ(vus,mis.perdu)},signal),x=C.lireJSON(r.text)
   if(!x.titre||!Array.isArray(x.boucle))throw Error('Plan incomplet. Réessaie.')
-  plan=x;photosPlan.set(x,[...garde]);wait.remove();const m=post(x.avis||'Voilà mon plan.',false,'NEXS / PLAN');if(dit)carteSimple(m,x);else cartePlan(m,x);fait=x;signe(m);sourcesWeb(m,web);setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
+  x.demande=C.demande(base,q,nuage?8000:1600);plan=x;photosPlan.set(x,[...garde]);wait.remove();const m=post(x.avis||'Voilà mon plan.',false,'NEXS / PLAN');if(dit)carteSimple(m,x);else cartePlan(m,x);fait=x;signe(m);sourcesWeb(m,web);setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
  })
  if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}
  return fait
