@@ -4,6 +4,13 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 31/12/2026 - Claude - 0.16.4, les retouches dites normalement
+
+**Constat :** avec un jeu ouvert, beaucoup de phrases courantes sans verbe de changement partaient en simple discussion. Et un « oui » pendant cette discussion ne pouvait que créer un autre jeu.
+**Fait :** `RETOUCHE`, `CAUSER`, `AVISER` et `GENRE` dans `web/agir.js`. En discussion, le cerveau peut poser `[CHANGER: …]` (`web/coeur.js`) : bouton « Fais-le », ou « oui ». `accepter()` ne vise que le jeu dont on parlait et reprend les photos du message.
+**Testé :** `node test.mjs`, Chrome avec fausse IA. Les phrases ont été écrites par Claude : ce n'est pas une mesure sur de vraies conversations. Pas testé : Android, voix, vraie IA.
+**Limite :** une question comme « pourquoi c'est si lent ? » reste une discussion. C'est au cerveau de proposer la retouche.
+
 ## 31/12/2026 - Claude - 0.16.3, le bon jeu et ses versions après un rechargement
 
 **Corrigé, trouvé en relisant :** après un rechargement, `workspace()` ouvrait le dernier jeu ajouté, pas celui en cours. « Plus dur » pouvait donc changer un autre jeu. Le fichier ouvert est maintenant marqué dans les copies.
