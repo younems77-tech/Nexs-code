@@ -236,6 +236,11 @@ function verifierTel(src){
  if(/\b(TODO|à compléter|your code here)\b/i.test(src))out.push('Il reste un morceau à compléter.')
  return out
 }
+// Lit un texte du jeu, comme son titre, sans le couper à la première apostrophe : « L'évasion » n'est pas « L ».
+function champ(src,cle){
+ const m=String(src).match(RegExp('(?<![\\w$.])["\']?(?:'+cle+')["\']?\\s*:\\s*(?:"((?:[^"\\\\\\n]|\\\\.)+)"|\'((?:[^\'\\\\\\n]|\\\\.)+)\'|`((?:[^`\\\\]|\\\\.)+)`)'))
+ return m?(m[1]??m[2]??m[3]).replace(/\\(?:u([\da-fA-F]{4})|([^]))/g,(_,u,c)=>u?String.fromCharCode(parseInt(u,16)):/[nrt]/.test(c)?' ':c).replace(/\s+/g,' ').trim():''
+}
 function liaisons(files){
  const get=id=>files.find(f=>f.id===id)?.code||'',cl=get('client'),se=get('serveur')
  const out=[],noms=new Set([...cl.matchAll(/WaitForChild\(\s*["']([^"']+)["']/g)].map(m=>m[1]))
@@ -248,5 +253,5 @@ function rbxmx(titre,files){
  let n=0;const item=(cls,nom,corps,src)=>`<Item class="${cls}" referent="RBX${n++}"><Properties><string name="Name">${xml(nom)}</string>${src===undefined?'':`<ProtectedString name="Source">${xml(src)}</ProtectedString>`}</Properties>${corps}</Item>`
  return '<roblox version="4">'+item('Folder','NEXS - '+titre,files.map(f=>{const d=FICHIERS.find(x=>x.id===f.id);return item('Folder','Mettre dans '+d.lieu,item(d.classe,d.nom.split('.')[0],'',f.code))}).join(''))+'</roblox>'
 }
-return {demande,fil,MAX_SOURCE,FICHIERS,AECRIRE,KIT,SCHEMAS,CARACTERE,REGLES,consigne,messages,lireJSON,appliquer,reparer,code,verifier,liaisons,rbxmx,verifierTel,JEUTEL}
+return {champ,demande,fil,MAX_SOURCE,FICHIERS,AECRIRE,KIT,SCHEMAS,CARACTERE,REGLES,consigne,messages,lireJSON,appliquer,reparer,code,verifier,liaisons,rbxmx,verifierTel,JEUTEL}
 })()

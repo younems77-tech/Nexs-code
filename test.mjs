@@ -175,6 +175,8 @@ assert(st('plan').includes('60 premières secondes')&&st('file').includes('j.her
 console.log('OK • monde en 3D : histoire vérifiée, erreurs trouvées.')
 for(const e of ['tel','rb'])assert(C.messages({mode:'plan',engine:e,ask:'x'})[0].content.includes('"questions"'))
 console.log('OK • histoires : liens, impasses, reprise et fins.')
+{const c=(s,k='titre')=>C.champ(s,k);assert.equal(c(`const jeu={titre:"L'évasion"}`),"L'évasion");assert.equal(c("{titre: 'L\\'heure d\\u00e9t\\u00e9'}"),"L'heure dété");assert.equal(c('{"titre":"Dit \\"non\\""}'),'Dit "non"')
+ assert.equal(c('{titre:`Le \n phare`}'),'Le phare');assert.equal(c('{soustitre:"a",titre:"b"}'),'b');assert.equal(c('{titre:""}'),'');assert.equal(c('{x:1}'),'');assert.equal(c("{accroche:'Il court, l\\'ami'}",'regle|accroche'),"Il court, l'ami")}
 console.log('OK • téléphone : moteur, exemple et interdits.')
 {const {readFileSync:rf}=await import('node:fs'),lu=f=>rf(new URL(f,import.meta.url),'utf8'),src=lu('web/agir.js').split('const VIDE=')[0],I=ouvert=>Function('appli','engine','doc',lu('web/Moules.js')+'\n'+src+';return intention')(null,'tel',ouvert?{src:'const jeu = {}'}:null)
  const ag=lu('web/agir.js'),Rg=local=>Function('appli','ouvre',lu('web/Moules.js')+'\n'+src+ag.slice(ag.indexOf('// Régler la difficulté'),ag.indexOf('async function changer('))+';return {reglage,regler}')(local?{etat:()=>({local:true})}:null,()=>{}),G=Rg(false)

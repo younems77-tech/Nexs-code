@@ -36,7 +36,7 @@ async function inventer(){
 // Créations : lues dans tous les projets, rangées par dossier.
 const lireD=()=>{try{const d=JSON.parse(localStorage.getItem('NEXS/dossiers')||'{}');return {noms:Array.isArray(d.noms)?d.noms.filter(n=>typeof n==='string'):[],ou:d.ou&&typeof d.ou==='object'?d.ou:{}}}catch{return {noms:[],ou:{}}}}
 const ecrireD=d=>{try{localStorage.setItem('NEXS/dossiers',JSON.stringify(d));return true}catch{toast('Plus de place sur cet appareil.');return false}}
-const titreDe=(n,s)=>(s.match(/titre:\s*['"`]([^'"`\n]{1,60})/)||[])[1]||n.replace(/\.(jeu|monde)\.js$|\.(server|client)?\.?luau$/,'')
+const titreDe=(n,s)=>C.champ(s,'titre').slice(0,60)||n.replace(/\.(jeu|monde)\.js$|\.(server|client)?\.?luau$/,'')
 function creations(){
  garderVite();const D=lireD(),out=[],pre='NEXS/code/1/'
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k?.startsWith(pre)||!k.endsWith('/copies'))continue;const [moteur,...r]=k.slice(pre.length,-7).split('/'),projet=r.join('/');let l=[];try{l=JSON.parse(localStorage.getItem(k))||[]}catch{}

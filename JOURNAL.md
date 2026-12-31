@@ -4,6 +4,13 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 31/12/2026 - Claude - 0.16.9, les titres avec une apostrophe
+
+**Corrigé, trouvé en relisant :** le titre était lu dans le code jusqu'au premier guillemet ou à la première apostrophe. `titre: "L'évasion"` donnait « L » dans l'Accueil, le message de fin, l'écran de jeu, les goûts et les consignes. La règle du jeu n'était lue qu'entre guillemets doubles.
+**Fait :** `champ()` dans `web/coeur.js` lit le texte jusqu'au guillemet qui l'a ouvert, et remplace les quatre lectures séparées. Rien n'est réécrit dans les jeux : l'affichage se corrige seul.
+**Testé :** `node test.mjs`, Chrome en 390 par 780, fausse IA, trois jeux d'essai hors du dépôt : Accueil, retouche, écran de jeu, goûts, message de fin. Même essai sur la 0.16.8 : « L » et « C\\ » à la place des titres. Pas testé : Android, vraie IA.
+**Trouvé, pas corrigé :** après un plantage en vraie partie, « Répare » n'envoie que le message d'erreur, sans la ligne ni le niveau. Noté dans la fiche.
+
 ## 31/12/2026 - Claude - 0.16.8, une réponse ratée ne fait plus tout perdre
 
 **Corrigé, trouvé en relisant :** une virgule en trop ou un retour à la ligne brut dans le JSON arrêtait la création. Un code coupé aussi. Une panne pendant la réparation jetait le jeu déjà écrit. Après un échec, `creer()` appelait quand même `finJeu()` : la voix disait « C’est prêt » et les raccourcis « Plus dur » visaient l’ancien jeu ouvert.

@@ -484,7 +484,7 @@ function jouer(f){
  // Le jeu auquel on joue devient le jeu ouvert : « c’est trop dur » parle de lui, pas d’un autre.
  if(nuage&&!busy&&doc!==f&&docs.includes(f))ouvre(f)
  let sauve={};try{sauve=JSON.parse(localStorage.getItem(cleJeu(f))||'{}')||{}}catch{}
- let rate='',scoreFin=null,finLue='';$('partieNom').textContent=(f.src.match(/titre:\s*['"`]([^'"`\n]{1,40})/)||[])[1]||f.name
+ let rate='',scoreFin=null,finLue='';$('partieNom').textContent=C.champ(f.src,'titre').slice(0,40)||f.name
  partie=bac($('ecran'),(m,dit)=>{
   if(m.type==='pret')dit({type:'jouer',code:f.src,theme:themeDe(f),sauve})
   if(m.type==='garde'&&typeof m.k==='string'&&m.k.length<80){sauve[m.k]=m.v;try{const t=JSON.stringify(sauve);if(t.length<50000)localStorage.setItem(cleJeu(f),t)}catch{}}
@@ -499,7 +499,7 @@ $('partieFin').onclick=()=>$('partie').close()
 const seul=f=>(estMonde(f.src)?globalThis.NexsBac3D:globalThis.NexsBac).replace('<title>Jeu</title>',()=>'<title>'+f.name.replace(/\.jeu\.js$/,'').replace(/[<>&]/g,'')+'</title><meta name="apple-mobile-web-app-capable" content="yes">').replace('@@SEUL@@',()=>'<script>{const K='+JSON.stringify('NEXS/'+f.name).replaceAll('<','\\u003c')+';let s={};try{s=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch{}jouer('+JSON.stringify(f.src).replaceAll('<','\\u003c')+','+JSON.stringify(themeDe(f))+',s,()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch{}})}</'+'script>')
 // Goûts : rangés dans la mémoire du projet, que la personne peut lire et effacer.
 function gout(f,t){
- const nom=(f.src.match(/titre:\s*['"`]([^'"`\n]{1,40})/)||[])[1]||f.name,l=mem().split('\n').filter(Boolean);l.push('Goût • '+nom+' : '+t)
+ const nom=C.champ(f.src,'titre').slice(0,40)||f.name,l=mem().split('\n').filter(Boolean);l.push('Goût • '+nom+' : '+t)
  while(l.join('\n').length>1000){const i=l.findIndex(v=>v.startsWith('Goût •'));if(i<0||i===l.length-1)break;l.splice(i,1)}
  const ok=l.join('\n').length<=1100&&saveMem(l.join('\n'));toast(ok?'C’est noté pour les prochains jeux.':'Je n’ai pas pu le noter ici.')
 }

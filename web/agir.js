@@ -128,7 +128,7 @@ async function fabriquer(idee,g,o={}){
 }
 function ouvre(f){doc=f;$('code').value=f.src;lines();files();garder()}
 function fini(f,r,t,note){
- const m=post('**'+t+' : '+titreDe(f.name,f.src)+'.** '+((f.src.match(/(?:regle|accroche):\s*"((?:[^"\\]|\\.)*)"/)||[])[1]||'').replaceAll('\\"','"')+(note?'\nJ’ai refait avec : '+note:'')+(r.impossible?'\nMes robots n’ont pas pu l’essayer ici.':''))
+ const m=post('**'+t+' : '+titreDe(f.name,f.src)+'.** '+C.champ(f.src,'regle|accroche')+(note?'\nJ’ai refait avec : '+note:'')+(r.impossible?'\nMes robots n’ont pas pu l’essayer ici.':''))
  const b=node('div',undefined,'boutons');b.append(action('Jouer',()=>jouer(f),'primary'),...(f.undo.length?[action('Revenir avant',()=>revenir(f))]:[]));m.append(b);return m
 }
 // Une seule façon de revenir en arrière, pour les boutons et pour la phrase. La version quittée reste à portée de main.

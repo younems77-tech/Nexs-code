@@ -719,6 +719,11 @@ function verifierTel(src){
  if(/\b(TODO|à compléter|your code here)\b/i.test(src))out.push('Il reste un morceau à compléter.')
  return out
 }
+// Lit un texte du jeu, comme son titre, sans le couper à la première apostrophe : « L'évasion » n'est pas « L ».
+function champ(src,cle){
+ const m=String(src).match(RegExp('(?<![\\w$.])["\']?(?:'+cle+')["\']?\\s*:\\s*(?:"((?:[^"\\\\\\n]|\\\\.)+)"|\'((?:[^\'\\\\\\n]|\\\\.)+)\'|`((?:[^`\\\\]|\\\\.)+)`)'))
+ return m?(m[1]??m[2]??m[3]).replace(/\\(?:u([\da-fA-F]{4})|([^]))/g,(_,u,c)=>u?String.fromCharCode(parseInt(u,16)):/[nrt]/.test(c)?' ':c).replace(/\s+/g,' ').trim():''
+}
 function liaisons(files){
  const get=id=>files.find(f=>f.id===id)?.code||'',cl=get('client'),se=get('serveur')
  const out=[],noms=new Set([...cl.matchAll(/WaitForChild\(\s*["']([^"']+)["']/g)].map(m=>m[1]))
@@ -731,7 +736,7 @@ function rbxmx(titre,files){
  let n=0;const item=(cls,nom,corps,src)=>`<Item class="${cls}" referent="RBX${n++}"><Properties><string name="Name">${xml(nom)}</string>${src===undefined?'':`<ProtectedString name="Source">${xml(src)}</ProtectedString>`}</Properties>${corps}</Item>`
  return '<roblox version="4">'+item('Folder','NEXS - '+titre,files.map(f=>{const d=FICHIERS.find(x=>x.id===f.id);return item('Folder','Mettre dans '+d.lieu,item(d.classe,d.nom.split('.')[0],'',f.code))}).join(''))+'</roblox>'
 }
-return {demande,fil,MAX_SOURCE,FICHIERS,AECRIRE,KIT,SCHEMAS,CARACTERE,REGLES,consigne,messages,lireJSON,appliquer,reparer,code,verifier,liaisons,rbxmx,verifierTel,JEUTEL}
+return {champ,demande,fil,MAX_SOURCE,FICHIERS,AECRIRE,KIT,SCHEMAS,CARACTERE,REGLES,consigne,messages,lireJSON,appliquer,reparer,code,verifier,liaisons,rbxmx,verifierTel,JEUTEL}
 })()
 </script><script>// Moules : le petit cerveau remplit une fiche, Nexs fabrique le jeu. Aucun code n'est demandé au modèle.
 ;(()=>{
@@ -1501,7 +1506,7 @@ function jouer(f){
  // Le jeu auquel on joue devient le jeu ouvert : « c’est trop dur » parle de lui, pas d’un autre.
  if(nuage&&!busy&&doc!==f&&docs.includes(f))ouvre(f)
  let sauve={};try{sauve=JSON.parse(localStorage.getItem(cleJeu(f))||'{}')||{}}catch{}
- let rate='',scoreFin=null,finLue='';$('partieNom').textContent=(f.src.match(/titre:\s*['"`]([^'"`\n]{1,40})/)||[])[1]||f.name
+ let rate='',scoreFin=null,finLue='';$('partieNom').textContent=C.champ(f.src,'titre').slice(0,40)||f.name
  partie=bac($('ecran'),(m,dit)=>{
   if(m.type==='pret')dit({type:'jouer',code:f.src,theme:themeDe(f),sauve})
   if(m.type==='garde'&&typeof m.k==='string'&&m.k.length<80){sauve[m.k]=m.v;try{const t=JSON.stringify(sauve);if(t.length<50000)localStorage.setItem(cleJeu(f),t)}catch{}}
@@ -1516,7 +1521,7 @@ $('partieFin').onclick=()=>$('partie').close()
 const seul=f=>(estMonde(f.src)?globalThis.NexsBac3D:globalThis.NexsBac).replace('<title>Jeu</title>',()=>'<title>'+f.name.replace(/\.jeu\.js$/,'').replace(/[<>&]/g,'')+'</title><meta name="apple-mobile-web-app-capable" content="yes">').replace('@@SEUL@@',()=>'<script>{const K='+JSON.stringify('NEXS/'+f.name).replaceAll('<','\\u003c')+';let s={};try{s=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch{}jouer('+JSON.stringify(f.src).replaceAll('<','\\u003c')+','+JSON.stringify(themeDe(f))+',s,()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch{}})}</'+'script>')
 // Goûts : rangés dans la mémoire du projet, que la personne peut lire et effacer.
 function gout(f,t){
- const nom=(f.src.match(/titre:\s*['"`]([^'"`\n]{1,40})/)||[])[1]||f.name,l=mem().split('\n').filter(Boolean);l.push('Goût • '+nom+' : '+t)
+ const nom=C.champ(f.src,'titre').slice(0,40)||f.name,l=mem().split('\n').filter(Boolean);l.push('Goût • '+nom+' : '+t)
  while(l.join('\n').length>1000){const i=l.findIndex(v=>v.startsWith('Goût •'));if(i<0||i===l.length-1)break;l.splice(i,1)}
  const ok=l.join('\n').length<=1100&&saveMem(l.join('\n'));toast(ok?'C’est noté pour les prochains jeux.':'Je n’ai pas pu le noter ici.')
 }
@@ -1746,7 +1751,7 @@ async function inventer(){
 // Créations : lues dans tous les projets, rangées par dossier.
 const lireD=()=>{try{const d=JSON.parse(localStorage.getItem('NEXS/dossiers')||'{}');return {noms:Array.isArray(d.noms)?d.noms.filter(n=>typeof n==='string'):[],ou:d.ou&&typeof d.ou==='object'?d.ou:{}}}catch{return {noms:[],ou:{}}}}
 const ecrireD=d=>{try{localStorage.setItem('NEXS/dossiers',JSON.stringify(d));return true}catch{toast('Plus de place sur cet appareil.');return false}}
-const titreDe=(n,s)=>(s.match(/titre:\s*['"`]([^'"`\n]{1,60})/)||[])[1]||n.replace(/\.(jeu|monde)\.js$|\.(server|client)?\.?luau$/,'')
+const titreDe=(n,s)=>C.champ(s,'titre').slice(0,60)||n.replace(/\.(jeu|monde)\.js$|\.(server|client)?\.?luau$/,'')
 function creations(){
  garderVite();const D=lireD(),out=[],pre='NEXS/code/1/'
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k?.startsWith(pre)||!k.endsWith('/copies'))continue;const [moteur,...r]=k.slice(pre.length,-7).split('/'),projet=r.join('/');let l=[];try{l=JSON.parse(localStorage.getItem(k))||[]}catch{}
@@ -1971,7 +1976,7 @@ async function fabriquer(idee,g,o={}){
 }
 function ouvre(f){doc=f;$('code').value=f.src;lines();files();garder()}
 function fini(f,r,t,note){
- const m=post('**'+t+' : '+titreDe(f.name,f.src)+'.** '+((f.src.match(/(?:regle|accroche):\s*"((?:[^"\\]|\\.)*)"/)||[])[1]||'').replaceAll('\\"','"')+(note?'\nJ’ai refait avec : '+note:'')+(r.impossible?'\nMes robots n’ont pas pu l’essayer ici.':''))
+ const m=post('**'+t+' : '+titreDe(f.name,f.src)+'.** '+C.champ(f.src,'regle|accroche')+(note?'\nJ’ai refait avec : '+note:'')+(r.impossible?'\nMes robots n’ont pas pu l’essayer ici.':''))
  const b=node('div',undefined,'boutons');b.append(action('Jouer',()=>jouer(f),'primary'),...(f.undo.length?[action('Revenir avant',()=>revenir(f))]:[]));m.append(b);return m
 }
 // Une seule façon de revenir en arrière, pour les boutons et pour la phrase. La version quittée reste à portée de main.

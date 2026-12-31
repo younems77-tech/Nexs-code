@@ -1,5 +1,11 @@
-NEXS CODE   /   0.16.8   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.16.9   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.16.9
+
+• Un titre avec une apostrophe s’affiche en entier. « L'évasion » devenait « L » dans l’Accueil, à la fin d’une création, pendant la partie et dans les goûts retenus. Les jeux déjà faits retrouvent leur vrai titre tout seuls.
+• La phrase de présentation du jeu apparaît aussi quand l’IA l’a écrite autrement.
+• L’appli Android reste en 0.16 jusqu’à sa prochaine fabrication.
 
 NOUVEAU DANS LA 0.16.8
 

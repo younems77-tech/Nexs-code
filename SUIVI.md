@@ -36,11 +36,13 @@ Réponse à mettre : oui, non ou plus tard.
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
-| Refaire l’APK avec la 0.16.8 (demande la clé de signature) | Claude |
+| Refaire l’APK avec la 0.16.9 (demande la clé de signature) | Claude |
+| Quand un jeu plante pendant une vraie partie, « Répare » n’envoie que le message d’erreur. Joindre le niveau, le moment et la ligne, sinon les robots peuvent valider une réparation qui ne règle rien | Claude |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.16.9 | Un titre avec une apostrophe droite n’est plus coupé : « L'évasion » s’affichait « L » partout, et l’IA recevait aussi ce titre coupé. Les jeux déjà faits sont corrigés à l’affichage | Tests automatiques, Chrome avec fausse IA et trois jeux d’essai, comparé à la 0.16.8. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.16.8 | Une réponse d’IA mal formée ou coupée ne fait plus tout perdre : Nexs la relit, ou redemande une fois. Un jeu déjà écrit survit à une panne pendant la réparation. « Réessaie » relance avec le même plan. Un échec n’annonce plus « C’est prêt » | Tests automatiques, Chrome avec fausse IA, comparé à la 0.16.7. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.16.7 | Une retouche ne rate plus pour un espace ou une apostrophe mal recopiés par l’IA. Au deuxième essai, l’IA reçoit l’extrait raté et le vrai texte du jeu. Une retouche sans effet n’est plus annoncée « Fait » | Tests automatiques, Chrome avec fausse IA, comparé à la 0.16.6. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.16.6 | Une idée racontée en détail passe en entier (6 000 caractères au lieu de 1 600, avertissement au-delà). Les mots exacts suivent le plan jusqu’au code, au critique et aux réparations. « Je veux un jeu… Dans le jeu, tu… » lance une création au lieu d’une discussion ou d’une retouche | Tests automatiques, Chrome avec fausse IA, comparé à la 0.16.5. Pas sur Android, pas avec une vraie IA. APK non refait |
