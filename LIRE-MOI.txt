@@ -1,5 +1,14 @@
-NEXS CODE   /   0.16.10   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.16.11   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.16.11
+
+• Les robots essaient chaque niveau d’un jeu 2D, sans achat puis avec tout acheté. Avant, seuls le premier et le dernier étaient essayés : un plantage au niveau 3 passait pour « sans plantage ».
+• Nexs te dit combien de niveaux il a essayés. Si le temps manque, il l’écrit.
+• Quand un essai plante, l’IA reçoit le niveau et la ligne du code avant de recommencer.
+• Si ton jeu avait déjà un bug ailleurs, « change le fond » marche quand même. Nexs te signale le vieux bug, avec un bouton « Répare ».
+• Un achat qui ne sert que dans un niveau du milieu n’est plus déclaré inutile.
+• L’appli Android reste en 0.16 jusqu’à sa prochaine fabrication.
 
 NOUVEAU DANS LA 0.16.10
 

@@ -4,6 +4,13 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 31/12/2026 - Claude - 0.16.11, chaque niveau est essayé
+
+**Corrigé, trouvé en relisant :** `robots()` ne jouait que le premier niveau et le dernier. Un plantage au niveau 3 sur 5 donnait « Testé, sans plantage ». Un achat lu seulement dans un niveau du milieu était dit sans effet.
+**Fait :** dans `web/bac.html`, chaque niveau est lancé 25 secondes de jeu, sans achat puis avec tout acheté, tant que l'essai entier reste sous cinq secondes. Trois plantages différents au plus sont rendus ensemble. `phraseNiveaux()` dans `web/app.js` annonce les niveaux essayés, ou combien manquent. L'IA reçoit la ligne du code (`code_de_la_ligne`, `direPannes()`). `dejaLa()` dans `web/agir.js` : un bug déjà présent ne bloque plus une retouche sans rapport, il est annoncé. Pour une réparation, seulement au deuxième essai, et jamais si c'est le bug visé.
+**Testé :** `node test.mjs`, Chrome en 390 par 780, fausse IA, jeu d'essai hors du dépôt avec un bug au niveau 3 : création, retouche, puis « Répare ». Même essai sur la 0.16.10 : le bug passait sans un mot. Les jeux faits avec une fiche passent. Pas testé : Android, Safari, téléphone lent réel, vraie IA.
+**Limite :** les robots ne disent pas si un niveau est trop dur à finir. Un plantage après 25 secondes dans un niveau du milieu peut leur échapper.
+
 ## 31/12/2026 - Claude - 0.16.10, réparer un plantage vécu
 
 **Constat :** après un plantage en vraie partie, « Répare » n'envoyait que le message d'erreur. Les robots essaient seulement le premier niveau ouvert et le dernier : une réparation sans effet sur le niveau 3 était annoncée « Fait ».

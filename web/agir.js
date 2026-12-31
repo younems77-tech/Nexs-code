@@ -163,6 +163,13 @@ async function retoucher(f,q,dit,boutons=[],panne=null){
  if(!versTel())return
  boutons.forEach(b=>b.disabled=true);if(doc!==f)ouvre(f);if(!await changer(q,[],dit,[],panne))boutons.forEach(b=>b.disabled=false)
 }
+// Ce que les robots ont vu, avec la ligne du code, pour réussir au deuxième essai.
+const direPannes=l=>l.slice(0,3).map(e=>e.message+(e.ligne?' (ligne '+e.ligne+(e.extrait?' : « '+e.extrait+' »':'')+')':'')).join(' / ')
+// Un bug qui était déjà là n'empêche pas une retouche qui n'a rien à voir. Il est annoncé, avec « Répare ». Pour une réparation, seulement au deuxième essai, et jamais si c'est le bug visé.
+const REPARER=/\b(corrige\w*|repare\w*|bug\w*|plant\w*|crash\w*|erreurs?)\b/
+const rateRobots=l=>Object.assign(Error(l[0].message),{aide:'Mes robots ont essayé ta version et elle plante. '+direPannes(l)})
+const memePanne=e=>e.message.replace(/, après \d+ s/,'')
+const dejaLa=(avant,apres)=>!avant.impossible&&apres.erreurs.every(e=>e.brut&&avant.erreurs.some(a=>memePanne(a)===memePanne(e)))
 async function changer(q,mis=[],dit=q,vus=mis,panne=null){
  const f=jeuOuvert();propose=null;view('chat');raccourcis();const vite=regler(f,q)
  if(vite){moi(dit,mis);const m=post(vite);m.append(action('Jouer',()=>jouer(f),'primary'));vocal.dit(vite,true);raccourcis([['Encore un peu',q],['Remets comme avant',()=>revenir(f)]]);return true}
@@ -174,9 +181,9 @@ async function changer(q,mis=[],dit=q,vus=mis,panne=null){
   let avant=null;if(panne?.reprise){dire('Je cherche à refaire planter le jeu…');avant=await robots(f.src,themeDe(f),signal,panne.reprise)}
   let pb='';for(let k=0;k<2;k++){
    const src=f.src,r=await api('/chat',{engine,tone:tone(),project,name:f.name,source:src,history,memory:mem(),refs:'',ask:q+(panne?'\n'+panne.detail:'')+(pb?'\nTon essai précédent a échoué : '+pb:''),mode:'edit',plan:{genre:estMonde(src)?'monde':/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'},...envoiJ(vus,mis.perdu)},signal)
-   try{const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep),lu=C.verifierTel(apres);if(lu.length)throw Error(lu[0]);dire('Mes robots vérifient…');const z=await robots(apres,themeDe(f),signal);if(z.erreurs.length)throw Error(z.erreurs[0].message)
+   try{const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep),lu=C.verifierTel(apres);if(lu.length)throw Error(lu[0]);dire('Mes robots vérifient…');const z=await robots(apres,themeDe(f),signal);let vieux=null;if(z.erreurs.length){if(REPARER.test(plat2(q))&&(!k||z.erreurs.some(e=>q.includes(e.brut.slice(0,200))))||!dejaLa(await robots(src,themeDe(f),signal),z))throw rateRobots(z.erreurs);vieux=z.erreurs[0]}
     let apresPanne=null;if(panne?.reprise){apresPanne=await robots(apres,themeDe(f),signal,panne.reprise);if(apresPanne.erreurs.length)throw Error(apresPanne.erreurs[0].message)}
-    f.undo.push(src);if(f.undo.length>15)f.undo.shift();f.src=apres;ouvre(f);wait.remove();const m=post('**Fait :** '+(rep.summary||q)+(z.impossible?'\nMes robots n’ont pas pu l’essayer ici.':'')+(panne?bilanPanne(panne,avant,apresPanne):'')),b=node('div',undefined,'boutons');b.append(action('Jouer',()=>jouer(f),'primary'),action('Revenir avant',()=>revenir(f)));m.append(b);vocal.dit('C’est fait. '+String(rep.summary||'').slice(0,160),true);return true}
+    f.undo.push(src);if(f.undo.length>15)f.undo.shift();f.src=apres;ouvre(f);wait.remove();const m=post('**Fait :** '+(rep.summary||q)+(z.impossible?'\nMes robots n’ont pas pu l’essayer ici.':'')+(vieux?'\n**Un bug était déjà là avant :** '+vieux.message:'')+(panne?bilanPanne(panne,avant,apresPanne):'')),b=node('div',undefined,'boutons');b.append(action('Jouer',()=>jouer(f),'primary'),action('Revenir avant',()=>revenir(f)),...(vieux?[action('Répare',e=>retoucher(f,'Corrige ce plantage : '+direPannes([vieux]),'Répare',[e.currentTarget]))]:[]));m.append(b);vocal.dit('C’est fait. '+String(rep.summary||'').slice(0,160),true);return true}
    catch(e){if(signal.aborted||e.name==='AbortError')throw e;pb=e.aide||e.message}}
   throw Error('Je n’y suis pas arrivé sans casser le jeu, donc je n’ai rien changé. Dis-le-moi autrement, une chose à la fois.')
  });visage.etat='repos';if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}

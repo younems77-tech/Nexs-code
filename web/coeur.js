@@ -78,7 +78,7 @@ function messages(d){
  if(src.length>MAX_SOURCE)throw Error('Fichier trop long ('+src.length+' caractères). Le maximum est de '+MAX_SOURCE+'. Colle seulement la partie à corriger.')
  let ctx
  if(d.mode==='plan')ctx={projet:cut(d.project,90),notes:cut(d.memory,1100),plan_precedent:d.plan||undefined,discussion:cut(d.history,6000)||undefined,regle_discussion:d.history?'Si la demande renvoie à la discussion (« la deuxième », « celle-là », « ce qu’on a dit »), retrouve de quoi il s’agit et garde tout ce que la personne a déjà voulu ou refusé. Si elle donne une idée nouvelle, n’y mélange pas les anciennes.':undefined}
- else if(d.mode==='repare')ctx={plan:d.plan,fichiers:(d.done||[]).filter(x=>x.id!=='kit').slice(0,3).map(x=>({fichier:cut(x.id,20),nom:cut(x.nom,90),code:cut(x.code,30000)})),erreurs:(d.erreurs||[]).slice(0,12).map(e=>({fichier:e.fichier,ligne:e.ligne,message:cut(e.message,400)})),essais_precedents:cut(d.probleme,2400)||undefined}
+ else if(d.mode==='repare')ctx={plan:d.plan,fichiers:(d.done||[]).filter(x=>x.id!=='kit').slice(0,3).map(x=>({fichier:cut(x.id,20),nom:cut(x.nom,90),code:cut(x.code,30000)})),erreurs:(d.erreurs||[]).slice(0,12).map(e=>({fichier:e.fichier,ligne:e.ligne,code_de_la_ligne:cut(e.extrait,200)||undefined,message:cut(e.message,400)})),essais_precedents:cut(d.probleme,2400)||undefined}
  else if(d.mode==='critique'||d.mode==='ameliore')ctx={plan:d.plan,gouts_du_joueur:cut(d.memory,1100)||undefined,code:cut(d.done?.[0]?.code,30000),resultats_des_robots:(d.essais||[]).slice(0,3),critique:d.critique||undefined,essai_precedent:cut(d.probleme,1200)||undefined}
  else if(d.mode==='file'){
   const f=d.engine==='tel'?JEUTEL:AECRIRE.find(f=>f.id===d.target);if(!f)throw Error('Fichier inconnu.')
