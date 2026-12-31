@@ -4,6 +4,13 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 31/12/2026 - Claude - 0.16.5, l'avis après une partie agit tout de suite
+
+**Corrigé, trouvé en relisant :** « Jouer » depuis l'Accueil n'ouvrait pas le jeu. La question de fin de partie restait cachée derrière l'Accueil, et « c'est trop dur » pouvait changer un autre jeu. `jouer()` ouvre maintenant le jeu joué, sauf si Nexs travaille, et la fin de partie ramène à la discussion.
+**Corrigé :** une retouche ratée ou arrêtée perdait la photo jointe. Une retouche que les robots n'ont pas pu essayer était annoncée sans le dire.
+**Fait :** `retoucher()` dans `web/agir.js`. Les avis et « Répare » lancent la retouche en une touche. Les boutons se grisent, et reviennent si ça échoue. Sur un jeu fait avec une fiche, « Trop dur » est immédiat, sans IA. Version Windows inchangée.
+**Testé :** `node test.mjs`, Chrome en 390 par 780, fausse IA, fins de partie et plantage simulés, même essai sur la 0.16.4. Pas testé : Android, vraie IA.
+
 ## 31/12/2026 - Claude - 0.16.4, les retouches dites normalement
 
 **Constat :** avec un jeu ouvert, beaucoup de phrases courantes sans verbe de changement partaient en simple discussion. Et un « oui » pendant cette discussion ne pouvait que créer un autre jeu.

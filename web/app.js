@@ -471,11 +471,13 @@ async function testerDoc(f){
  if(busy)return toast('Termine ou arrête la demande en cours.');view('chat');const wait=post('Mes robots essaient '+f.name+'…')
  await occupe(wait,async signal=>{const lu=C.verifierTel(f.src),r=lu.length?null:await robots(f.src,themeDe(f),signal);wait.remove()
   const pb=lu.length?lu:r.erreurs.map(e=>(e.ligne?'Ligne '+e.ligne+' : ':'')+e.message),m=post(pb.length?'**Ça coince :**\n'+pb.map(x=>'- '+x).join('\n'):phraseRobots(r)+avisRobots(r).map(a=>'\n**À revoir :** '+a).join(''))
-  if(pb.length&&!lu.length)m.append(action('Répare',()=>command('Corrige ce problème : '+pb.join(' '),'edit'),'primary'));if(!lu.length)m.append(action('Jouer',()=>jouer(f),pb.length?'':'primary'));return true})
+  if(pb.length&&!lu.length)m.append(action('Répare',e=>nuage&&!f.demo?retoucher(f,'Corrige ce problème : '+pb.join(' '),'Répare',[e.currentTarget]):command('Corrige ce problème : '+pb.join(' '),'edit'),'primary'));if(!lu.length)m.append(action('Jouer',()=>jouer(f),pb.length?'':'primary'));return true})
 }
 let partie=null
 function jouer(f){
  const lu=C.verifierTel(f.src);if(lu.length)return toast(lu[0]);partie?.fin()
+ // Le jeu auquel on joue devient le jeu ouvert : « c’est trop dur » parle de lui, pas d’un autre.
+ if(nuage&&!busy&&doc!==f&&docs.includes(f))ouvre(f)
  let sauve={};try{sauve=JSON.parse(localStorage.getItem(cleJeu(f))||'{}')||{}}catch{}
  let rate='',scoreFin=null,finLue='';$('partieNom').textContent=(f.src.match(/titre:\s*['"`]([^'"`\n]{1,40})/)||[])[1]||f.name
  partie=bac($('ecran'),(m,dit)=>{
@@ -484,7 +486,7 @@ function jouer(f){
   if(m.type==='fin'){scoreFin=Number(m.score)||0;finLue=typeof m.texte==='string'?m.texte.slice(0,80):''}
   if(m.type==='erreur')rate=String(m.message).slice(0,300)
  },estMonde(f.src))
- $('partie').onclose=()=>{partie?.fin();partie=null;if(rate){const m=post('**Le jeu a planté pendant ta partie :** '+rate);m.append(action('Répare',()=>{select(f);command('Corrige ce plantage : '+rate,'edit')},'primary'))}else if(scoreFin!==null){const m=post((finLue?'Ta fin : **'+finLue.replaceAll('*','')+'**':'Dernier score : **'+Math.round(scoreFin)+'**')+'. Alors, c’était comment ? Je le retiens pour les prochains.');for(const [t,q] of finLue?[['J’ai kiffé',''],['Pas crédible','Rends les dialogues plus naturels et l’histoire plus crédible, sans changer la vérité.'],['Trop facile à deviner','Rends la vérité moins évidente et les personnages plus ambigus.'],['Je n’ai rien compris','Rends l’histoire plus claire : qui est qui, ce qu’on cherche et pourquoi.']]:[['J’ai kiffé',''],['Trop dur','Rends le jeu un peu plus facile, surtout au début.'],['Trop facile','Rends le jeu plus dur au fil de la partie.'],['Je me suis ennuyé','Rends le jeu plus varié et plus nerveux, sans changer son idée.']])m.append(action(t,()=>{gout(f,t);if(q){changerJeu(f);$('question').value=q}}));m.append(action('Changer un truc',()=>changerJeu(f)),action('Rejouer',()=>jouer(f)))}}
+ $('partie').onclose=()=>{partie?.fin();partie=null;if(nuage&&(rate||scoreFin!==null))view('chat');if(rate){const m=post('**Le jeu a planté pendant ta partie :** '+rate);m.append(action('Répare',e=>nuage&&!f.demo?retoucher(f,'Corrige ce plantage : '+rate,'Répare',[e.currentTarget]):(select(f),command('Corrige ce plantage : '+rate,'edit')),'primary'))}else if(scoreFin!==null){const avis=[],m=post((finLue?'Ta fin : **'+finLue.replaceAll('*','')+'**':'Dernier score : **'+Math.round(scoreFin)+'**')+'. Alors, c’était comment ? Je le retiens pour les prochains.');let note=false;for(const [t,q] of finLue?[['J’ai kiffé',''],['Pas crédible','Rends les dialogues plus naturels et l’histoire plus crédible, sans changer la vérité.'],['Trop facile à deviner','Rends la vérité moins évidente et les personnages plus ambigus.'],['Je n’ai rien compris','Rends l’histoire plus claire : qui est qui, ce qu’on cherche et pourquoi.']]:[['J’ai kiffé',''],['Trop dur','Rends le jeu un peu plus facile'+(f.moule?.g==='action'?'':', surtout au début.')],['Trop facile','Rends le jeu plus dur'+(f.moule?.g==='action'?'':' au fil de la partie.')],['Je me suis ennuyé','Rends le jeu plus varié et plus nerveux, sans changer son idée.']]){const b=action(t,()=>{const agit=q&&nuage&&!f.demo;if(agit&&busy)return toast('Attends que j’aie fini.');if(!note||!nuage)gout(f,t);note=true;if(agit)return retoucher(f,q,t,avis);if(nuage&&!q)avis.forEach(x=>x.disabled=true);if(q){changerJeu(f);$('question').value=q}});avis.push(b);m.append(b)}m.append(action('Changer un truc',()=>changerJeu(f)),action('Rejouer',()=>jouer(f)))}}
  $('partie').showModal()
 }
 const changerJeu=f=>{select(f);raccourcis?.();command('','edit');$('question').placeholder='Plus rapide, plus gros, autre couleur…'}

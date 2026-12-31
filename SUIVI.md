@@ -36,11 +36,12 @@ Réponse à mettre : oui, non ou plus tard.
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
-| Refaire l’APK avec la 0.16.4 (demande la clé de signature) | Claude |
+| Refaire l’APK avec la 0.16.5 (demande la clé de signature) | Claude |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.16.5 | Après une partie, « Trop dur » ou « Répare » agit en une touche. Le jeu joué devient le jeu ouvert : la retouche pouvait viser un autre jeu. Photo gardée si une retouche échoue | Tests automatiques, Chrome avec fausse IA et fins de partie simulées, comparé à la 0.16.4. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.16.4 | Nexs comprend les retouches dites normalement (« il manque du son », « on voit rien »). En discutant, il peut proposer « Fais-le », et « oui » change le jeu ouvert au lieu d’en créer un autre. « Jeu de foot », « un simulateur de… » lancent une création | Tests automatiques, Chrome avec fausse IA. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.16.3 | Après un rechargement, Nexs reste sur le bon jeu (il pouvait changer un autre jeu) et « remets comme avant » marche encore : jusqu’à 5 versions par jeu, selon la place | Tests automatiques, Chrome avec fausse IA, page rechargée, comparé à la 0.16.2. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.16.2 | « Remets comme avant » ou « annule » remet la version d'avant, avec retour possible. « Plus dur et change le fond » n'oublie plus la moitié, « pas plus dur » ne durcit plus. « Revenir avant » touché deux fois ne vide plus le jeu | Tests automatiques, Chrome avec fausse IA. Pas sur Android, pas avec une vraie IA. APK non refait |
