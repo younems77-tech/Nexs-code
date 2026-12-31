@@ -362,7 +362,7 @@ async function ask(){
  if(joints.reduce((n,x)=>n+x.blobs.length,0)>imagesMax)return toast('Ce cerveau accepte '+imagesMax+' image'+(imagesMax>1?'s':'')+' par message, une vidéo compte pour deux. Retire une pièce.')
  if(busy)return
  const f=doc,src=f.src,mode=$('mode').value
- if(nuage&&engine==='tel'){$('mode').value='chat';$('question').placeholder='Parle à Nexs…';const i=mode==='edit'&&jeuOuvert()?'change':mode==='plan'?'cree':intention(q),mis=prendre();$('question').value='';raccourcis();if(i==='oui')return creer(propose,q);if(i==='cree')return creer(q,q,mis,mode==='plan'?plan:null);if(i==='change')return changer(q,mis);return discuter(q,mis,mis.length||mis.perdu?mis:recents())}
+ if(nuage&&engine==='tel'){$('mode').value='chat';$('question').placeholder='Parle à Nexs…';const dit=intention(q),i=dit==='revenir'?dit:mode==='edit'&&jeuOuvert()?'change':mode==='plan'?'cree':dit,mis=prendre();$('question').value='';raccourcis();if(i==='revenir'){view('chat');moi(q,mis);return revenir(jeuOuvert())}if(i==='oui')return creer(propose,q);if(i==='cree')return creer(q,q,mis,mode==='plan'?plan:null);if(i==='change')return changer(q,mis);return discuter(q,mis,mis.length||mis.perdu?mis:recents())}
  if(mode==='plan')return planifier(q)
  if(mode==='edit'&&/\.(txt|json|uproject|uplugin)$/i.test(f.name))return toast('Ce fichier est une référence, je ne le modifie pas. Ouvre un fichier de code.')
  const history=hist(),pair=f.name.replace(/\.(cpp|h|hpp)$/i,'')

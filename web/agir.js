@@ -4,18 +4,23 @@ function raccourcis(l=[]){$('raccourcis').replaceChildren(...l.filter(Boolean).s
 function envoyer(t){$('mode').value='chat';$('question').value=t;ask()}
 const jeuOuvert=()=>engine==='tel'&&doc&&!doc.demo&&/\bconst\s+(jeu|monde)\s*=/.test(doc.src)?doc:null
 let propose=''
-const R={faire:/\b(fai[st]?|faire|fabrique\w*|cree\w*|construi\w*|codes?|coder|developpe\w*|genere\w*|invente|j?veux?|veut|voudrais|voulais|aimerais?|envie)\b/,chose:/\b(jeux?|histoires?|enquetes?|villes?|mondes?|runner|visual novel)\b/,avis:/\b(idees?|propose\w*|conseils?|avis|penses?|recherche\w*)\b/,question:/^(comment|pourquoi|c est quoi|qu est|quel|quels|quelle|quelles|qui|combien|est ce|a quoi|ca veut)\b/,changer:/\b(change\w*|r?ajoute\w*|supprime\w*|vire|rends|rendre|mettre|diminue\w*|ralenti\w*|accelere\w*|enleve\w*|retire\w*|remplace\w*|corrige\w*|repare\w*|modifie\w*|ameliore\w*|mets?|augmente\w*|baisse\w*|trop|plus|moins|bugs?|bugue|plante|marche pas|refais|renomme\w*)\b/,oui:/^(oui|ouais|ouai|yes|vas y|go|ok|okay|d accord|carrement|fais le|fait le|lance|c est bon|parfait|allez|chaud|grave)( (vas y|go|fais le|fait le|lance|oui|stp|la|ca|construis|cree))*$/}
+const R={faire:/\b(fai[st]?|faire|fabrique\w*|cree\w*|construi\w*|codes?|coder|developpe\w*|genere\w*|invente|j?veux?|veut|voudrais|voulais|aimerais?|envie)\b/,chose:/\b(jeux?|histoires?|enquetes?|villes?|mondes?|runner|visual novel)\b/,avis:/\b(idees?|propose\w*|conseils?|avis|penses?|recherche\w*)\b/,question:/^(comment|pourquoi|c est quoi|qu est|quel|quels|quelle|quelles|qui|combien|est ce|a quoi|ca veut)\b/,changer:/\b(change\w*|r?ajoute\w*|supprime\w*|vire|rends|rendre|mettre|diminue\w*|ralenti\w*|accelere\w*|enleve\w*|retire\w*|remplace\w*|corrige\w*|repare\w*|modifie\w*|ameliore\w*|mets?|augmente\w*|baisse\w*|trop|plus|moins|bugs?|bugue|plante|marche pas|refais|remets?|remettre|renomme\w*)\b/,oui:/^(oui|ouais|ouai|yes|vas y|go|ok|okay|d accord|carrement|fais le|fait le|lance|c est bon|parfait|allez|chaud|grave)( (vas y|go|fais le|fait le|lance|oui|stp|la|ca|construis|cree))*$/}
 // Règles simples plutôt que l'IA : c'est immédiat, et pareil avec tous les cerveaux.
 // Tournures qui contiennent un mot de changement sans rien demander : « trop bien », « plus tard », « change rien ».
 const CREUX=/\btrop (bien|cool|bon|content\w*|hate|fatigue\w*|creve\w*|marrant\w*|drole|beau|belle|style\w*|genial\w*)\b|\b(aime|adore|kiffe) trop\b|^(c est |t es )?trop forte?( merci)?$|\bc est (bien |beaucoup |deja )?(plus clair|mieux)\b|\bplus (tard|envie|besoin|rien|ou moins)\b|\b(au moins|en plus|non plus|moins envie|change\w* d avis)\b|\b(change\w*|touche|modifie\w*) (surtout )?(rien|pas)\b/g
 // Morceaux de phrase qui parlent d'un jeu sans en demander un : un refus, un jeu déjà fait, une question sur ce que Nexs sait faire.
 const CHOSE=R.chose.source.slice(2,-2)
 const SANSJEU=[RegExp('\\b(veux|voudrais|fai[st]|faire|faut|cree\\w*|construi\\w*|fabrique\\w*|genere\\w*|invente|envie|besoin) (surtout |vraiment |meme )?(pas|plus|jamais|aucun)\\b.{0,20}\\b'+CHOSE+'\\b'),RegExp('\\b(pas|plus|jamais) (envie|besoin)\\b|^(pas|plus) (de |d |un |une )'+CHOSE+'\\b|\\b(arrete|evite)\\b.{0,20}\\b'+CHOSE+'\\b'),/\b(j|tu|t|on|il|elle|ils|elles) (ai|as|a|ont) (deja |jamais |pas )?(fait|cree|construit|code|invente|genere|fabrique|developpe)\b|\bca (me |te )?fait\b/,RegExp('\\btu sais\\b|\\bquoi comme\\b|\\bfa(is|ire) quoi\\b|\\bc est quoi\\b|\\btu (fais|peux|pourrais)( me)?( faire| creer)? des '+CHOSE+'\\b')]
+// « Remets comme avant » : toute la phrase doit le dire. « Remets le boss comme avant » reste un changement.
+const AVANT='(comme (avant|c etait|il etait)( avant)?|(a |sur )?(la |l )?(ancienne version|version (d avant|precedente)))'
+const REVENIR=RegExp('^((non|nan|bon|en fait|finalement|nexs|allez) )*((tu peux|tu pourrais|peux tu|je veux|je voudrais) )?((remets?|remettre)( (le|la|tout|ca|moi))*( jeu)? '+AVANT+'|(reviens|revenir|retourne|retour) (en arriere|avant|'+AVANT+')|(c etait|je preferais|j aimais)( bien)? mieux avant|je prefer(e|ais) (avant|'+AVANT+'))( (stp|svp|merci|s il te plait))*$')
+const ANNULE=/^((non|nan|bon|en fait|finalement|nexs|allez) )*((tu peux|tu pourrais|peux tu) )?annuler?( (ca|tout ca|la derniere modif\w*|le dernier changement|ce changement|cette modif\w*))?( (stp|svp|merci|s il te plait))*$/
 function intention(q){
  // « Est-ce que tu peux… » est une demande polie, pas une question.
  const poli=t=>t.replace(/^((nexs|dis|stp|salut|yo|et|bon|alors) )*est ce que (?=(tu|on) (peux|peut|pourrais|pourrait)\b)/,'')
  const t=poli(plat2(q)),nu=t.replaceAll('?','').trim(),j=jeuOuvert(),ce=/\b(le|ce|mon|ton|notre|du|au) jeu\b/.test(t)
  if(propose&&R.oui.test(nu))return 'oui'
+ if(j&&(REVENIR.test(nu)||!propose&&ANNULE.test(nu)))return 'revenir'
  const reste=String(q).split(/[,.;:!\n]+|\s(?:mais|plutôt|plutot)\s/i).map(x=>poli(plat2(x))).filter(x=>x&&!SANSJEU.some(r=>r.test(x))).join(' '),veut=R.faire.test(reste)&&R.chose.test(reste)
  if(j&&R.changer.test(nu.replace(CREUX,' '))&&!R.question.test(t)&&(ce||!veut))return 'change'
  if(R.question.test(t))return 'parle'
@@ -86,18 +91,33 @@ async function fabriquer(idee,g,o={}){
 function ouvre(f){doc=f;$('code').value=f.src;lines();files();garder()}
 function fini(f,r,t,note){
  const m=post('**'+t+' : '+titreDe(f.name,f.src)+'.** '+((f.src.match(/(?:regle|accroche):\s*"((?:[^"\\]|\\.)*)"/)||[])[1]||'').replaceAll('\\"','"')+(note?'\nJ’ai refait avec : '+note:'')+(r.impossible?'\nMes robots n’ont pas pu l’essayer ici.':''))
- const b=node('div',undefined,'boutons');b.append(action('Jouer',()=>jouer(f),'primary'),...(f.undo.length?[action('Revenir avant',()=>{f.src=f.undo.pop();ouvre(f);post('C’est remis comme avant.')})]:[]));m.append(b);return m
+ const b=node('div',undefined,'boutons');b.append(action('Jouer',()=>jouer(f),'primary'),...(f.undo.length?[action('Revenir avant',()=>revenir(f))]:[]));m.append(b);return m
 }
-// Régler la difficulté d'un moule d'action ne demande aucune IA.
+// Une seule façon de revenir en arrière, pour les boutons et pour la phrase. La version quittée reste à portée de main.
+function revenir(f){
+ if(busy)return toast('Attends que j’aie fini.')
+ if(!f.undo.length){const t='Je n’ai pas de version d’avant pour ce jeu.';post(t);vocal.dit(t,true);return}
+ const quitte=f.src,avant=f.undo.pop();f.src=avant;ouvre(f);const t='C’est remis comme avant.';post(t).append(action('Jouer',()=>jouer(f),'primary'));vocal.dit(t,true)
+ raccourcis([['Non, garde la nouvelle',()=>{if(busy)return;if(f.src!==avant)return toast('Le jeu a changé depuis.');f.undo.push(f.src);f.src=quitte;ouvre(f);post('Ok, je garde la nouvelle version.')}]])
+}
+// Régler la difficulté d'un moule d'action ne demande aucune IA, mais seulement si la phrase ne dit rien d'autre.
+const NEUTRE=new Set('le la les l jeu niveaux ennemis objets rends rend mets met fais fait faire moi ca c est il elle va vont sont soit un peu encore bien beaucoup vraiment et mais aussi stp svp s te plait merci tu peux pourrais me nexs je veux voudrais trouve que'.split(' '))
+const DUR='(dure?s?|difficiles?|corsee?s?)',MOU='(faciles?|simples?)',VITE='(vite|rapides?)',LENT='(lente?s?|lentement)',sens=(a,b)=>RegExp('\\b(pas assez '+a+'|plus '+a+'|moins '+b+'|trop '+b+')\\b','g')
+const SENS={dur:sens(DUR,MOU),mou:sens(MOU,DUR),vite:sens(VITE,LENT),lent:sens(LENT,VITE)}
+function reglage(q){
+ let t=plat2(q);const s={};for(const k in SENS)t=t.replace(SENS[k],()=>{s[k]=true;return ' '})
+ const reste=t.split(' ').filter(m=>m&&m!=='?'&&!NEUTRE.has(m)&&!(petit()&&/^(perso|personnage)$/.test(m)))
+ return reste.length||s.dur&&s.mou||s.vite&&s.lent||!Object.keys(s).length?null:s
+}
 function regler(f,q){
- if(f.moule?.g!=='action')return '';const t=plat2(q),dur=/(plus|un peu plus|bien plus) (dur|difficile|corse)|trop facile/.test(t),mou=/plus (facile|simple)|trop (dur|difficile)/.test(t),vite=/plus (vite|rapide)|trop lent/.test(t),lent=/plus lent|moins vite|trop (vite|rapide)/.test(t);if(!(dur||mou||vite||lent))return ''
+ if(f.moule?.g!=='action')return '';const s=reglage(q);if(!s)return '';const {dur,mou,vite,lent}=s
  const m=f.src.match(/\n  niveaux: (\[.*\]),\n/);if(!m)return '';let l;try{l=JSON.parse(m[1])}catch{return ''}
  for(const v of l){if(dur){v.pieges=Math.min(.6,v.pieges*1.35);v.vitesse*=1.08;v.duree=Math.max(25,v.duree-5)}if(mou){v.pieges*=.65;v.vitesse*=.92;v.duree+=8}if(vite){v.vitesse*=1.2;v.rythme*=.88}if(lent){v.vitesse*=.82;v.rythme*=1.1}for(const k of ['pieges','vitesse','rythme'])v[k]=+v[k].toFixed(3)}
- f.undo.push(f.src);f.src=f.src.replace(m[0],()=>'\n  niveaux: '+JSON.stringify(l)+',\n');ouvre(f);return dur?'Plus dur : plus de pièges, moins de temps.':mou?'Plus facile : moins de pièges, plus de temps.':vite?'C’est plus rapide.':'C’est plus lent.'
+ f.undo.push(f.src);if(f.undo.length>15)f.undo.shift();f.src=f.src.replace(m[0],()=>'\n  niveaux: '+JSON.stringify(l)+',\n');ouvre(f);return [dur?'Plus dur : plus de pièges, moins de temps.':mou?'Plus facile : moins de pièges, plus de temps.':'',vite?'C’est plus rapide.':lent?'C’est plus lent.':''].filter(Boolean).join(' ')
 }
 async function changer(q,mis=[]){
- const f=jeuOuvert();view('chat');raccourcis();const vite=regler(f,q)
- if(vite){moi(q,mis);const m=post(vite);m.append(action('Jouer',()=>jouer(f),'primary'));vocal.dit(vite,true);raccourcis([['Encore un peu',q],['Remets comme avant',()=>{if(f.undo.length)f.src=f.undo.pop();ouvre(f);post('C’est remis comme avant.')}]]);return}
+ const f=jeuOuvert();propose='';view('chat');raccourcis();const vite=regler(f,q)
+ if(vite){moi(q,mis);const m=post(vite);m.append(action('Jouer',()=>jouer(f),'primary'));vocal.dit(vite,true);raccourcis([['Encore un peu',q],['Remets comme avant',()=>revenir(f)]]);return}
  if(petit()&&f.moule){moi(q,mis);vocal.dit('Je le refais avec ça.',true);return fabriquer(f.moule.idee,f.moule.g,{f,note:q,plus:'Voici la version d’avant : « '+titreDe(f.name,f.src)+' ». Changement demandé, à respecter absolument : '+q})}
  // Un cerveau plus fort retouche le code. Les robots valident avant de garder.
  const history=hist();moi(q,mis);const wait=post('Je m’en occupe…'),dire=t=>{wait.querySelector('div').textContent=t;bottom()};wait.classList.add('pense');visage.etat='pense';vocal.dit('Je m’en occupe.',true)
@@ -105,7 +125,7 @@ async function changer(q,mis=[]){
   let pb='';for(let k=0;k<2;k++){
    const src=f.src,r=await api('/chat',{engine,tone:tone(),project,name:f.name,source:src,history,memory:mem(),refs:'',ask:q+(pb?'\nTon essai précédent a échoué : '+pb:''),mode:'edit',plan:{genre:estMonde(src)?'monde':/histoire:\s*\{/.test(src)?'histoire':'action',style:/style:\s*['"]ambiance/.test(src)?'ambiance':'mignon'},...envoiJ(mis,mis.perdu)},signal)
    try{const rep=C.lireJSON(r.text),apres=C.appliquer(src,rep),lu=C.verifierTel(apres);if(lu.length)throw Error(lu[0]);dire('Mes robots vérifient…');const z=await robots(apres,themeDe(f),signal);if(z.erreurs.length)throw Error(z.erreurs[0].message)
-    f.undo.push(src);if(f.undo.length>15)f.undo.shift();f.src=apres;ouvre(f);wait.remove();const m=post('**Fait :** '+(rep.summary||q)),b=node('div',undefined,'boutons');b.append(action('Jouer',()=>jouer(f),'primary'),action('Revenir avant',()=>{f.src=f.undo.pop();ouvre(f);post('C’est remis comme avant.')}));m.append(b);vocal.dit('C’est fait. '+String(rep.summary||'').slice(0,160),true);return true}
+    f.undo.push(src);if(f.undo.length>15)f.undo.shift();f.src=apres;ouvre(f);wait.remove();const m=post('**Fait :** '+(rep.summary||q)),b=node('div',undefined,'boutons');b.append(action('Jouer',()=>jouer(f),'primary'),action('Revenir avant',()=>revenir(f)));m.append(b);vocal.dit('C’est fait. '+String(rep.summary||'').slice(0,160),true);return true}
    catch(e){if(signal.aborted||e.name==='AbortError')throw e;pb=e.message}}
   throw Error('Je n’y suis pas arrivé sans casser le jeu, donc je n’ai rien changé. Dis-le-moi autrement, une chose à la fois.')
  });visage.etat='repos';if(!ok&&!$('question').value)$('question').value=q

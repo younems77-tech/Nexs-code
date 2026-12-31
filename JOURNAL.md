@@ -4,6 +4,16 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 31/12/2026 - Claude - 0.16.2, réglages exacts et retour en arrière
+
+**Corrigé :** `regler()` dans `web/agir.js` réagissait à un bout de phrase. « Plus dur et change le fond » réglait la difficulté et oubliait le fond, « pas plus dur » durcissait, « la musique va trop vite » ralentissait le jeu. `reglage()` n'agit que si toute la phrase parle de difficulté ou de vitesse. Le reste part au cerveau. « Moins dur » et « moins vite » sont ajoutés.
+**Corrigé :** « remets comme avant » écrit ou dit partait en discussion. Nouvelle intention `revenir`, jeu ouvert seulement. « Remets le boss comme avant » reste un changement.
+**Corrigé :** « Revenir avant » touché une fois de trop vidait le jeu. Tous les boutons de la conversation passent par `revenir()`, qui propose aussi « Non, garde la nouvelle ».
+
+**Testé, et comment :** `node test.mjs`, avec une trentaine de phrases en plus. Chrome en 390 par 780, fausse IA, un jeu d'action fait avec une fiche : réglage double, retour, reprise de la nouvelle version, retour sans version d'avant, bouton touché deux fois. **Pas testé :** Android, la voix, une vraie IA.
+
+**À savoir :** l'APK n'est pas refait, il reste en 0.16.0. Les versions d'avant se perdent quand on recharge la page, comme avant.
+
 ## 30/12/2026 - Claude - 0.16.1, Nexs comprend mieux ce qu'on lui demande
 
 **Corrigé :** `intention()` dans `web/agir.js`. Un refus (« je veux pas de jeu »), un jeu déjà fait ou une question sur ce que Nexs sait faire lançait une création. Un compliment (« c'est trop bien ») lançait une réécriture du jeu ouvert. « Est-ce que tu peux… » était pris pour une simple question. La phrase est maintenant lue morceau par morceau : « pas un jeu mignon, fais un jeu d'horreur » crée bien.

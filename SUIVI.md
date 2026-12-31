@@ -36,11 +36,12 @@ Réponse à mettre : oui, non ou plus tard.
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
-| Refaire l’APK avec la 0.16.1 (demande la clé de signature) | Claude |
+| Refaire l’APK avec la 0.16.2 (demande la clé de signature) | Claude |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.16.2 | « Remets comme avant » ou « annule » remet la version d'avant, avec retour possible. « Plus dur et change le fond » n'oublie plus la moitié, « pas plus dur » ne durcit plus. « Revenir avant » touché deux fois ne vide plus le jeu | Tests automatiques, Chrome avec fausse IA. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.16.1 | Nexs comprend les refus, les compliments et les demandes polies. Un deuxième jeu ne reprend plus le plan du premier. Réponses sur une ancienne carte : bon plan, bonne photo (trouvé par ChatGPT) | Tests automatiques, Chrome avec fausse IA. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.15.2 · ChatGPT | [Photo lors de la reprise d’une ancienne carte](https://github.com/younems77-tech/Nexs-code/issues/1#issuecomment-8230840129) sur `869945c` | Sous Node, interface simulée. Deux erreurs sur quatre cas. Les quatre passent avec la carte explicitement sélectionnée en mémoire. |
 | 0.15.2 | Une ancienne photo ne revient plus après « Envoyer sans », et trop d’images prévient avant l’envoi (trouvés par ChatGPT). Chaque plan garde ses propres photos | Tests automatiques, Chrome avec fausse IA, en discussion et en plan. Pas sur Android, pas avec une vraie IA, pas de construction complète avec photo. APK non refait |
