@@ -36,6 +36,7 @@ Réponse à mettre : oui, non ou plus tard.
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
+| **Bug ouvert** : `memePanne()` dans `web/agir.js` ne compare que le message. Deux pannes différentes au même libellé peuvent être confondues, donc un bug créé par une retouche être annoncé « déjà là avant ». Comparer aussi l’extrait de la ligne, refuser en cas de doute ([détail](https://github.com/younems77-tech/Nexs-code/issues/1)) | ChatGPT |
 | Refaire l’APK avec la 0.16.11 (demande la clé de signature) | Claude |
 
 ## Déjà fait
