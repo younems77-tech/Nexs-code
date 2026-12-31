@@ -221,6 +221,13 @@ console.log('OK • pièces jointes : rien d’annoncé qui ne parte pas.')
  for(const engine of ['tel','rb'])for(const mode of ['file','repare','critique','ameliore']){const o={mode,engine,target:engine==='tel'?'jeu':'serveur',ask:'x',done:[{id:'jeu',code:'a'}]},m=C.messages({...o,plan:{titre:'T',demande:'le phare de Malo'}});assert(m[1].content.includes('le phare de Malo')&&m[0].content.includes('mots exacts de la personne'),mode);assert(!C.messages({...o,plan:{titre:'T'}})[0].content.includes('mots exacts de la personne'))}
  const fin='z'.repeat(5990)+' FIN';assert(C.messages({mode:'plan',engine:'tel',ask:fin})[1].content.endsWith(' FIN'));assert(C.messages({mode:'edit',engine:'tel',source:'a',ask:fin+'\nTon essai précédent a échoué : PB'})[1].content.endsWith('PB'))
  assert(C.fil([{txt:'y'.repeat(4000)+'!',me:true}],6000).endsWith('!'))}
+// Une réponse mal formée se relit, une réponse douteuse se refuse et se redemande.
+{const L=C.lireJSON,B=String.fromCharCode(92),N=String.fromCharCode(10);assert.deepEqual(L('{"a":1}'),{a:1});assert.equal(L('Voilà {le plan} : {"a":"x'+N+'y","b":[1,2,],} et {voilà}').a,'x'+N+'y')
+ assert.deepEqual(L('{"a":"l'+B+"'eau, }"+B+'d","b":"'+B+'u00e9'+B+'n'+B+'"ok'+B+'"",}'),{a:"l'eau, }"+B+'d',b:'é'+N+'"ok"'});assert.equal(L('```json'+N+'{"code":"if(a){b[0,1]}",}'+N+'```').code,'if(a){b[0,1]}')
+ for(const t of ['désolé','','{"a":"dit "ok" fort"}','{"a":"coupé','{"a":[1,2}'])assert.throws(()=>L(t),e=>e.message.includes('illisible')&&e.aide.includes('JSON'),t)
+ const {readFileSync:rf}=await import('node:fs'),g=rf(new URL('web/agir.js',import.meta.url),'utf8'),bloc=g.slice(g.indexOf('async function lancer('),g.indexOf('function auHasard('))
+ for(const [r,pret,choix] of [['pret',1,0],['bug',0,0],[null,0,1],[undefined,0,1]]){let p=0,c=0;await Function('vocal','construire','finJeu','raccourcis',bloc+';return lancer')({dit(){}},async()=>r,()=>p++,()=>c++)({});assert.deepEqual([p,c],[pret,choix],String(r))}}
+console.log('OK • réponses mal formées : relues ou redemandées, un échec n’annonce rien de prêt.')
 console.log('OK • demande : une longue idée arrive entière, ses mots exacts suivent le plan.')
 const cr=C.messages({mode:'critique',engine:'tel',plan:{titre:'x'},memory:'Goût • Rebond : Trop dur',done:[{code:'const jeu={}'}],essais:[{nom:'hasard',score:3}]})
 assert(cr[0].content.includes('tu es le critique')&&cr[1].content.includes('Trop dur')&&cr[1].content.includes('hasard'))

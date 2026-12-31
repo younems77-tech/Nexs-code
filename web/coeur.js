@@ -100,9 +100,32 @@ function fil(l,max,bref){
  }
  return out.reverse().join('\n')
 }
+// Remet d'aplomb les fautes de forme courantes d'une IA : retour à la ligne brut dans un texte, virgule en trop, barre oblique isolée, phrase autour.
+// Un guillemet oublié n'est jamais deviné : ça pourrait changer le code en silence.
+function redresse(t){
+ let out='',texte=false,n=0
+ for(let i=0;i<t.length;i++){
+  const c=t[i]
+  if(texte){
+   if(c==='\\'){const s=t[i+1]||'';if(/["\\\/bfnrt]/.test(s)||s==='u'&&/^[\da-f]{4}$/i.test(t.slice(i+2,i+6))){out+=c+s;i++}else if(s==="'"||s==='`'){out+=s;i++}else out+='\\\\';continue}
+   if(c==='"')texte=false
+   out+=c<' '?({'\n':'\\n','\t':'\\t','\r':''}[c]??' '):c;continue
+  }
+  if(c==='"')texte=true
+  if(c===','&&/^\s*[}\]]/.test(t.slice(i+1,i+400)))continue
+  out+=c
+  if(c==='{'||c==='[')n++
+  if((c==='}'||c===']')&&!--n)break
+ }
+ return out
+}
 function lireJSON(t){
- const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw Error('Réponse illisible. Rien n’a été changé.')
- try{return JSON.parse(t.slice(a,b+1))}catch{throw Error('Réponse illisible. Rien n’a été changé.')}
+ t=String(t);const b=t.lastIndexOf('}'),a=t.indexOf('{')
+ if(a>=0&&b>a){
+  try{return JSON.parse(t.slice(a,b+1))}catch{}
+  const d=t.search(/\{\s*"/);if(d>=0)try{return JSON.parse(redresse(t.slice(d)))}catch{}
+ }
+ throw rate('Réponse illisible. Rien n’a été changé.','Ta réponse n’était pas du JSON valide. Réponds uniquement avec l’objet JSON. Dans un texte, écris \\" pour un guillemet et \\n pour un retour à la ligne.')
 }
 // Le même extrait, à l'espacement et à la forme des apostrophes et guillemets près. Un retour à la ligne reste un retour à la ligne.
 function souple(find){

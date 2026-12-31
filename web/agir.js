@@ -92,7 +92,12 @@ async function creer(q,dit=q,mis=[],base=null){
  if(!versTel()||busy)return;propose=null;raccourcis();view('chat')
  if(!matiere(q).length&&!mis.length){moi(dit,mis);const t='Je m’y mets direct. Juste, tu veux quoi ?';post(t);vocal.dit(t,true);raccourcis([['Une ville en 3D',()=>creer(auHasard('monde'),'Une ville en 3D')],['Une histoire',()=>creer(auHasard('histoire'),'Une histoire')],['Un jeu rapide',()=>creer(auHasard('action'),'Un jeu rapide')],['Surprends-moi',()=>creer(auHasard(),'Surprends-moi')]]);return}
  if(petit()){moi(dit,mis);return fabriquer(q,NM.genre(q))}
- $('question').value='';if(mis.length)joints=mis;const x=await planifier(q,dit,base);if(x){vocal.dit('Je le construis.',true);await construire(x);finJeu()}
+ $('question').value='';if(mis.length)joints=mis;const x=await planifier(q,dit,base);if(x)await lancer(x)
+}
+// Un échec n'annonce rien de prêt. Le plan reste là : on relance sans raconter l'idée une deuxième fois.
+async function lancer(x){
+ vocal.dit('Je le construis.',true);const r=await construire(x)
+ if(r==='pret')finJeu();else if(r==='bug')vocal.dit('Le jeu est écrit, mais il reste un bug. Tu peux me dire de le réparer.',true);else{vocal.dit('Le jeu n’est pas fait. Ton idée est gardée, tu peux relancer.',true);raccourcis([['Réessaie',()=>lancer(x)]])}
 }
 function auHasard(g){const l=IDEES.filter(x=>!g||x.genre===g),x=l[Math.floor(Math.random()*l.length)];return x.titre+'. '+x.pitch+(x.genre==='monde'?' En ville, en voiture.':x.genre==='histoire'?' Une histoire à choix.':'')}
 function finJeu(){const f=jeuOuvert();if(!f)return;const a=!estMonde(f.src)&&!/histoire:\s*\{/.test(f.src);raccourcis([...(a?[['Plus dur','Rends-le plus dur'],['Plus facile','Rends-le plus facile']]:[['Refais les dialogues','Change les dialogues, plus naturels']])]);vocal.dit('C’est prêt. Tu peux jouer.',true)}

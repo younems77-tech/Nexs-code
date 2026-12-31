@@ -326,9 +326,9 @@ async function api(url,data={},signal){
   const {images,...reste}=data;if(appli?.etat().local)reste.leger=true;const [sys,usr]=C.messages(reste)
   try{
    const r=await sample(sys.content+'\n\n====\n\n'+usr.content,{signal,cache:false,...(appli?{schema:C.SCHEMAS[data.mode],...(reste.leger&&data.mode==='chat'?{max:320,temp:data.redite?.95:undefined}:{})}:{}),...(images?.length&&imagesMax?{images:images.slice(0,imagesMax)}:{}),modelTier:data.mode==='chat'?'default':'complex',onText:data.onText?x=>data.onText(x.text):undefined})
-   if(r.truncated&&!(reste.leger&&data.mode==='chat'))throw Error('Réponse coupée. Demande quelque chose de plus court.')
+   if(r.truncated&&!(reste.leger&&data.mode==='chat'))throw Object.assign(Error('Réponse coupée. Demande quelque chose de plus court.'),{coupe:true})
    return {text:r.text}
-  }catch(e){if(signal?.aborted)throw new DOMException('','AbortError');throw Error({not_granted:'Tu n’as pas autorisé Nexs à utiliser Claude. Recharge la page pour qu’il te redemande.',rate_limited:'Limite atteinte pour le moment. Attends un peu et réessaie.'}[e?.code]||e?.message||'Le cerveau n’a pas répondu.')}
+  }catch(e){if(signal?.aborted)throw new DOMException('','AbortError');throw Object.assign(Error({not_granted:'Tu n’as pas autorisé Nexs à utiliser Claude. Recharge la page pour qu’il te redemande.',rate_limited:'Limite atteinte pour le moment. Attends un peu et réessaie.'}[e?.code]||e?.message||'Le cerveau n’a pas répondu.'),{coupe:!!e?.coupe})}
  }
  const {onText,images,jointes,...envoi}=data;data=envoi
  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Nexs':token},body:JSON.stringify(data),signal})
@@ -401,8 +401,9 @@ async function planifier(q,dit,base=plan){
  const history=hist(),mis=prendre(),avant=recents(),garde=mis.length?mis:base?photosPlan.get(base)||[]:mis.perdu?mis:avant,vus=mis.length||mis.perdu?mis:avant.perdu&&base===plan?avant:garde;$('question').value='';view('chat');moi(dit||q,mis);const wait=post('Je réfléchis à ton idée…')
  const ok=await occupe(wait,async signal=>{
   const web=await recherche(q,history,wait,signal)
-  const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,memory:mem(),ask:q,mode:'plan',plan:base,history,...envoiJ(vus,mis.perdu)},signal),x=C.lireJSON(r.text)
-  if(!x.titre||!Array.isArray(x.boucle))throw Error('Plan incomplet. Réessaie.')
+  // Une réponse mal formée ne fait pas perdre l'idée : Nexs redemande une fois.
+  let x=null;for(let k=0,note='';!x;k++){const r=await api('/chat',{...(web?{web}:{}),engine,tone:tone(),project,memory:mem(),ask:q+note,mode:'plan',plan:base,history,...envoiJ(vus,mis.perdu)},signal)
+   try{x=C.lireJSON(r.text);if(!x.titre||!Array.isArray(x.boucle)){x=null;throw Object.assign(Error('Plan incomplet. Réessaie.'),{aide:'Il manquait le titre ou la boucle.'})}}catch(e){if(k)throw e;note='\n\n(Ton essai précédent a échoué. '+e.aide+' Refais le plan entier.)'}}
   x.demande=C.demande(base,q,nuage?8000:1600);plan=x;photosPlan.set(x,[...garde]);wait.remove();const m=post(x.avis||'Voilà mon plan.',false,'NEXS / PLAN');if(dit)carteSimple(m,x);else cartePlan(m,x);fait=x;signe(m);sourcesWeb(m,web);setTimeout(()=>{$('feed').scrollTop=m.offsetTop-$('feed').offsetTop-12},30);return true
  })
  if(!ok&&!$('question').value){$('question').value=q;rendre(mis)}
@@ -505,15 +506,15 @@ function gout(f,t){
 async function construireTel(x){
  if(busy)return
  const wait=post('Je code le jeu…'),dire=t=>{wait.querySelector('div').textContent=t;bottom()},theme=['Cartoon','Nature','Volcan','Glace','Neon','Sombre'].includes(x.theme)?x.theme:'Cartoon'
- await occupe(wait,async signal=>{
-  let fic=[{id:'jeu',nom:'jeu.js',code:''}],r,notes=[],pb=[]
-  for(let k=0,probleme='';k<2;k++){const a=await api('/chat',{engine:'tel',mode:'file',target:'jeu',plan:x,memory:mem(),done:[],probleme,...envoiJ(photosPlan.get(x)||[]),ask:'Écris le jeu.',onText:t=>dire('Je code le jeu… '+t.length+' caractères')},signal);fic[0].code='// thème : '+theme+'\n'+C.code(a.text);const lu=C.verifierTel(fic[0].code);if(!lu.length)break;if(k)throw Error('Le code n’est pas utilisable : '+lu.join(' ')+' Relance, je ferai autrement.');probleme=lu.join(' ')}
+ return occupe(wait,async signal=>{
+  let fic=[{id:'jeu',nom:'jeu.js',code:''}],r,notes=[],pb=[],panne=''
+  for(let k=0,probleme='';k<2;k++){let lu,coupe=false;try{const a=await api('/chat',{engine:'tel',mode:'file',target:'jeu',plan:x,memory:mem(),done:[],probleme,...envoiJ(photosPlan.get(x)||[]),ask:'Écris le jeu.',onText:t=>dire('Je code le jeu… '+t.length+' caractères')},signal);fic[0].code='// thème : '+theme+'\n'+C.code(a.text);lu=C.verifierTel(fic[0].code)}catch(e){if(!e.coupe&&e.message!=='Code illisible.')throw e;lu=[e.message];coupe=!!e.coupe;probleme=coupe?'Ta réponse était trop longue, elle a été coupée avant la fin. Écris une version complète et nettement plus courte, sans perdre l’idée ni ses règles.':'Réponds avec un seul bloc de code complet.';if(!k){dire('Trop long ou illisible. Je le réécris plus court…');continue}}if(!lu.length)break;if(k)throw Error(coupe?'Le jeu est trop gros pour tenir en une réponse, même en deux essais. Relance, ou enlève un morceau de l’idée.':'Le code n’est pas utilisable : '+lu.join(' ')+' Relance, je ferai autrement.');probleme=lu.join(' ')}
   for(let tour=0;;tour++){
    dire(tour?'Je répare, puis mes robots rejouent. Essai '+(tour+1)+'…':'Mes robots jouent au jeu…')
    r=await robots(fic[0].code,theme,signal);pb=r.erreurs.concat(r.erreurs.length?[]:avisRobots(r).concat(manques(r,fic[0].code)).map(message=>({fichier:'jeu',ligne:null,message})))
    if(!pb.length||tour===3)break
    dire('Problème trouvé : '+pb[0].message+'\nJe cherche la cause…');let neuf=null,probleme=notes.length?'Déjà tenté : '+notes.join(' / '):''
-   for(let k=0;k<2&&!neuf;k++){const a=await api('/chat',{engine:'tel',mode:'repare',plan:x,done:fic,erreurs:pb,probleme,ask:'Corrige ces problèmes.'},signal);try{const rep=C.lireJSON(a.text);neuf=C.reparer(fic,rep,C.verifierTel);notes.push(String(rep.summary||'correction').slice(0,200))}catch(e){probleme+=' Réponse inutilisable : '+(e.aide||e.message)}}
+   for(let k=0;k<2&&!neuf;k++){let a;try{a=await api('/chat',{engine:'tel',mode:'repare',plan:x,done:fic,erreurs:pb,probleme,ask:'Corrige ces problèmes.'},signal)}catch(e){if(e.name==='AbortError')throw e;if(e.coupe){probleme+=' Ta réponse était trop longue et coupée : change moins de choses.';continue}panne=e.message;break}try{const rep=C.lireJSON(a.text);neuf=C.reparer(fic,rep,C.verifierTel);notes.push(String(rep.summary||'correction').slice(0,200))}catch(e){probleme+=' Réponse inutilisable : '+(e.aide||e.message)}}
    if(!neuf)break;fic=neuf
   }
   const f=add(x.titre.replace(/[\\/:*?"<>|]/g,'').slice(0,40)+'.jeu.js',fic[0].code);f.jeu='tel';files();garder();noter(engine+'/'+project+'/'+f.name,{date:Date.now()})
@@ -524,21 +525,21 @@ async function construireTel(x){
    const cri=C.lireJSON((await api('/chat',{engine:'tel',mode:'critique',plan:x,memory:mem(),done:fic,essais:r.essais,...(planche&&imagesMax?{images:[planche],jointes:'Une planche de 4 captures du jeu, de gauche à droite : accueil, 3 secondes, 14 secondes, dernier niveau avec tout acheté. Un robot jouait.'}:{}),ask:'Juge ce jeu.'},signal)).text),pbs=(Array.isArray(cri.problemes)?cri.problemes:[]).filter(p=>p?.quoi&&p?.correction).slice(0,3).map(p=>({quoi:String(p.quoi).slice(0,300),correction:String(p.correction).slice(0,300)}))
    debat='\n**Le critique :** '+String(cri.verdict||'').slice(0,300)+pbs.map(p=>'\n- '+p.quoi).join('')
    if(!pbs.length)debat+='\nIl n’a rien trouvé à changer.'
-   let mieux=null,rep,probleme=''
+   let mieux=null,rep=null,probleme=''
    for(let k=0;pbs.length&&k<2&&!mieux;k++){
     dire(k?'Sa correction a cassé un truc. Il reprend…':'Le créateur répond au critique…')
-    rep=C.lireJSON((await api('/chat',{engine:'tel',mode:'ameliore',plan:x,memory:mem(),done:fic,essais:r.essais,critique:{garder:String(cri.garder||'').slice(0,300),problemes:pbs},probleme,ask:'Réponds au critique et améliore le jeu.'},signal)).text)
-    if(!rep.edits?.length)break
-    try{const essai=C.reparer(fic,rep,C.verifierTel);dire('Mes robots essaient la nouvelle version…');const r2=await robots(essai[0].code,theme,signal);if(r2.impossible||r2.erreurs.length||juge(r2,essai[0].code).length>juge(r,fic[0].code).length)throw Error(r2.erreurs[0]?.message||juge(r2,essai[0].code)[0]||'essai impossible');mieux=essai;r=r2}catch(e){if(e.name==='AbortError')throw e;probleme='Ta version précédente a échoué : '+(e.aide||e.message)}
+    rep=null;const a=await api('/chat',{engine:'tel',mode:'ameliore',plan:x,memory:mem(),done:fic,essais:r.essais,critique:{garder:String(cri.garder||'').slice(0,300),problemes:pbs},probleme,ask:'Réponds au critique et améliore le jeu.'},signal)
+    try{rep=C.lireJSON(a.text);if(!rep.edits?.length)break;const essai=C.reparer(fic,rep,C.verifierTel);dire('Mes robots essaient la nouvelle version…');const r2=await robots(essai[0].code,theme,signal);if(r2.impossible||r2.erreurs.length||juge(r2,essai[0].code).length>juge(r,fic[0].code).length)throw Error(r2.erreurs[0]?.message||juge(r2,essai[0].code)[0]||'essai impossible');mieux=essai;r=r2}catch(e){if(e.name==='AbortError')throw e;probleme='Ta version précédente a échoué : '+(e.aide||e.message)}
    }
-   if(pbs.length)debat+=mieux?'\n**Le créateur a changé :** '+String(rep.summary||'').slice(0,400):rep&&!rep.edits?.length?'\n**Le créateur n’a rien changé.**':'\n**Pas gardé :** ses changements cassaient le jeu, je laisse la première version.'
+   if(pbs.length)debat+=mieux?'\n**Le créateur a changé :** '+String(rep.summary||'').slice(0,400):rep&&!rep.edits?.length?'\n**Le créateur n’a rien changé.**':rep?'\n**Pas gardé :** ses changements cassaient le jeu, je laisse la première version.':'\n**Pas gardé :** sa réponse était illisible, je laisse la première version.'
    if(rep?.refuse)debat+='\n**Il a refusé :** '+String(rep.refuse).slice(0,300)
    if(mieux){f.undo.push(f.src);f.src=mieux[0].code;fic=mieux;if(f===doc){$('code').value=f.src;lines()}garder()}
-  }catch(e){if(e.name==='AbortError')throw e;debat+='\n**Critique interrompue :** '+e.message+' Le jeu reste jouable.'}
-  wait.remove()
-  if(nuage){ouvre(f);const m=fini(f,r,r.erreurs.length?'Presque prêt, il reste un bug':'C’est prêt'),d=node('details');d.append(node('summary','Ce que mes robots et mon critique ont vu'),rich((r.erreurs.length?'Bug : '+r.erreurs[0].message+'\n':'')+phraseRobots(r)+juge(r,fic[0].code).map(a=>'\n**À revoir :** '+a).join('')+(notes.length?'\n**Réparé en route :** '+notes.join(' / '):'')+debat));m.append(d);return true}
+  }catch(e){debat+=e.name==='AbortError'?'\n**Critique arrêtée à ta demande.** Le jeu reste jouable.':'\n**Critique interrompue :** '+e.message+' Le jeu reste jouable.'}
+  if(panne)debat+='\n**Réparation interrompue :** '+panne
+  wait.remove();const bilan=r.erreurs.length?'bug':'pret'
+  if(nuage){ouvre(f);const m=fini(f,r,r.erreurs.length?'Presque prêt, il reste un bug':'C’est prêt'),d=node('details');d.append(node('summary','Ce que mes robots et mon critique ont vu'),rich((r.erreurs.length?'Bug : '+r.erreurs[0].message+'\n':'')+phraseRobots(r)+juge(r,fic[0].code).map(a=>'\n**À revoir :** '+a).join('')+(notes.length?'\n**Réparé en route :** '+notes.join(' / '):'')+debat));if(r.erreurs.length)m.querySelector('.boutons').append(action('Répare',e=>retoucher(f,'Corrige ce plantage : '+r.erreurs[0].message,'Répare',[e.currentTarget])));m.append(d);return bilan}
   const plante=r.erreurs.length,m=post((plante?'**Il reste un bug :** '+r.erreurs[0].message:'**Le jeu est prêt.** '+phraseRobots(r)+(r.meta?.niveaux&&!r.meta.recit?' '+r.meta.niveaux+' niveaux, '+r.meta.boutique+' achats.':'')+juge(r,fic[0].code).map(a=>'\n**À revoir :** '+a).join(''))+(notes.length?'\n**Réparé en route :** '+notes.join(' / '):'')+debat+'\n**À toi :** mes robots voient les bugs, pas si c’est amusant. Joue et dis-moi ce qui t’ennuie.',false,'NEXS / '+x.titre.toUpperCase())
-  m.append(action('Jouer',()=>jouer(f),'primary'),action('Changer un truc',()=>changerJeu(f)),action('Garder le jeu',()=>download(f.name.replace(/\.jeu\.js$/,'')+'.html',seul(f))),action('Voir le code',()=>select(f)));return true
+  m.append(action('Jouer',()=>jouer(f),'primary'),action('Changer un truc',()=>changerJeu(f)),action('Garder le jeu',()=>download(f.name.replace(/\.jeu\.js$/,'')+'.html',seul(f))),action('Voir le code',()=>select(f)));return bilan
  })
 }
 async function construire(x){

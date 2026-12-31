@@ -36,11 +36,12 @@ Réponse à mettre : oui, non ou plus tard.
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
-| Refaire l’APK avec la 0.16.7 (demande la clé de signature) | Claude |
+| Refaire l’APK avec la 0.16.8 (demande la clé de signature) | Claude |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.16.8 | Une réponse d’IA mal formée ou coupée ne fait plus tout perdre : Nexs la relit, ou redemande une fois. Un jeu déjà écrit survit à une panne pendant la réparation. « Réessaie » relance avec le même plan. Un échec n’annonce plus « C’est prêt » | Tests automatiques, Chrome avec fausse IA, comparé à la 0.16.7. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.16.7 | Une retouche ne rate plus pour un espace ou une apostrophe mal recopiés par l’IA. Au deuxième essai, l’IA reçoit l’extrait raté et le vrai texte du jeu. Une retouche sans effet n’est plus annoncée « Fait » | Tests automatiques, Chrome avec fausse IA, comparé à la 0.16.6. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.16.6 | Une idée racontée en détail passe en entier (6 000 caractères au lieu de 1 600, avertissement au-delà). Les mots exacts suivent le plan jusqu’au code, au critique et aux réparations. « Je veux un jeu… Dans le jeu, tu… » lance une création au lieu d’une discussion ou d’une retouche | Tests automatiques, Chrome avec fausse IA, comparé à la 0.16.5. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.16.5 | Après une partie, « Trop dur » ou « Répare » agit en une touche. Le jeu joué devient le jeu ouvert : la retouche pouvait viser un autre jeu. Photo gardée si une retouche échoue | Tests automatiques, Chrome avec fausse IA et fins de partie simulées, comparé à la 0.16.4. Pas sur Android, pas avec une vraie IA. APK non refait |

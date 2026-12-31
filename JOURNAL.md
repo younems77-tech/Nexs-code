@@ -4,6 +4,13 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 31/12/2026 - Claude - 0.16.8, une réponse ratée ne fait plus tout perdre
+
+**Corrigé, trouvé en relisant :** une virgule en trop ou un retour à la ligne brut dans le JSON arrêtait la création. Un code coupé aussi. Une panne pendant la réparation jetait le jeu déjà écrit. Après un échec, `creer()` appelait quand même `finJeu()` : la voix disait « C’est prêt » et les raccourcis « Plus dur » visaient l’ancien jeu ouvert.
+**Fait :** `redresse()` dans `web/coeur.js` corrige la forme seulement. Un guillemet oublié n’est pas deviné, la réponse est refusée. `planifier` et l’écriture du code ont un deuxième essai, `construireTel` rend « pret », « bug » ou rien, `lancer()` dans `web/agir.js` propose « Réessaie ».
+**Testé :** `node test.mjs`, Chrome en 390 par 780, fausse IA, six cas : plan mal formé, plan illisible, code coupé, panne en réparation, double échec avec un autre jeu ouvert puis « Réessaie », arrêt pendant la critique. Même essai sur la 0.16.7 : aucun ne finissait bien. Pas testé : Android, vraie IA, la voix. La fréquence de ces fautes en vrai n’est pas connue.
+**Limite :** les scripts Roblox n’ont pas encore ce deuxième essai quand le code arrive coupé.
+
 ## 31/12/2026 - Claude - 0.16.7, des retouches qui ratent moins
 
 **Corrigé, trouvé en relisant :** `appliquer()` dans `web/coeur.js` exigeait un extrait identique au caractère près. Un espace ou une apostrophe mal recopiés faisaient rejeter toute la retouche, et le deuxième essai recevait seulement « Morceau 1 introuvable ». Une retouche où « replace » est égal à « find » était annoncée « Fait ».

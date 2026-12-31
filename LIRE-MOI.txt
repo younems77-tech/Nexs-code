@@ -1,5 +1,13 @@
-NEXS CODE   /   0.16.7   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.16.8   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.16.8
+
+• Une petite faute de forme dans la réponse de l’IA ne fait plus perdre ton plan. Nexs la corrige, ou redemande une fois tout seul.
+• Si le code du jeu est trop long et arrive coupé, Nexs le réécrit plus court au lieu d’abandonner.
+• Si l’IA tombe en panne pendant une réparation, le jeu déjà écrit est gardé, avec un bouton « Répare ». Si tu arrêtes pendant l’avis du critique, tu reçois ton jeu.
+• Si ça rate quand même, « Réessaie » relance sans que tu racontes ton idée une deuxième fois. Nexs n’annonce plus « C’est prêt » après un échec.
+• L’appli Android reste en 0.16 jusqu’à sa prochaine fabrication.
 
 NOUVEAU DANS LA 0.16.7
 
