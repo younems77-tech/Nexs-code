@@ -4,6 +4,15 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 31/12/2026 - Claude - 0.16.3, le bon jeu et ses versions après un rechargement
+
+**Corrigé, trouvé en relisant :** après un rechargement, `workspace()` ouvrait le dernier jeu ajouté, pas celui en cours. « Plus dur » pouvait donc changer un autre jeu. Le fichier ouvert est maintenant marqué dans les copies.
+**Fait :** les versions d'avant sont gardées avec les copies (`garderVite`, `rendreCopie` dans `web/app.js`), cinq par jeu au plus. S'il manque de la place, une seule, puis aucune : un jeu n'est jamais sacrifié pour ses anciennes versions. Une copie en attente est écrite quand la page se ferme. Le thème, enregistré mais jamais relu, est repris aussi.
+
+**Testé, et comment :** `node test.mjs`, avec le manque de place en plus. Chrome en 390 par 780, fausse IA, deux jeux factices réduits à leurs niveaux : « plus dur », rechargement, « remets comme avant », « Non, garde la nouvelle », rechargement immédiat, import d'une sauvegarde. Le même essai sur la 0.16.2 ouvre bien le mauvais jeu. **Pas testé :** Android, une vraie IA, Safari.
+
+**À savoir :** l'APK n'est pas refait, il reste en 0.16.0.
+
 ## 31/12/2026 - Claude - 0.16.2, réglages exacts et retour en arrière
 
 **Corrigé :** `regler()` dans `web/agir.js` réagissait à un bout de phrase. « Plus dur et change le fond » réglait la difficulté et oubliait le fond, « pas plus dur » durcissait, « la musique va trop vite » ralentissait le jeu. `reglage()` n'agit que si toute la phrase parle de difficulté ou de vitesse. Le reste part au cerveau. « Moins dur » et « moins vite » sont ajoutés.

@@ -1111,14 +1111,22 @@ function lines(){
 $('code').onscroll=()=>$('lines').scrollTop=$('code').scrollTop
 $('code').oninput=()=>{doc.src=$('code').value;lines();garder()}
 function garder(){clearTimeout(garder.t);garder.t=setTimeout(garderVite,500)}
-function garderVite(){clearTimeout(garder.t);if(!doc)return;try{const l=docs.filter(f=>!f.demo||f.src!==f.base).map(({name,src,base,jeu,moule,theme})=>({name,src,base,jeu,moule,theme}));const t=JSON.stringify(l);if(t.length<1500000)localStorage.setItem(key()+'/copies',t);else local=false}catch{local=false}}
+// Les versions d'avant et le fichier ouvert survivent à un rechargement. S'il manque de la place, on garde moins de versions, jamais moins de jeux.
+function copies(l,n,ouvert){return JSON.stringify(l.map(f=>{const {name,src,base,jeu,moule,theme}=f,u=n?f.undo.slice(-n):[];return {name,src,base,jeu,moule,theme,...(u.length?{undo:u}:{}),...(f===ouvert?{ouvert:true}:{})}}))}
+function garderVite(){
+ clearTimeout(garder.t);garder.t=0;if(!doc)return;const l=docs.filter(f=>!f.demo||f.src!==f.base)
+ for(const n of [5,1,0])try{const t=copies(l,n,doc);if(t.length<(n?1000000:1500000)){localStorage.setItem(key()+'/copies',t);return}}catch{}
+ local=false
+}
+function rendreCopie(f,v){f.undo=Array.isArray(v.undo)?v.undo.filter(x=>typeof x==='string').slice(-15):[];if(typeof v.theme==='string')f.theme=v.theme;return f}
+addEventListener('pagehide',()=>{if(garder.t)garderVite()})
 function reprendre(){try{return JSON.parse(localStorage.getItem(key()+'/copies')||'[]').filter(f=>f&&typeof f.name==='string'&&typeof f.src==='string')}catch{return []}}
 function files(){
  let q=$('filter').value.toLowerCase();$('files').replaceChildren()
  for(const f of docs.filter(f=>(!nuage||!f.demo||f.src!==f.base)&&f.name.toLowerCase().includes(q)))$('files').append(action(f.name,()=>select(f),doc===f?'active':''))
 }
 $('filter').oninput=files
-function select(f){doc=f;$('code').value=f.src;lines();files();view('editor')}
+function select(f){doc=f;garder();$('code').value=f.src;lines();files();view('editor')}
 function add(name,src='',demo=false){
  const original=name
  for(let i=2;docs.some(f=>f.name===name);i++)name=i+'-'+original
@@ -1126,6 +1134,7 @@ function add(name,src='',demo=false){
 }
 function workspace(next,name){
  if(busy)return toast('Termine ou arrête la demande en cours.')
+ if(garder.t)garderVite()
  if(doc)workspaces.set(key(),{docs,doc,posts:[...$('feed').children],draft:$('question').value})
  synth?.cancel();engine=next;project=name;names[next]=name;stamp++
  document.body.classList.toggle('unreal',next==='ue');document.body.classList.toggle('telephone',next==='tel');plan=null
@@ -1138,9 +1147,9 @@ function workspace(next,name){
  else{
   const rob=next==='rb'
   if(next==='tel'){add('Nuit.monde.js',globalThis.NexsNuit,true);add('Garde l’antenne.jeu.js',globalThis.NexsAntenne,true)}
-  const vieux=reprendre();const d=add({rb:'Compteur.server.luau',ue:'Compteur.cpp',tel:'Marche.jeu.js'}[next],$({rb:'demoRB',ue:'demoUE',tel:'demoTEL'}[next]).content.textContent,true);let der=d
-  for(const f of vieux){const la=docs.find(z=>z.demo&&z.name===f.name);if(la){la.src=f.src;continue}der=add(f.name,f.src);if(typeof f.base==='string')der.base=f.base;der.jeu=f.jeu;der.moule=f.moule}
-  select(der);intro();if(!reprendreFil()&&vieux.length&&!nuage)post('J’ai retrouvé '+vieux.length+' fichier(s) de la dernière fois dans « Sources ».')
+  const vieux=reprendre();const d=add({rb:'Compteur.server.luau',ue:'Compteur.cpp',tel:'Marche.jeu.js'}[next],$({rb:'demoRB',ue:'demoUE',tel:'demoTEL'}[next]).content.textContent,true);let der=d,ouvert=null
+  for(const f of vieux){const la=docs.find(z=>z.demo&&z.name===f.name);if(la){la.src=f.src;rendreCopie(la,f);if(f.ouvert)ouvert=la;continue}der=add(f.name,f.src);if(typeof f.base==='string')der.base=f.base;der.jeu=f.jeu;der.moule=f.moule;rendreCopie(der,f);if(f.ouvert)ouvert=der}
+  select(ouvert||der);intro();if(!reprendreFil()&&vieux.length&&!nuage)post('J’ai retrouvé '+vieux.length+' fichier(s) de la dernière fois dans « Sources ».')
  }
  let br='';try{br=localStorage.getItem(key()+'/brouillon')||''}catch{}$('question').value=cached?.draft||br;view('chat');if(cached||$('feed').children.length>1)bottom();else $('feed').scrollTop=0
 }

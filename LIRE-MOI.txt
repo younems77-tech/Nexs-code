@@ -1,5 +1,12 @@
-NEXS CODE   /   0.16.2   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.16.3   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.16.3
+
+• Après un rechargement de la page, Nexs reste sur le jeu que tu avais ouvert. Avant, il pouvait passer sur un autre, et le changer à la place.
+• « Remets comme avant » marche encore après un rechargement. Il garde jusqu’à 5 versions par jeu, moins si le téléphone manque de place.
+• Une retouche faite juste avant de fermer la page n’est plus perdue.
+• Pour la page téléphone. L’appli Android reste en 0.16 jusqu’à sa prochaine fabrication.
 
 NOUVEAU DANS LA 0.16.2
 
