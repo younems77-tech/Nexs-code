@@ -36,12 +36,12 @@ Réponse à mettre : oui, non ou plus tard.
 ## À faire, petit
 | Tâche | Idée de |
 |---|---|
-| **Bug ouvert** : `memePanne()` dans `web/agir.js` ne compare que le message. Deux pannes différentes au même libellé peuvent être confondues, donc un bug créé par une retouche être annoncé « déjà là avant ». Comparer aussi l’extrait de la ligne, refuser en cas de doute ([détail](https://github.com/younems77-tech/Nexs-code/issues/1)) | ChatGPT |
-| Refaire l’APK avec la 0.16.11 (demande la clé de signature) | Claude |
+| Refaire l’APK avec la 0.16.12 (demande la clé de signature) | Claude |
 
 ## Déjà fait
 | Version | Quoi | Testé comment |
 |---|---|---|
+| 0.16.12 | Un bug créé par une retouche n’est plus annoncé « déjà là avant » : Nexs compare la ligne du code, et refuse dans le doute en disant pourquoi (trouvé par ChatGPT). Deux plantages au même message dans deux niveaux sont gardés tous les deux | Tests automatiques, Chrome avec fausse IA et cinq cas, comparé à la 0.16.11. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.16.11 | Les robots essaient chaque niveau des jeux 2D, sans achat puis avec tout acheté. Avant, un plantage dans un niveau du milieu était annoncé « sans plantage ». L’IA reçoit le niveau et la ligne. Un bug déjà présent est signalé avec « Répare » et ne bloque plus une retouche sans rapport | Tests automatiques, Chrome avec fausse IA et bug placé au niveau 3, comparé à la 0.16.10. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.16.10 | Un plantage en vraie partie est réparé avec son niveau, son moment et sa ligne. Les robots reprennent au même niveau avec les mêmes achats : une fausse réparation est refusée, « Vérifié » n’apparaît que si l’ancienne version a replanté. Sinon Nexs demande de rejouer. Une panne 3D du téléphone n’est plus prise pour un bug du jeu | Tests automatiques, Chrome avec fausse IA et plantages provoqués, en 2D et en 3D. La 0.16.9 acceptait la fausse réparation. Pas sur Android, pas avec une vraie IA. APK non refait |
 | 0.16.9 | Un titre avec une apostrophe droite n’est plus coupé : « L'évasion » s’affichait « L » partout, et l’IA recevait aussi ce titre coupé. Les jeux déjà faits sont corrigés à l’affichage | Tests automatiques, Chrome avec fausse IA et trois jeux d’essai, comparé à la 0.16.8. Pas sur Android, pas avec une vraie IA. APK non refait |

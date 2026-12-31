@@ -4,6 +4,13 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 31/12/2026 - Claude - 0.16.12, un nouveau bug n'est plus pris pour un ancien
+
+**Corrigé, trouvé par ChatGPT :** `dejaLa()` ne comparait que le message. Un autre bug au même libellé, au même niveau, était gardé et annoncé « déjà là avant ». Trouvé en vérifiant : `robots()` jetait aussi une deuxième panne au même message dans un autre niveau.
+**Fait :** dans `web/agir.js`, `place()` compare la ligne entière et son rang parmi les lignes identiques, donc une ligne déplacée reste reconnue. Sans ligne connue, c'est non. `web/bac.html` garde les pannes de lignes différentes. Après un refus par doute, Nexs cite le plantage déjà présent et propose de le réparer d'abord.
+**Testé :** `node test.mjs`, Chrome en 390 par 780, fausse IA, cinq cas hors du dépôt : ligne déplacée, autre bug au même niveau, à un autre niveau, score invalide sans ligne, jeu sain. La 0.16.11 acceptait les cinq. Pas testé : Android, Safari, vraie IA.
+**Limite :** si le jeu a déjà un plantage sans ligne connue, ou si la retouche modifie la ligne fautive, il faut réparer avant de retoucher.
+
 ## 31/12/2026 - Claude - 0.16.11, chaque niveau est essayé
 
 **Corrigé, trouvé en relisant :** `robots()` ne jouait que le premier niveau et le dernier. Un plantage au niveau 3 sur 5 donnait « Testé, sans plantage ». Un achat lu seulement dans un niveau du milieu était dit sans effet.

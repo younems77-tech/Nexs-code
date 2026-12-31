@@ -251,7 +251,13 @@ console.log('OK • plantage vécu : moment et ligne transmis, réparation véri
  let t=0;r=rob('',{now:()=>t+=1500});assert.deepEqual(r.erreurs,[]);assert(r.meta.essayes>=2&&r.meta.essayes<5,String(r.meta.essayes))
  const a=lis('web/app.js'),P=Function(a.split('\n').find(l=>l.startsWith('const phraseNiveaux='))+';return phraseNiveaux')();assert.equal(P({niveaux:5,essayes:5}),' Les 5 niveaux ont été essayés un par un.');assert(P({niveaux:5,essayes:3}).includes('3 sur 5'));assert.equal(P({niveaux:0}),'');assert.equal(P(null),'')
  const g=lis('web/agir.js'),D=Function(g.slice(g.indexOf('const direPannes='),g.indexOf('async function changer('))+';return {dejaLa,rateRobots,REPARER}')(),x={erreurs:[{brut:'x',message:'Niveau 2 : x',ligne:4,extrait:'a.b=1'}]},y={erreurs:[{brut:'y',message:'y'}]}
- assert(D.dejaLa(x,x));assert(!D.dejaLa(x,{erreurs:[{brut:'x',message:'Niveau 4 : x'}]}));assert(!D.dejaLa(y,x));assert(!D.dejaLa({erreurs:[]},x));assert(!D.dejaLa({impossible:true,erreurs:[]},x));assert(D.rateRobots(x.erreurs).aide.includes('ligne 4 : « a.b=1 »'))
+ const S='u\nv\nw\na.b=1\nz',pan=(ligne,message='Niveau 2, après 3 s : x')=>({erreurs:[{brut:'x',message,ligne}]}),dl=(a,b,s=S,n=S)=>D.dejaLa(a,b,s,n)
+ assert(dl(x,x));assert(!dl(x,pan(4,'Niveau 4 : x')));assert(!dl(y,x));assert(!dl({erreurs:[]},x));assert(!dl({...x,impossible:true},x))
+ // Même libellé : c'est le même bug seulement si c'est la même ligne de code, même déplacée. Dans le doute, non.
+ assert(dl(pan(4),pan(6,'Niveau 2, après 8 s : x'),S,'n1\nn2\n'+S));assert(!dl(pan(4),pan(5)));assert(!dl(pan(null),pan(null)));assert(!dl(pan(4),pan(null)));assert(!dl(pan(4),pan(99)))
+ assert(!dl(pan(4),pan(4),S,S+'\na.b=1'));assert(!dl(pan(1),pan(2),'d()\nd()','d()\nd()'));{const g='g('.padEnd(250,'1');assert(!dl(pan(1),pan(1),g+'2)',g+'3)'))}
+ assert(!dl(pan(4),{erreurs:[...pan(4).erreurs,...pan(5).erreurs]}))
+ assert(D.rateRobots(x.erreurs).aide.includes('ligne 4 : « a.b=1 »'))
  for(const q of ['corrige ce plantage','ca bugue','le jeu plante','repare ca'])assert(D.REPARER.test(q),q);assert(!D.REPARER.test('change le fond'))
  assert(C.messages({mode:'repare',engine:'tel',erreurs:[{fichier:'jeu',ligne:4,extrait:'a.b=1',message:'x'}],done:[]})[1].content.includes('"code_de_la_ligne":"a.b=1"'))}
 console.log('OK • niveaux : chacun est essayé, un plantage au milieu est trouvé, un vieux bug est annoncé.')

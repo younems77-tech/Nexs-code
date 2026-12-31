@@ -84,7 +84,7 @@ function robots(theme,reprise){
     m.charger(__jeu);if(plein)m.tout(v);m.lancer(v);m.image();let i=0
     for(;i<1500;i++){if(m.etat()==='fin'){m.pas(1);m.image();m.lancer(v)}m.pas(1/60);temps+=1/60;if(i%3===0){main.vide();m.image()}if(!Number.isFinite(m.j.score))throw Error('Le score n’est plus un nombre.');if(!Number.isFinite(m.j.argent))throw Error('L’argent n’est plus un nombre.');if(souci)throw Error(souci);main.pas(i);if(i%120===119&&trop())break}
     if(i>=600)vus.add(v);const d=m.meta().inutiles;res.meta.inutiles=res.meta.inutiles.filter(x=>d.includes(x))
-   }catch(e){const brut=String(e.message).slice(0,300);vus.add(v);if(!res.erreurs.some(x=>x.brut===brut))res.erreurs.push({ligne:ligneDe(e),brut,message:'Niveau '+(v+1)+(m?.j.n?.nom?' « '+String(m.j.n.nom).slice(0,40)+' »':'')+(plein?', tout acheté':'')+', après '+Math.round(temps)+' s : '+brut.slice(0,260)});if(res.erreurs.length>2)break tours}
+   }catch(e){const brut=String(e.message).slice(0,300),ligne=ligneDe(e);vus.add(v);if(!res.erreurs.some(x=>x.brut===brut&&x.ligne===ligne))res.erreurs.push({ligne,brut,message:'Niveau '+(v+1)+(m?.j.n?.nom?' « '+String(m.j.n.nom).slice(0,40)+' »':'')+(plein?', tout acheté':'')+', après '+Math.round(temps)+' s : '+brut.slice(0,260)});if(res.erreurs.length>2)break tours}
   }
   res.meta.essayes=vus.size
  }

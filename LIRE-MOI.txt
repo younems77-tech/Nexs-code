@@ -1,5 +1,12 @@
-NEXS CODE   /   0.16.11   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.16.12   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.16.12
+
+• Une retouche qui crée un nouveau bug ne passe plus pour « un bug déjà là avant ». Nexs compare maintenant la ligne du code, pas seulement le message d’erreur.
+• S’il n’est pas sûr, il ne change rien. Il te dit quel plantage existait déjà et te propose de le réparer d’abord.
+• Deux plantages au même message, à deux niveaux différents, sont signalés tous les deux.
+• L’appli Android reste en 0.16 jusqu’à sa prochaine fabrication.
 
 NOUVEAU DANS LA 0.16.11
 
