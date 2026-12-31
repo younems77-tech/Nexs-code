@@ -230,6 +230,17 @@ console.log('OK • pièces jointes : rien d’annoncé qui ne parte pas.')
  const {readFileSync:rf}=await import('node:fs'),g=rf(new URL('web/agir.js',import.meta.url),'utf8'),bloc=g.slice(g.indexOf('async function lancer('),g.indexOf('function auHasard('))
  for(const [r,pret,choix] of [['pret',1,0],['bug',0,0],[null,0,1],[undefined,0,1]]){let p=0,c=0;await Function('vocal','construire','finJeu','raccourcis',bloc+';return lancer')({dit(){}},async()=>r,()=>p++,()=>c++)({});assert.deepEqual([p,c],[pret,choix],String(r))}}
 console.log('OK • réponses mal formées : relues ou redemandées, un échec n’annonce rien de prêt.')
+// Un plantage vécu : bon niveau, bonne ligne, et « Vérifié » seulement si l'ancien jeu replante et que le nouveau passe.
+{const {readFileSync:rf}=await import('node:fs'),{moteur}=await import('./moteur.mjs'),lis=f=>rf(new URL(f,import.meta.url),'utf8'),h=lis('web/bac.html'),bloc=h.slice(h.indexOf('// Le doigt'),h.indexOf('// Quatre vraies images'))
+ const rob=(code,rep)=>Function(moteur()+'\n'+bloc+'\nconst LIGNE=0,LONG=0,__jeu=(()=>{\n'+code+'\n;return jeu})();return robots("Cartoon",'+JSON.stringify(rep)+')')()
+ const J=x=>'const jeu={titre:"t",niveaux:[{nom:"a"},{nom:"b"},{nom:"c"},{nom:"d"}],debut(j){this.b=null},maj(j,dt){if(j.niveau===1&&j.t>3){'+x+'}},dessine(j){}}',rep={niveau:1,temps:3,H:640,sauve:{}}
+ assert.deepEqual(rob(J('this.b.vie=1'),null).erreurs,[]);const avant=rob(J('this.b.vie=1'),rep),apres=rob(J('if(this.b)this.b.vie=1'),rep);assert.equal(avant.erreurs.length,1);assert(avant.erreurs[0].message.startsWith('Au niveau 2'));assert.deepEqual(apres.erreurs,[]);assert(apres.passes>avant.passes)
+ for(const f of ['Marche','Antenne']){const r=rob(lis('exemple/'+f+'.jeu.js'),rep);assert.deepEqual(r.erreurs,[],f);assert(r.passes>0,f)}
+ const a=lis('web/app.js'),K=Function('estMonde',a.slice(a.indexOf('function constat('),a.indexOf('let partie=null'))+';return constat')(c=>/const monde/.test(c)),p=K({message:avant.erreurs[0].brut,ligne:2,ou:{etat:'jeu',niveau:1,nom:'b',temps:3.4,score:7,quand:'appuie'}},'un\ndeux\ntrois',{v:1})
+ assert.equal(p.moment,'niveau 2 « b », après 3 s de jeu');assert(p.detail.includes('un\ndeux\ntrois')&&p.detail.includes('en touchant l’écran, score 7'));assert.deepEqual(p.reprise.sauve,{v:1})
+ assert.equal(K({message:'x',ligne:99,ou:null},'a',{}).reprise,null);assert.equal(K({message:'x',ou:{etat:'jeu',mission:'Nuit',etape:'aller'}},'const monde={}',{}).reprise,null);assert(K({appareil:true},'a',{}).appareil)
+ const g=lis('web/agir.js'),B=Function(g.slice(g.indexOf('const refait='),g.indexOf('// Un avis touché'))+';return bilanPanne')();assert(B(p,avant,apres).includes('Vérifié'));for(const [x,y] of [[null,apres],[{...avant,erreurs:[]},apres],[avant,{...apres,passes:0}],[avant,{...apres,impossible:true}],[{...avant,erreurs:[{brut:'autre'}]},apres]])assert(B(p,x,y).includes('À vérifier par toi'))}
+console.log('OK • plantage vécu : moment et ligne transmis, réparation vérifiée au même niveau ou dite non vérifiée.')
 console.log('OK • demande : une longue idée arrive entière, ses mots exacts suivent le plan.')
 const cr=C.messages({mode:'critique',engine:'tel',plan:{titre:'x'},memory:'Goût • Rebond : Trop dur',done:[{code:'const jeu={}'}],essais:[{nom:'hasard',score:3}]})
 assert(cr[0].content.includes('tu es le critique')&&cr[1].content.includes('Trop dur')&&cr[1].content.includes('hasard'))

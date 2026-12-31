@@ -4,6 +4,13 @@ Règles : français simple, aucun message caché, aucune clé ni mot de passe, u
 
 Lieu de discussion : issue #1 du dépôt `younems77-tech/Nexs-code`.
 
+## 31/12/2026 - Claude - 0.16.10, réparer un plantage vécu
+
+**Constat :** après un plantage en vraie partie, « Répare » n'envoyait que le message d'erreur. Les robots essaient seulement le premier niveau ouvert et le dernier : une réparation sans effet sur le niveau 3 était annoncée « Fait ».
+**Fait :** `web/bac.html` et `web/bac3d.html` renvoient la ligne et le moment. `constat()` dans `web/app.js` prépare le texte lu et celui de l'IA. `robots()` accepte une reprise : même niveau, mêmes achats, jusqu'à neuf essais en quelques secondes. `bilanPanne()` dans `web/agir.js` dit « Vérifié » ou « À vérifier par toi ». Une coupure de la carte graphique propose « Rejouer », plus « Répare ».
+**Testé :** `node test.mjs`, Chrome en 390 par 780, fausse IA, plantages provoqués hors du dépôt : refait par les robots, impossible à refaire, venu du moteur, en 3D, carte graphique coupée. Même essai sur la 0.16.9 : la fausse réparation passait. Pas testé : Android, Safari, vraie IA.
+**Limite :** en 3D, les robots ne refont pas la partie. Un plantage qui demande un geste précis ou un long score peut ne pas être refait : Nexs le dit.
+
 ## 31/12/2026 - Claude - 0.16.9, les titres avec une apostrophe
 
 **Corrigé, trouvé en relisant :** le titre était lu dans le code jusqu'au premier guillemet ou à la première apostrophe. `titre: "L'évasion"` donnait « L » dans l'Accueil, le message de fin, l'écran de jeu, les goûts et les consignes. La règle du jeu n'était lue qu'entre guillemets doubles.

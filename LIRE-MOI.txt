@@ -1,5 +1,13 @@
-NEXS CODE   /   0.16.9   /   Windows, téléphone, appli Android
+NEXS CODE   /   0.16.10   /   Windows, téléphone, appli Android
 Atelier personnel pour Roblox Studio et Unreal Engine 5
+
+NOUVEAU DANS LA 0.16.10
+
+• Si un jeu plante pendant ta partie, Nexs te dit à quel niveau et après combien de temps. « Répare » transmet ce moment et la ligne du code. Avant, l’IA recevait seulement le message d’erreur.
+• Ses robots reprennent au même niveau, avec tes achats, pour refaire planter le jeu. Si la réparation ne règle rien, elle est refusée et il recommence.
+• « Vérifié » s’affiche seulement si l’ancienne version a replanté et que la nouvelle passe le même essai. Sinon, Nexs te demande de rejouer ce passage. En 3D, il ne peut pas refaire ta partie.
+• Si c’est la 3D du téléphone qui lâche, il ne propose plus de réparer un jeu qui n’a peut-être rien.
+• L’appli Android reste en 0.16 jusqu’à sa prochaine fabrication.
 
 NOUVEAU DANS LA 0.16.9
 

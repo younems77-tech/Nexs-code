@@ -11,7 +11,9 @@
 </style></head><body><canvas id="c"></canvas><div id="ui"><div class="haut"><div class="obj"></div><div class="droite"><canvas class="carte" width="208" height="208"></canvas><div class="arg"></div><div class="chr"></div></div></div><div class="st" hidden></div><div class="info"></div><div class="cmd"><div class="jo"><i></i></div><button class="pied">Descendre</button><button class="act" hidden></button><div class="veh"><div class="vit"><b>0</b>km/h</div><button class="fre">Frein</button><button class="gaz">Gaz</button></div></div><canvas class="por" width="560" height="640"></canvas><div class="dia" hidden><h3></h3><p></p><div class="cho"></div></div><div class="menu" hidden></div><div class="noir"></div></div>
 <script id="kit">@@KIT@@</script>
 <script id="bac">
-const dire=m=>{if(parent!==self)parent.postMessage({nexs:1,...m},'*')},enveloppe=c=>'globalThis.__monde=(()=>{\n'+c+'\n;return monde})()'
+const dire=m=>{if(parent!==self)parent.postMessage({nexs:1,...m},'*')},enveloppe=c=>'globalThis.__monde=(()=>{\n'+c+'\n;return monde})()\n//# sourceURL=jeu-nexs.js'
+// La ligne du jeu, pas celle du moteur : le code du jeu porte son propre nom dans la trace.
+const ligneJeu=(e,long)=>{const v=String(e?.stack||'').match(/jeu-nexs\.js:(\d+)/g)?.map(x=>Number(x.split(':')[1])-1).find(x=>x>0&&x<=long);return v||null}
 function charge(code){const s=document.createElement('script');s.textContent=enveloppe(code);document.body.append(s);if(!globalThis.__monde)throw Error('Le code ne définit pas const monde.');return globalThis.__monde}
 // Image finale : lumière qui déborde, contraste cinéma, léger grain.
 function cinema(T,r){
@@ -39,8 +41,8 @@ function lance(monde,sauve,garder,photo){
  return {J,image,taille,moins(){if(q>.62){q*=.82;if(q<1.05)bon=false;taille();return true}}}
 }
 function jouer(code,theme,sauve,garder){
- let mort=false;const casse=e=>{if(mort)return;mort=true;dire({type:'erreur',message:String(e?.message||e).slice(0,300)});const u=document.getElementById('ui');u.innerHTML='';const p=document.createElement('div');p.className='menu';p.innerHTML='<div class="titre"><p></p></div>';p.querySelector('p').textContent=/WebGL/i.test(String(e))?'Ton téléphone n’arrive pas à afficher la 3D ici.':'Le jeu a planté. Ferme-le, je répare.';u.append(p)}
- addEventListener('error',e=>casse(e.message));let G;try{G=lance(charge(code),sauve,garder)}catch(e){return casse(e)}addEventListener('resize',G.taille);addEventListener('contextmenu',e=>e.preventDefault());document.getElementById('c').addEventListener('webglcontextlost',e=>{e.preventDefault();casse('La carte graphique a coupé le jeu.')})
+ let mort=false,G;const casse=e=>{if(mort)return;mort=true;let ou=null;try{const E=G?.J.essai,x=E?.mission();if(E)ou={etat:E.etat(),mission:String(x?.nom||''),etape:x?String(E.E()?.type||''):''}}catch{}dire({type:'erreur',message:String(e?.message||e).slice(0,300),ligne:ligneJeu(e,code.split('\n').length),ou,appareil:/WebGL|carte graphique/i.test(String(e?.message||e))});const u=document.getElementById('ui');u.innerHTML='';const p=document.createElement('div');p.className='menu';p.innerHTML='<div class="titre"><p></p></div>';p.querySelector('p').textContent=/WebGL/i.test(String(e))?'Ton téléphone n’arrive pas à afficher la 3D ici.':'Le jeu a planté. Ferme-le, je répare.';u.append(p)}
+ addEventListener('error',e=>casse(e.error||e.message));try{G=lance(charge(code),sauve,garder)}catch(e){return casse(e)}addEventListener('resize',G.taille);addEventListener('contextmenu',e=>e.preventDefault());document.getElementById('c').addEventListener('webglcontextlost',e=>{e.preventDefault();casse('La carte graphique a coupé le jeu.')})
  let av=performance.now(),n=0,som=0,reste=0;requestAnimationFrame(function b(t){if(mort)return;const d=Math.min(.1,(t-av)/1000);av=t;try{let k=Math.min(d,.066);while(k>0){const s=Math.min(k,.0333);G.J.pas(s);k-=s}G.image()}catch(e){return casse(e)}som+=d;if(++n===70){const f=n/som;if(f<33)G.moins();n=0;som=0}requestAnimationFrame(b)})
 }
 function tester(code){
